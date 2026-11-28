@@ -35,7 +35,9 @@ function RhythmGame:init(song, hardmode)
 				xpos = 505
 			end
 			chart.performer = RhythmGamePerformer(xpos, 396, chart)
-			if chart.instrument == 0 then
+			if chart.demo_mode then
+				chart.performer.not_present = true
+			elseif chart.instrument == 0 then
 				chart.performer:setAnimation("rhythm_game/ready")
 			elseif chart.instrument == 1 then
 				chart.performer.animspeed = 3
@@ -332,8 +334,11 @@ function RhythmGame:resetSong()
 			performer.on = 1
 			performer.ontimer = 0
 			performer.visible = false
+			performer.not_present = false
 			performer:setAnimation("rhythm_game/idle")
-			if value.instrument == 0 then
+			if value.demo_mode then
+				performer.not_present = true
+			elseif value.instrument == 0 then
 				performer:setAnimation("rhythm_game/ready")
 			elseif value.instrument == 1 then
 				performer.animspeed = 3
@@ -1262,7 +1267,7 @@ function RhythmGame:draw()
 	end
     for _, value in pairs(self.charts) do
         if value then
-			if value.performer then
+			if value.performer and not value.performer.not_present then
 				value.performer.visible = true
 				value.performer:fullDraw()
 				value.performer.visible = false

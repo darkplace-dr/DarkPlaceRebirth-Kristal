@@ -12,7 +12,11 @@ function RhythmGameChart:init(instrument, index, position, track, song)
     self.track = track
 	self.orig_track = TableUtils.copy(track, true)
 	self.position = position or 0
-    self.party = Game.party[index or 1]
+    self.party = Game.party[index or 1] or Game.party_data[song.demo_party[self.track.name]]
+	self.demo_mode = false
+	if not Game.party[index or 1] then
+		self.demo_mode = true
+	end
     self.origin_x = 0.5
     self.origin_y = 1
     self.remtrackpos = {0,0,0,0,0}
@@ -73,7 +77,6 @@ function RhythmGameChart:init(instrument, index, position, track, song)
     self.camx = 0
 	self.confidence = 1
 	self.conf_decay = 0
-	self.demo_mode = false
 	self.clapping = false
 	self.button_alpha = 9
 	self.button_swap = false
@@ -141,7 +144,6 @@ function RhythmGameChart:resetChart()
     self.camx = 0
 	self.confidence = 1
 	self.conf_decay = 0
-	self.demo_mode = false
 	self.clapping = false
 	self.button_alpha = 9
 	self.button_swap = false

@@ -17,6 +17,11 @@ function RhythmGameSong:init(data)
 	self.lyrics_data = data.lyrics or {}
 	self.has_multi_solos = data.has_multi_solos or false
 	self.auto_brightness = data.auto_brightness or true
+	self.demo_party = data.demo_party or {
+		lead = "kris";
+		drums = "susie";
+		vocals = "ralsei";
+	};
 	self.solos_active = false
 	self.solo_tracks = {}
 	self.orig_solo_tracks = {}
