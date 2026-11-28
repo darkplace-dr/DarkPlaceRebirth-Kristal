@@ -214,6 +214,8 @@ function character:init()
         COLORS.green,
         ColorUtils.hexToRGB("#B5E61D")
     }
+	-- Rhythm Game instrument
+	self.rhythm_instrument = "vocals"
 	
     -- Message shown on gameover (optional)
     self.gameover_message = {

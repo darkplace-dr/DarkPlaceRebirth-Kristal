@@ -16,12 +16,7 @@ function RhythmGameSong:init(data)
 	self.timestamps = data.timestamps or {}
 	self.lyrics_data = data.lyrics or {}
 	self.has_multi_solos = data.has_multi_solos or false
-	self.auto_brightness = data.auto_brightness or true
-	self.demo_party = data.demo_party or {
-		lead = "kris";
-		drums = "susie";
-		vocals = "ralsei";
-	};
+	self.auto_brightness = data.auto_brightness or true	
 	self.solos_active = false
 	self.solo_tracks = {}
 	self.orig_solo_tracks = {}
@@ -66,6 +61,22 @@ function RhythmGameSong:init(data)
 			end
 		end
 	end
+	self.instruments = TableUtils.copy(tracks_names)
+	TableUtils.removeValue(self.instruments, "BASE_TRACK")
+	if self.has_multi_solos then 
+		TableUtils.removeValue(self.instruments, "lead_solo")
+		TableUtils.removeValue(self.instruments, "lead_finale")
+	end
+	self.chart_order = data.chart_order or {
+		lead = 2;
+		drums = 1;
+		vocals = 3;
+	}
+	self.demo_party = data.demo_party or {
+		lead = "kris";
+		drums = "susie";
+		vocals = "ralsei";
+	}
 	self.orig_tracks = TableUtils.copy(self.tracks, true)
 	if self.has_multi_solos then 
 		self.orig_solo_tracks = TableUtils.copy(self.solo_tracks, true)

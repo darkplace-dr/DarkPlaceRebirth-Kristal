@@ -209,6 +209,8 @@ function character:init()
 		ColorUtils.hexToRGB("#00ABAB"),
 		ColorUtils.hexToRGB("#4BC9FF")
     }
+	-- Rhythm Game instrument
+	self.rhythm_instrument = "lead"
 
     -- Message shown on gameover (optional)
     self.gameover_message = nil

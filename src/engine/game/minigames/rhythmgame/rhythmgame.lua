@@ -17,12 +17,25 @@ function RhythmGame:init(song, hardmode)
     end
     self.name = "Lightners Live" .. (self.song.title and " - " .. self.song.title or "") .. (hardmode and " (Hard)" or "")
 
+	local song_instruments = TableUtils.copy(self.song.instruments)
+	local auto_play = false
     ---@type RhythmGameChart[]
-    self.charts = {
-        self:addChild(RhythmGameChart(1, 1, 2, self.song.tracks.lead, self.song));
-        self:addChild(RhythmGameChart(2, 2, 1, self.song.tracks.drums, self.song));
-        self:addChild(RhythmGameChart(3, 3, 3, self.song.tracks.vocals, self.song));
-    }
+    self.charts = {}
+	for _, party in pairs(Game.party) do
+		if party and party.rhythm_instrument and TableUtils.contains(song_instruments, party.rhythm_instrument) then
+			local instrument = party.rhythm_instrument
+			table.insert(self.charts, self:addChild(RhythmGameChart(instrument, party, self.song.chart_order[instrument], auto_play, false, self.song.tracks[instrument] or self.song.tracks.BASE_TRACK, self.song)))
+			TableUtils.removeValue(song_instruments, instrument)
+			auto_play = true
+		end
+	end
+	if #song_instruments > 0 then
+		for _, instrument in pairs(song_instruments) do
+			if instrument then
+				table.insert(self.charts, self:addChild(RhythmGameChart(instrument, Game.party_data[self.song.demo_party[instrument]], self.song.chart_order[instrument], true, true, self.song.tracks[instrument] or self.song.tracks.BASE_TRACK, self.song)))
+			end
+		end
+	end
 	self.events = {}
 	for _, chart in pairs(self.charts) do
 		if chart then
