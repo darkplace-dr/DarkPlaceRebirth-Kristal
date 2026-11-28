@@ -141,6 +141,8 @@ im pretty sure this is the case and you can trust me because i made wikihow
 		COLORS.maroon,
 		ColorUtils.hexToRGB("#DC1510")
     }
+	-- Rhythm Game instrument
+	self.rhythm_instrument = "vocals"
 
     -- Message shown on gameover (optional)
     self.gameover_message = { "You aren't done,\nbuddy.[wait:10] Give em'\nhell!" }

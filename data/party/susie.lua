@@ -224,6 +224,8 @@ function character:init()
 		ColorUtils.hexToRGB("#D1176A"),
 		ColorUtils.hexToRGB("#EA79C8")
     }
+	-- Rhythm Game instrument
+	self.rhythm_instrument = "drums"
 	
     -- Message shown on gameover (optional)
     self.gameover_message = nil -- Handled by getGameOverMessage for Susie

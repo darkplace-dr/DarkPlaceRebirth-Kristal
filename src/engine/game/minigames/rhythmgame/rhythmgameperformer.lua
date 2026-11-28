@@ -15,6 +15,7 @@ function RhythmGamePerformer:init(x, y, chart)
 	self.on = 1
 	self.ontimer = 0
 	self.visible = false
+	self.not_present = false
 	self:setActor(self.party.actor)
 	self.width = self.sprite.texture:getWidth()
 	self.height = self.sprite.texture:getHeight()

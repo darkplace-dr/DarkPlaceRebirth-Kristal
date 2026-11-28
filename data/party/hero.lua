@@ -73,6 +73,7 @@ function character:init()
 		ColorUtils.hexToRGB("#C62004"),
 		ColorUtils.hexToRGB("#FF9F3B")
     }
+	self.rhythm_instrument = "lead"
 
     self.gameover_message = nil
 
