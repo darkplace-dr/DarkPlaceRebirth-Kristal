@@ -24,7 +24,7 @@ function actor:init()
     -- Sound to play when this actor speaks (optional)
     self.voice = "calypso"
     -- Path to this actor's portrait for dialogue (optional)
-    self.portrait_path = "face/jamm"
+    self.portrait_path = "face/calypso"
     -- Offset position for this actor's portrait (optional)
     self.portrait_offset = {-19, -3}
 

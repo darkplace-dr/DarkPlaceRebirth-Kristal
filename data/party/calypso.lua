@@ -22,7 +22,7 @@ function character:init()
     self.has_xact = true
     self.xact_name = "C-Action"
 
-    self.lw_portrait = "face/kris/neutral"   -- temporary
+    self.lw_portrait = "face/calypso/neutral"
 
     self:addSpell("tide_break")
     self:addSpell("heal_wave")
