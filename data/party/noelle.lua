@@ -85,10 +85,11 @@ function character:init()
     self.attack_box_color = { 1, 1, 0 }
     -- X-Action color (for the color of X-Action menu items) (defaults to the main color)
     self.xact_color = { 1, 1, 0.5 }
+
 	-- highlight color A
-    self.highlight_color = ColorUtils.hexToRGB("#ECFFBBFF")
-		-- highlight color B
-    self.highlight_color_alt = ColorUtils.hexToRGB("#5259C2FF")
+    self.highlight_color = ColorUtils.hexToRGB("#ECFFBB")
+	-- highlight color B
+    self.highlight_color_alt = ColorUtils.hexToRGB("#5259C2")
 
     self.icon_color = { 1, 1, 0 }
 
@@ -112,7 +113,19 @@ function character:init()
     self.head_icon_offset = nil
     -- Menu icon position offset (optional)
     self.menu_icon_offset = nil
+
+	-- Rhythm icon position offset (optional)
 	self.rhythm_icon_offset = 24
+	-- Note colors (optional)
+	self.note_colors = {
+		COLORS.yellow,
+		ColorUtils.hexToRGB("#FFFF99"),
+        COLORS.yellow,
+        COLORS.yellow,
+        ColorUtils.hexToRGB("#FFFF99")
+    }
+	-- Rhythm Game instrument
+	self.rhythm_instrument = "vocals"
 
     -- Message shown on gameover (optional)
     self.gameover_message = nil

@@ -5,7 +5,7 @@ function character:init()
     self.lw_portrait = "face/noel/neutral"
     self.lw_armor_default = nil
 
-    self.set_buttons = {"magic", "item", "spare", "tension"}
+    self.set_buttons = { "magic", "item", "spare", "tension" }
     -- Display name
     self.name = "Noel"
 
@@ -28,7 +28,7 @@ function character:init()
     -- Determines which character the soul comes from (higher number = higher priority)
     self.soul_priority = 0.1
     -- The color of this character's soul (optional, defaults to red)
-    self.soul_color = {1, 1, 1}
+    self.soul_color = { 1, 1, 1 }
 
     -- Whether the party member can act / use spells
     self.has_act = false
@@ -88,20 +88,22 @@ function character:init()
     self.weapon_default = "old_umbrella"
 
     -- Character color (for action box outline and hp bar)
-    self.color = {1, 1, 1}
+    self.color = { 1, 1, 1 }
     -- Damage color (for the number when attacking enemies) (defaults to the main color)
-    self.dmg_color = {1, 1, 1}
+    self.dmg_color = { 1, 1, 1 }
     -- Attack bar color (for the target bar used in attack mode) (defaults to the main color)
-    self.attack_bar_color = {1, 1, 1}
+    self.attack_bar_color = { 1, 1, 1 }
     -- Attack box color (for the attack area in attack mode) (defaults to darkened main color)
-    self.attack_box_color = {1, 1, 1}
-    self.xact_color = {1, 1, 1}
-	-- highlight color A
+    self.attack_box_color = { 1, 1, 1 }
+    -- X-Action color (for the color of X-Action menu items) (defaults to the main color)
+    self.xact_color = { 1, 1, 1 }
+
+    -- highlight color A
     self.highlight_color = COLORS.white
-		-- highlight color B
+    -- highlight color B
     self.highlight_color_alt = COLORS.white
 
-    self.icon_color = {150/255, 150/255, 150/255}
+    self.icon_color = { 150 / 255, 150 / 255, 150 / 255 }
 
     -- Head icon in the equip / power menu
     self.menu_icon = "party/noel/head"
@@ -117,19 +119,21 @@ function character:init()
     -- Pitch of the attack sound
     self.attack_pitch = 0.8
     -- Battle position offset (optional)
-    self.battle_offset = {0, 0}
+    self.battle_offset = { 0, 0 }
     -- Head icon position offset (optional)
     self.head_icon_offset = nil
     -- Menu icon position offset (optional)
     self.menu_icon_offset = nil
-	self.rhythm_icon_offset = 21
+
+    -- Rhythm icon position offset (optional)
+    self.rhythm_icon_offset = 21
 
     -- Message shown on gameover (optional)
     self.gameover_message = nil
 
     local save = Noel:loadNoel()
     if save and not Kristal.temp_save == true then
-            self:loadEquipment(save.Equipped)
+        self:loadEquipment(save.Equipped)
         self.health = save.Health
         self.lw_health = save.Health
     else
@@ -155,16 +159,16 @@ end
 
 function character:getTitle()
     local save = Noel:loadNoel()
-    local prefix = "LV"..self:getLevel().." "
+    local prefix = "LV" .. self:getLevel() .. " "
     if Noel:isDess() then
         local meth = math.random(1, 15)
         if meth == 1 then
-            return prefix.."Preist\nDoesn't understand\nhow his class works."
+            return prefix .. "Preist\nDoesn't understand\nhow his class works."
         else
-            return prefix.."Preist\nDoesn't understand\nhow her class works."
+            return prefix .. "Preist\nDoesn't understand\nhow her class works."
         end
     else
-        return prefix..""..self.title
+        return prefix .. "" .. self.title
     end
 end
 
@@ -182,7 +186,7 @@ function character:getName()
     end
 end
 
-function character:onLightLevelUp(level) end --do not remove this or noel will not work in light battles 
+function character:onLightLevelUp(level) end --do not remove this or noel will not work in light battles
 
 function character:getLevel()
     return -1
@@ -196,10 +200,10 @@ function character:PainStat(y)
     local i = y
 
     Draw.setColor(0, 0, 0, 1)
-    love.graphics.rectangle("fill", 18,145, 190,30)
+    love.graphics.rectangle("fill", 18, 145, 190, 30)
 
     if math.random(1, 10) == 1 then
-        love.graphics.rectangle("fill", -9,145, 30,30)
+        love.graphics.rectangle("fill", -9, 145, 30, 30)
         Draw.setColor(1, 1, 1, 1)
         Draw.draw(self.pain_img, -8, i + 6, 0, 2, 2)
     end
@@ -227,13 +231,12 @@ function character:drawEquipStat(menu)
     self:PainStat(145)
 end
 
-
 function character:getGameOverMessage(main)
     --local save = Noel:loadNoel()
     ---assert(save)
     return {
         "oh...[wait:5]\nYou died...",
-        Game.save_name.."...\n[wait:10]It's your call.",
+        Game.save_name .. "...\n[wait:10]It's your call.",
         "Will you load your last save?"
     }
 end
@@ -253,7 +256,7 @@ function character:save()
         lw_stats = self.lw_stats,
         spells = self:saveSpells(),
         equipped = self:saveEquipment(),
-        flags = self.flags, 
+        flags = self.flags,
         kills = self.kills,
     }
 
@@ -274,28 +277,25 @@ function character:save()
             Level = self.level,
             Kills = self.kills,
             flags = save.flags or {}
-        }    
+        }
 
         Noel:saveNoel(newData)
 
         local left_behind = Game:getFlag("noel_at")
 
-            local maptable ={
-                SaveID = num,
-                Map = Game.world.map.id,
-                Mod = Mod.info.id
-            }
+        local maptable = {
+            SaveID = num,
+            Map = Game.world.map.id,
+            Mod = Mod.info.id
+        }
 
-            Noel:saveNoel(maptable)
-
+        Noel:saveNoel(maptable)
     end
 
 
     self:onSave(data)
     return data
 end
-
-
 
 function character:getReaction(item, user)
     local menu = Game.world.menu
@@ -309,14 +309,12 @@ function character:getReaction(item, user)
         return "You want me to swap nothing with nothing?"
     end
 end
-function character:load(data)
 
+function character:load(data)
     local save = Noel:loadNoel()
     local save_stat = {}
     local lw_save_stat = {}
     if save then
-
-
         if save.MaxHealth == 1 then save.MaxHealth = 900 end
 
         save_stat = {
@@ -384,32 +382,31 @@ function character:load(data)
 end
 
 function character:CharacterMenuDraw()
-
     local party = self
 
 
-		local x = 330
-	love.graphics.print("ELEMENT: NONE", x, 374)
-                love.graphics.print("LEVEL: "..party.level, x, 278)
-		love.graphics.print("LOVE: -1", x, 310)
-		love.graphics.print("KILLS: "..party.kills, x, 342)
+    local x = 330
+    love.graphics.print("ELEMENT: NONE", x, 374)
+    love.graphics.print("LEVEL: " .. party.level, x, 278)
+    love.graphics.print("LOVE: -1", x, 310)
+    love.graphics.print("KILLS: " .. party.kills, x, 342)
 
-		x = 438
+    x = 438
 
-		love.graphics.print("HP: "..party.health.."/"..party.stats["health"], x, 246)
-
-
-		x = 464
-		love.graphics.print("ATK: "..party.stats["attack"], x, 278)
-		love.graphics.print("PAIN: x10", x, 310)
-		love.graphics.print("MAG: "..party.stats["magic"], x, 342) --374 --342
+    love.graphics.print("HP: " .. party.health .. "/" .. party.stats["health"], x, 246)
 
 
-                Draw.draw(Assets.getTexture("ui/menu/icon/sword"), x - 24, 278 + 6, 0, 2, 2)
-                local img = "ui/menu/icon/armor"
-                if math.random(1, 10) == 1 then img = "ui/menu/icon/pain" end
-                Draw.draw(Assets.getTexture(img), x - 24, 310 + 6, 0, 2, 2)
-                Draw.draw(Assets.getTexture("ui/menu/icon/magic"), x - 24, 342 + 6, 0, 2, 2)
+    x = 464
+    love.graphics.print("ATK: " .. party.stats["attack"], x, 278)
+    love.graphics.print("PAIN: x10", x, 310)
+    love.graphics.print("MAG: " .. party.stats["magic"], x, 342) --374 --342
+
+
+    Draw.draw(Assets.getTexture("ui/menu/icon/sword"), x - 24, 278 + 6, 0, 2, 2)
+    local img = "ui/menu/icon/armor"
+    if math.random(1, 10) == 1 then img = "ui/menu/icon/pain" end
+    Draw.draw(Assets.getTexture(img), x - 24, 310 + 6, 0, 2, 2)
+    Draw.draw(Assets.getTexture("ui/menu/icon/magic"), x - 24, 342 + 6, 0, 2, 2)
     return true
 end
 

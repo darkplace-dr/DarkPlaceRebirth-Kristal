@@ -19,8 +19,8 @@ function character:init()
     -- Determines which character the soul comes from (higher number = higher priority)
     self.soul_priority = 1
     -- The color of this character's soul (optional, defaults to red)
-    self.soul_color = {165/255, 86/255, 33/255}
-	self.heart_sprite = "player/heart_pauling"
+    self.soul_color = { 165 / 255, 86 / 255, 33 / 255 }
+    self.heart_sprite = "player/heart_pauling"
     self.soul_facing = "pauling"
 
     -- Whether the party member can act / use spells
@@ -62,18 +62,19 @@ function character:init()
     self.lw_armor_default = "light/bandage"
 
     -- Character color (for action box outline and hp bar)
-    self.color = {104/255, 51/255, 85/255}
+    self.color = { 104 / 255, 51 / 255, 85 / 255 }
     -- Damage color (for the number when attacking enemies) (defaults to the main color)
-    self.dmg_color = {104/255, 51/255, 85/255}
+    self.dmg_color = { 104 / 255, 51 / 255, 85 / 255 }
     -- Attack bar color (for the target bar used in attack mode) (defaults to the main color)
-    self.attack_bar_color = {104/255, 51/255, 85/255}
+    self.attack_bar_color = { 104 / 255, 51 / 255, 85 / 255 }
     -- Attack box color (for the attack area in attack mode) (defaults to darkened main color)
-    self.attack_box_color = {104/255, 51/255, 85/255}
+    self.attack_box_color = { 104 / 255, 51 / 255, 85 / 255 }
     -- X-Action color (for the color of X-Action menu items) (defaults to the main color)
-    self.xact_color = {104/255, 51/255, 85/255}
-	-- highlight color A
-    self.highlight_color = ColorUtils.hexToRGB("#683355FF")
-		-- highlight color B
+    self.xact_color = { 104 / 255, 51 / 255, 85 / 255 }
+
+    -- highlight color A
+    self.highlight_color = ColorUtils.hexToRGB("#683355")
+    -- highlight color B
     self.highlight_color_alt = COLORS.purple
 
     -- Head icon in the equip / power menu
@@ -91,26 +92,37 @@ function character:init()
     self.attack_pitch = 1
 
     -- Battle position offset (optional)
-    self.battle_offset = {2, 1}
+    self.battle_offset = { 2, 1 }
     -- Head icon position offset (optional)
     self.head_icon_offset = nil
     -- Menu icon position offset (optional)
     self.menu_icon_offset = nil
-	self.rhythm_icon_offset = 30
+
+    -- Rhythm icon position offset (optional)
+    self.rhythm_icon_offset = 30
+    self.note_colors = {
+		ColorUtils.hexToRGB("#683355"),
+		ColorUtils.hexToRGB("#683355"),
+        COLORS.orange,
+        ColorUtils.hexToRGB("#683355"),
+        ColorUtils.hexToRGB("#683355")
+    }
+	-- Rhythm Game instrument
+	self.rhythm_instrument = "lead"
 
     -- Message shown on gameover (optional)
     self.gameover_message = nil
-	
-	self.graduate = true
+
+    self.graduate = true
 end
 
 function character:getStat(name, default, light)
     local dmg = super.getStat(self, name, default, light)
-    
+
     if (Game.battle and Game.battle.headwind > 0) and name == "attack" then
         dmg = math.floor(dmg * 1.25)
     end
-    
+
     return dmg
 end
 
@@ -132,19 +144,18 @@ function character:onLightLevelUp()
     --   that's when she levels up; not based on EXP.
     if Game.battle.encounter.milestone and Game.battle.xp > 0 and self:getLightLV() < 20 then
         local new_lv = self:getLightLV() + 1
-        
+
         self:setLightLV(new_lv, false)
     end
 end
 
 function character:lightLVStats()
-	levelstats = {
-		health = 15 + (self.lw_lv * 5),
-		attack = 10 + self.lw_lv,
-		defense = 10 + self.lw_lv,
-		magic = 0
-	}
-    return levelstats
+    return {
+        health = 15 + (self.lw_lv * 5),
+        attack = 10 + self.lw_lv,
+        defense = 10 + self.lw_lv,
+        magic = 0
+    }
 end
 
 function character:onLevelUpLVLib(level)
@@ -161,7 +172,7 @@ function character:onLevelUp(level)
 end
 
 function character:onPowerSelect(menu)
-    if Utils.random() < ((Game.chapter == 1) and 0.02 or 0.04) then
+    if MathUtils.random() < ((Game.chapter == 1) and 0.02 or 0.04) then
         menu.kris_dog = true
     else
         menu.kris_dog = false
@@ -173,16 +184,16 @@ function character:drawPowerStat(index, x, y, menu)
         local frames = Assets.getFrames("misc/dog_sleep")
         local frame = math.floor(Kristal.getTime()) % #frames + 1
         love.graphics.print("Dog:", x, y)
-        Draw.draw(frames[frame], x+120, y+5, 0, 2, 2)
+        Draw.draw(frames[frame], x + 120, y + 5, 0, 2, 2)
         return true
     elseif index == 3 then
         local icon = Assets.getTexture("ui/menu/icon/fire")
-        Draw.draw(icon, x-26, y+6, 0, 2, 2)
+        Draw.draw(icon, x - 26, y + 6, 0, 2, 2)
         love.graphics.print("Guts:", x, y)
 
-        Draw.draw(icon, x+90, y+6, 0, 2, 2)
+        Draw.draw(icon, x + 90, y + 6, 0, 2, 2)
         if Game.chapter >= 2 then
-            Draw.draw(icon, x+110, y+6, 0, 2, 2)
+            Draw.draw(icon, x + 110, y + 6, 0, 2, 2)
         end
         return true
     end
