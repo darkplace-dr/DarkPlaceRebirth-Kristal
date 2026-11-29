@@ -76,6 +76,16 @@ function actor:init()
 		["dance"]               = {"dance", 1/10, true},
 
         ["pirouette"]           = {"pirouette", 4/30, true},
+        
+        -- Rhythm Game
+        ["rhythm_game/idle"]      = {"rhythm_game/idle", 0, false},
+        ["rhythm_game/ready"]     = {"rhythm_game/sing_polite_closed", 0, false},
+        ["rhythm_game/play"]      = {"rhythm_game/sing_polite", 0, false},
+        ["rhythm_game/play_rude"] = {"rhythm_game/sing_rude", 0, false},
+        ["rhythm_game/clap"]      = {"rhythm_game/clap", 0, false},
+        ["rhythm_game/clap_wait"] = {"rhythm_game/clap_wait", 0, false},
+        ["rhythm_game/cuss"]      = {"rhythm_game/cuss", 0, false},
+        ["rhythm_game/shock"]     = {"rhythm_game/shock", 0, false},
     }
 
     self.animations_serious = {
@@ -189,6 +199,16 @@ function actor:init()
         ["climb/jump_up"] = {-4, 8},
         ["climb/jump_left"] = {-4, 8},
         ["climb/jump_right"] = {-4, 8},
+        
+        -- Rhythm Game
+        ["rhythm_game/idle"]      = {0, 0},
+        ["rhythm_game/ready"]     = {-5, 1},
+        ["rhythm_game/play"]      = {-5, 1},
+        ["rhythm_game/play_rude"] = {-5, 1},
+        ["rhythm_game/clap"]      = {-5, 1},
+        ["rhythm_game/clap_wait"] = {-5, 1},
+        ["rhythm_game/cuss"]      = {-5, 1},
+        ["rhythm_game/shock"]     = {-5, 1},
     }
 
     self.mirror_sprites = {
