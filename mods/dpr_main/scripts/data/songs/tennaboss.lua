@@ -36,7 +36,17 @@ local function setPerformerAnimation(time, performer, animation, round_to_beat, 
 		triggered = false,
 		callback = function()
 			if Game.minigame then
-				Game.minigame.charts[performer or 1].performer:setAnimation(animation or "ready")
+				if type(performer) == "string" or type(performer) == "table" then
+					for _, chart in pairs(Game.minigame.charts) do
+						if type(performer) == "table" and (TableUtils.contains(performer, chart.instrument) or TableUtils.contains(performer, chart.party.id)) then
+							chart.performer:setAnimation(animation or "ready")
+						elseif chart.instrument == performer or chart.party.id == performer then
+							chart.performer:setAnimation(animation or "ready")
+						end
+					end
+				else
+					Game.minigame.charts[performer or 1].performer:setAnimation(animation or "ready")
+				end
 			end
 		end,
     }
@@ -86,21 +96,24 @@ return {
 	events = {
 		setChartVariable(0 - _meter * 5, 2, "target_brightness", 0.75),
 		setChartVariable(0 - _meter * 5, 3, "target_brightness", 0.75),
-		setPerformerAnimation(0, 3, "rhythm_game/clap", true),
-		setPerformerAnimation(4.85, 2, "rhythm_game/ready", true),
-		setPerformerAnimation(17, 3, "rhythm_game/ready", true),
-		setPerformerAnimation(74.6, 3, "rhythm_game/clap", true),
-		setPerformerAnimation(86.95, 3, "rhythm_game/ready", true),
-		setPerformerVariable(158.92, 3, "mid", "rhythm_game/play_rude", true),
-		setPerformerVariable(158.92, 3, "idle", "rhythm_game/cuss", true),
-		setPerformerVariable(158.92, 3, "animspeed", 2, true),
-		setPerformerAnimation(158.92, 3, "rhythm_game/play_rude", true),
-		setPerformerAnimation(162.16, 3, "rhythm_game/cuss", true),
-		setPerformerVariable(162.16, 3, "shakeamt", 10, true),
-		setPerformerVariable(162.16, 3, "animspeed", 2, true),
-		setPerformerVariable(165.4, 3, "mid", "rhythm_game/play", true),
-		setPerformerVariable(165.4, 3, "idle", "rhythm_game/ready", true),
-		setPerformerAnimation(165.4, 3, "rhythm_game/clap", true)
+		setPerformerAnimation(0, "vocals", "rhythm_game/clap", true),
+		setPerformerAnimation(4.85, "drums", "rhythm_game/ready", true),
+		setPerformerAnimation(17, "vocals", "rhythm_game/ready", true),
+		setPerformerAnimation(74.6, "vocals", "rhythm_game/clap", true),
+		setPerformerAnimation(86.95, "vocals", "rhythm_game/ready", true),
+		setPerformerVariable(158.92, "ralsei", "mid", "rhythm_game/play_rude", true),
+		setPerformerVariable(158.92, "ralsei", "idle", "rhythm_game/play_rude", true),
+		setPerformerVariable(158.92, "ralsei", "animspeed", 2, true),
+		setPerformerAnimation(158.92, "ralsei", "rhythm_game/play_rude", true),
+		setPerformerVariable(162.16, "ralsei", "mid", "rhythm_game/cuss", true),
+		setPerformerVariable(162.16, "ralsei", "idle", "rhythm_game/cuss", true),
+		setPerformerAnimation(162.16, "ralsei", "rhythm_game/cuss", true),
+		setPerformerVariable(162.16, "ralsei", "shakeamt", 10, true),
+		setPerformerVariable(162.16, "ralsei", "animspeed", 2, true),
+		setPerformerVariable(165.4, "ralsei", "mid", "rhythm_game/play", true),
+		setPerformerVariable(165.4, "ralsei", "idle", "rhythm_game/ready", true),
+		setPerformerVariable(165.4, "ralsei", "animspeed", 0.5, true),
+		setPerformerAnimation(165.4, "vocals", "rhythm_game/clap", true)
 	};
     notes = {
         lead = {

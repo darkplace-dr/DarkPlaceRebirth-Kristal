@@ -297,9 +297,37 @@ function RhythmGameSong:eventCheck(trackpos, can_reverse, no_callbacks)
 				local target = nil
 				if event.use_minigame_target then
 					if event.use_minigame_charts then
-						target = Game.minigame.charts[event.target]
+						if type(event.target) == "string" or type(event.target) == "table" then
+							for _, chart in pairs(Game.minigame.charts) do
+								if type(event.target) == "table" and (TableUtils.contains(event.target, chart.instrument) or TableUtils.contains(event.target, chart.party.id)) then
+									target = chart
+									break
+								elseif chart.instrument == event.target or chart.party.id == event.target then
+									target = chart
+									break
+								else
+									target = nil
+								end
+							end
+						else
+							target = Game.minigame.charts[event.target]
+						end
 					elseif event.use_minigame_performers then
-						target = Game.minigame.charts[event.target].performer
+						if type(event.target) == "string" or type(event.target) == "table" then
+							for _, chart in pairs(Game.minigame.charts) do
+								if type(event.target) == "table" and (TableUtils.contains(event.target, chart.instrument) or TableUtils.contains(event.target, chart.party.id)) then
+									target = chart.performer
+									break
+								elseif chart.instrument == event.target or chart.party.id == event.target then
+									target = chart.performer
+									break
+								else
+									target = nil
+								end
+							end
+						else
+							target = Game.minigame.charts[event.target].performer
+						end
 					elseif event.use_minigame_song then
 						target = Game.minigame.song
 					else
@@ -348,9 +376,37 @@ function RhythmGameSong:eventCheck(trackpos, can_reverse, no_callbacks)
 					local target = nil
 					if event.use_minigame_target then
 						if event.use_minigame_charts then
-							target = Game.minigame.charts[event.target]
+							if type(event.target) == "string" or type(event.target) == "table" then
+								for _, chart in pairs(Game.minigame.charts) do
+									if type(event.target) == "table" and (TableUtils.contains(event.target, chart.instrument) or TableUtils.contains(event.target, chart.party.id)) then
+										target = chart
+										break
+									elseif chart.instrument == event.target or chart.party.id == event.target then
+										target = chart
+										break
+									else
+										target = nil
+									end
+								end
+							else
+								target = Game.minigame.charts[event.target]
+							end
 						elseif event.use_minigame_performers then
-							target = Game.minigame.charts[event.target].performer
+							if type(event.target) == "string" or type(event.target) == "table" then
+								for _, chart in pairs(Game.minigame.charts) do
+									if type(event.target) == "table" and (TableUtils.contains(event.target, chart.instrument) or TableUtils.contains(event.target, chart.party.id)) then
+										target = chart.performer
+										break
+									elseif chart.instrument == event.target or chart.party.id == event.target then
+										target = chart.performer
+										break
+									else
+										target = nil
+									end
+								end
+							else
+								target = Game.minigame.charts[event.target].performer
+							end
 						elseif event.use_minigame_song then
 							target = Game.minigame.song
 						else
@@ -369,9 +425,37 @@ function RhythmGameSong:eventCheck(trackpos, can_reverse, no_callbacks)
 					local target = nil
 					if event.use_minigame_target then
 						if event.use_minigame_charts then
-							target = Game.minigame.charts[event.target]
+							if type(event.target) == "string" or type(event.target) == "table" then
+								for _, chart in pairs(Game.minigame.charts) do
+									if type(event.target) == "table" and (TableUtils.contains(event.target, chart.instrument) or TableUtils.contains(event.target, chart.party.id)) then
+										target = chart
+										break
+									elseif chart.instrument == event.target or chart.party.id == event.target then
+										target = chart
+										break
+									else
+										target = nil
+									end
+								end
+							else
+								target = Game.minigame.charts[event.target]
+							end
 						elseif event.use_minigame_performers then
-							target = Game.minigame.charts[event.target].performer
+							if type(event.target) == "string" or type(event.target) == "table" then
+								for _, chart in pairs(Game.minigame.charts) do
+									if type(event.target) == "table" and (TableUtils.contains(event.target, chart.instrument) or TableUtils.contains(event.target, chart.party.id)) then
+										target = chart.performer
+										break
+									elseif chart.instrument == event.target or chart.party.id == event.target then
+										target = chart.performer
+										break
+									else
+										target = nil
+									end
+								end
+							else
+								target = Game.minigame.charts[event.target].performer
+							end
 						elseif event.use_minigame_song then
 							target = Game.minigame.song
 						else

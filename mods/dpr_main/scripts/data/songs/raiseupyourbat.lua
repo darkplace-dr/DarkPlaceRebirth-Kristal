@@ -48,7 +48,17 @@ local function setPerformerAnimation(time, performer, animation, round_to_beat, 
 		triggered = false,
 		callback = function()
 			if Game.minigame then
-				Game.minigame.charts[performer or 1].performer:setAnimation(animation or "ready")
+				if type(performer) == "string" or type(performer) == "table" then
+					for _, chart in pairs(Game.minigame.charts) do
+						if type(performer) == "table" and (TableUtils.contains(performer, chart.instrument) or TableUtils.contains(performer, chart.party.id)) then
+							chart.performer:setAnimation(animation or "ready")
+						elseif chart.instrument == performer or chart.party.id == performer then
+							chart.performer:setAnimation(animation or "ready")
+						end
+					end
+				else
+					Game.minigame.charts[performer or 1].performer:setAnimation(animation or "ready")
+				end
 			end
 		end,
     }
@@ -80,19 +90,6 @@ local function setSongVariable(time, variable, varset, round_to_beat, beats)
     }
 end
 
-local function setPerformerVariable(time, performer, variable, varset, round_to_beat, beats)
-    return {
-		type = "variable",
-        time = round_to_beat and roundToBeat(time or 0, _bpm, beats or 4) or (time or 0),
-		triggered = false,
-		use_minigame_target = true,
-		use_minigame_performers = true,
-		target = performer or 1,
-		variable = variable or nil,
-		var_set = varset or nil,
-    }
-end
-
 return {
     bpm = 230;
     title = "Raise Up Your Bat";
@@ -113,14 +110,14 @@ return {
         roundToBeat(100.17, _bpm, 1) - _notespacing;
 	};
 	events = {
-		setPerformerAnimation(16.7 - _meter * 6, 2, "rhythm_game/ready", true),
-		setPerformerAnimation(16.7 - _meter * 5.75, 1, "rhythm_game/ready", true),
-		setPerformerAnimation(16.7 - _meter * 5.5, 3, "rhythm_game/ready", true),
+		setPerformerAnimation(16.7 - _meter * 6, "drums", "rhythm_game/ready", true),
+		setPerformerAnimation(16.7 - _meter * 5.75, "lead", "rhythm_game/ready", true),
+		setPerformerAnimation(16.7 - _meter * 5.5, "vocals", "rhythm_game/ready", true),
 		setChartVariable(16.7 - _meter * 5, 2, "target_brightness", 0.75),
 		setChartVariable(16.7 - _meter * 5, 3, "target_brightness", 0.75),
-		setPerformerAnimation(38, 3, "rhythm_game/clap", true, 1),
+		setPerformerAnimation(38, "vocals", "rhythm_game/clap", true, 1),
 		setSongVariable(134.5, "smooth", true, true),
-		setPerformerAnimation(134.5, 3, "rhythm_game/clap", true, 1),
+		setPerformerAnimation(134.5, "vocals", "rhythm_game/clap", true, 1),
 		setSongVariable(149.75, "smooth", false, true)
 	};
     lyrics = {

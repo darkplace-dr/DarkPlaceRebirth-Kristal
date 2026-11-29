@@ -79,6 +79,8 @@ function RhythmGameChart:init(instrument, party, position, auto_play, demo_mode,
 	self.button_swap = false
 	self.leftcheck = false
 	self.rightcheck = false
+	self.visible = false
+	self.singing_arrow_pos = 2
 end
 
 local function rectangle_points(mode,x,y,x2,y2)
@@ -212,21 +214,25 @@ function RhythmGameChart:drawButtons(centerx, color, alpha)
 	Draw.setColor(color, alpha)
 	if Input.usingGamepad() then
 		local _played = self.note_hit_timer[1] > 0 and true or false
+		if self.instrument == "vocals" and not self.clapping and self.singing_arrow_pos == 1 then _played = true end
 		local _input_spr = Input.getTexture(_ll)
 		Draw.draw(_input_spr, centerx - 104 + (self.song.chart_ease * 34), self.bottomy - 8 + (_played and 2 or 0), 0, 2, 2)
 		_played = self.note_hit_timer[2] > 0 and true or false
+		if self.instrument == "vocals" and not self.clapping and self.singing_arrow_pos == 3 then _played = true end
 		_input_spr = Input.getTexture(_rr)
 		Draw.draw(_input_spr, centerx + 81 - (self.song.chart_ease * 34), self.bottomy - 8 + (_played and 2 or 0), 0, 2, 2)
 	else
 		local _font = Assets.getFont("main")
 		local _input_name = Input.getText(_ll)
 		local _played = self.note_hit_timer[1] > 0 and true or false
+		if self.instrument == "vocals" and not self.clapping and self.singing_arrow_pos == 1 then _played = true end
 		local _buttonx = centerx - 80 + (self.song.chart_ease * 34)
 		local _buttony = self.bottomy - 16 + (_played and 2 or 0)
 		Draw.setColor(_played and COLORS.yellow or COLORS.white, alpha)
 		love.graphics.printfOutline(_input_name, _buttonx - _font:getWidth(_input_name), _buttony, 2)
 		_input_name = Input.getText(_rr)
 		_played = self.note_hit_timer[2] > 0 and true or false
+		if self.instrument == "vocals" and not self.clapping and self.singing_arrow_pos == 3 then _played = true end
 		_buttonx = centerx + 82 - (self.song.chart_ease * 34)
 		_buttony = self.bottomy - 16 + (_played and 2 or 0)
 		Draw.setColor(_played and COLORS.yellow or COLORS.white, alpha)
@@ -635,28 +641,33 @@ function RhythmGameChart:drawChart(notespeed, centerx, arg2)
 
             if (self.note_hit_timer[i+1] > 0) then
                 local gradframes = Assets.getFrames("minigames/rhythm_game/whitegradientdown_rhythm")
-                Draw.setColor(_gold, 1)
+				local _score = self.auto_play and 100 or self.note_hit_score[i+1]
+				local _cool = _score >= 100
+				local _col = _cool and _gold or _white
+                Draw.setColor(_col, 1)
                 Draw.draw(gradframes[2], (centerx - 30) + (30 * i), self.bottomy - 4, 0, _beam * 0.75, 1, gradframes[2]:getWidth()/2, gradframes[2]:getHeight() - 4)
                 Draw.setColor(_white, 1)
                 Draw.draw(gradframes[3], (centerx - 30) + (30 * i), self.bottomy - 4, 0, _beam * 0.75, 1, gradframes[3]:getWidth()/2, gradframes[3]:getHeight() - 4)
 
-                if (self.last_note ~= i and self.cooldown > 1) then
-                    self.notex = MathUtils.clamp(self.last_note - i, 0, 1) * 6
-                elseif (self.cooldown <= 1) then
-                    self.notex = 0
-                end
+				if self.auto_play then
+					if (self.last_note ~= i and self.cooldown > 1) then
+						self.notex = MathUtils.clamp(self.last_note - i, 0, 1) * 6
+					elseif (self.cooldown <= 1) then
+						self.notex = 0
+					end
 
-                self.last_note = i
-                self.cooldown = 2
+					self.last_note = i
+					self.cooldown = 2
+				end
             end
 
             self.note_hit_timer[i+1] = self.note_hit_timer[i+1] - _hitspeed
         end
 
-        if (self.cooldown > 0) then
+        if (self.cooldown > 0 and self.auto_play) then
             local arrow_tex = Assets.getFrames("minigames/rhythm_game/singing_arrow")[1]
 			Draw.setColor((self.cooldown == 2) and _yellow or _white, MathUtils.clamp(self.cooldown, 0, 1))
-            Draw.draw(arrow_tex, (centerx - 30) + (30 * self.last_note) + self.notex, self.bottomy + 3, 0, 1, 1, arrow_tex:getWidth()/2, 1)
+			Draw.draw(arrow_tex, (centerx - 30) + (30 * self.last_note) + self.notex, self.bottomy + 3, 0, 1, 1, arrow_tex:getWidth()/2, 1)
 			Draw.setColor(COLORS.white, 1)
             -- draw_sprite_ext(minigames/rhythm_game/custommenu_arrow, 0, (centerx - 30) + (30 * last_note) + self.notex, self.bottomy + 10, 1, 2, 180, _arrow, MathUtils.clamp(self.cooldown, 0, 1))
             self.notex = MathUtils.approach(self.notex, 0, 4 * DTMULT)
@@ -685,23 +696,21 @@ function RhythmGameChart:drawChart(notespeed, centerx, arg2)
                 end
 
                 if (self.instrument == "vocals") then
-                    _score = 100
+                    _score = self.auto_play and 100 or self.note_hit_score[i+1]
+                    _cool = _score >= 100
+                    _col = _cool and _gold or _white
                 end
 				
                 if (self.instrument == "drums") then
-                    if (self.auto_play) then
-                        _score = 100
-                        _cool = true
-                        _col = _gold
-                    end
+                    _score = self.auto_play and 100 or self.note_hit_score[i+1]
+                    _cool = _score >= 100
+                    _col = _cool and _gold or _white
                     Draw.setColor(_white, self.note_hit_timer[i+1] / 5)
                     Draw.draw(buttonframes[2], _cenx, self.bottomy, 0, 1, 1, buttonframes[2]:getWidth()/2, buttonframes[2]:getHeight()/2)
                     -- draw_sprite_ext(minigames/rhythm_game/rhythmgame_button, 3, _cenx, self.bottomy, 1, 1, 0, _white, self.note_hit_timer[i] / 5)
                 end
 
                 if (self.instrument == "vocals") then
-                    _cool = true
-                    _col = _gold
                     _cenx = centerx
                     Draw.setColor(_white, self.note_hit_timer[i+1] / 5)
                     fill_rectangle_points(centerx - 40, self.bottomy - 2, centerx + 40, self.bottomy + 2)
@@ -750,7 +759,19 @@ function RhythmGameChart:drawChart(notespeed, centerx, arg2)
             end
         end
     end
-
+	
+    if (self.instrument == "vocals" and not self.auto_play) then
+        if (self.cooldown > 0) then
+            local arrow_tex = Assets.getFrames("minigames/rhythm_game/singing_arrow")[1]
+			Draw.setColor((self.cooldown == 2) and _yellow or _white, MathUtils.clamp(self.cooldown, 0, 1))
+			Draw.draw(arrow_tex, (centerx - 30) + (30 * self.last_note) + self.notex, self.bottomy + 3, 0, 1, 1, arrow_tex:getWidth()/2, 1)
+			Draw.setColor(COLORS.white, 1)
+            -- draw_sprite_ext(minigames/rhythm_game/custommenu_arrow, 0, (centerx - 30) + (30 * last_note) + self.notex, self.bottomy + 10, 1, 2, 180, _arrow, MathUtils.clamp(self.cooldown, 0, 1))
+            self.notex = MathUtils.approach(self.notex, 0, 4 * DTMULT)
+        end
+        self.cooldown = MathUtils.approach(self.cooldown, self.clapping and 0 or 0.5, (1/15) * DTMULT)
+	end
+	
     if (not arg2 and not self.paused) then
         love.graphics.stencil(function ()
             fill_rectangle_points(centerx - 40, self.bottomy + 50, centerx + 40, self.bottomy - 200)
@@ -1018,9 +1039,7 @@ function RhythmGameChart:update()
 	end
 	
 	if self.auto_play then
-		if Game.minigame.overrun == 0 then
-			self:handleAutoplay(_averagetimeunit)
-		end
+		self:handleAutoplay(_averagetimeunit)
 	else
 		self:handleInput(_averagetimeunit)
 	end
@@ -1046,17 +1065,19 @@ function RhythmGameChart:handleAutoplay(_averagetimeunit)
 	local targetnotes = {}
     local foundnotes = false
     
-    for i = self.minnote, self.minnote + 1 do
-        if not (self.track and self.track.notes[i]) then break end
-		
-        if math.abs(self.track.notes[i].notetime - self.trackpos) < 0.12
-		or self.track.notes[i].notetime - self.trackpos < 0 then
-			foundnotes = true
-            table.insert(targetnotes, self.track.notes[i])
-        else
-            break
+	if Game.minigame.overrun == 0 then
+		for i = self.minnote, self.minnote + 1 do
+			if not (self.track and self.track.notes[i]) then break end
+			
+			if math.abs(self.track.notes[i].notetime - self.trackpos) < 0.12
+			or self.track.notes[i].notetime - self.trackpos < 0 then
+				foundnotes = true
+				table.insert(targetnotes, self.track.notes[i])
+			else
+				break
+			end
 		end
-    end
+	end
 	
     --[[if (self.con >= 0 and self.party.id == "susie") then
         self.masher = self.masher - DTMULT
@@ -1142,10 +1163,24 @@ function RhythmGameChart:handleAutoplay(_averagetimeunit)
                         _notestop = true
                     end
                     
+					self.heldnote[i] = nil
+					if (self.instrument == "lead") then
+						if (#self.heldnote > (1 - (i - 1)) + 1 and self.heldnote[(1 - (i - 1)) + 1] ~= nil and math.abs(self.hold_end[i] - self.hold_start[(1 - (i - 1)) + 1]) > 0.1 and not math.abs(self.hold_start[i] - self.hold_start[(1 - (i - 1)) + 1]) < 0.1) then
+							if (self.performer:getAnimation() == "rhythm_game/play_high") then
+								if (i == 2) then
+									self.performer:setAnimation("rhythm_game/play")
+								else
+									self.performer:setAnimation("rhythm_game/play_high_hold")
+								end
+							else
+								self.performer:setAnimation("rhythm_game/play_high")
+							end
+						end
+					end
+				
                     if (self.fade == 1) then
                         if (self.instrument == "vocals") then
-							local _fame_increase = 0
-                            --local _fame_increase = (self.song.id == 0 and self.trackpos < 37.56) and 100 or 0
+                            local _fame_increase = (self.song.id == "raiseupyourbat" and Game.minigame.trackpos < 37.56) and 100 or 0
                             Game.minigame.fame = MathUtils.approach(Game.minigame.fame, Game.minigame.max_fame, _fame_increase)
                         end
                         
@@ -1195,6 +1230,15 @@ function RhythmGameChart:handleAutoplay(_averagetimeunit)
                     if (targetnotes[notei].notetime <= (self.trackpos + averagetimeunit)) then
 						targetnotes[notei].notescore = 100
                             
+						if (self.instrument == "lead") then
+							if (i == 1) then
+								self.performer:setAnimation("rhythm_game/play")
+							else
+								self.performer:setAnimation("rhythm_game/play_high")
+							end
+							self.performer:playedNote()
+						end
+						
 						if (self.instrument == "vocals" and targetnotes[notei].noteend > 0) then
 							if (not _notestop) then
 								self.performer:setAnimation(self.performer.mid)
@@ -1237,6 +1281,7 @@ function RhythmGameChart:handleAutoplay(_averagetimeunit)
                     if (targetnotes[notei].notescore >= 40 and targetnotes[notei].noteend > 0) then
                         self.hold_start[i] = targetnotes[notei].notetime
                         self.hold_end[i] = targetnotes[notei].noteend
+						self.heldnote[i] = targetnotes[notei]
                         
                         if (self.instrument == "vocals") then
                             self.clapping = false
@@ -1275,57 +1320,114 @@ function RhythmGameChart:handleInput(_averagetimeunit)
 	local targetnotes = {}
     local foundnotes = false
     local _notetime = 0
-    
-    for i = self.minnote, self.minnote + 1 do
-        if not (self.track and self.track.notes[i]) then break end
-		local _notetime = self.track.notes[i].notetime - self.trackpos
-		
-        if (Game.minigame.hardmode) then
-            if (_notetime >= -0.2 and _notetime <= 0.12) then
-				foundnotes = true
-				table.insert(targetnotes, self.track.notes[i])
+	
+    if Game.minigame.overrun == 0 then
+		for i = self.minnote, self.minnote + 1 do
+			if not (self.track and self.track.notes[i]) then break end
+			local _notetime = self.track.notes[i].notetime - self.trackpos
+			
+			if (Game.minigame.hardmode) then
+				if (_notetime >= -0.2 and _notetime <= 0.12) then
+					foundnotes = true
+					table.insert(targetnotes, self.track.notes[i])
+				else
+					break
+				end
 			else
-				break
-			end
-		else
-			if math.abs(_notetime) < 0.12
-			or _notetime < 0 then
-				foundnotes = true
-				table.insert(targetnotes, self.track.notes[i])
-			else
-				break
+				if math.abs(_notetime) < 0.12
+				or _notetime < 0 then
+					foundnotes = true
+					table.insert(targetnotes, self.track.notes[i])
+				else
+					break
+				end
 			end
 		end
-    end
+	else
+		if (self.instrument == "vocals") then
+			if self.track and self.track.notes[self.minnote] then
+				if self.track.notes[self.minnote].noteend <= 0 and not self.clapping then
+					self.cooldown = 0
+					self.clapping = true
+				end
+			end
+		end
+	end
 	
+	local _simul = 0
+	local _simul_press = 0
 	local _notestop = false
+	local _last_arrow_cooldown = self.cooldown
+	if self.instrument == "vocals" and not self.clapping then
+		self.singing_arrow_pos = 2
+		if Input.down("confirm") or Input.down("left") then
+			self.singing_arrow_pos = 1
+		end
+		if Input.down("cancel") or Input.down("right") then
+			self.singing_arrow_pos = 3
+		end
+		if (self.last_note ~= self.singing_arrow_pos - 1 and self.cooldown > 1) then
+			self.notex = MathUtils.clamp(self.last_note - (self.singing_arrow_pos - 1), 0, 1) * 6
+		elseif (self.cooldown <= 1) then
+			self.notex = 0
+		end
+		if (self.last_note ~= self.singing_arrow_pos - 1) then
+			self.pressedtimer[self.singing_arrow_pos] = 0
+			if not self.clapping and self.cooldown < 2 then
+				self.cooldown = 1.99
+			end
+		end
+		self.last_note = self.singing_arrow_pos - 1
+	end
 	for i = 1, (self.instrument == "vocals" and 3 or 2) do
 		local checkpress = false
         local holdpress = false
-        if i == 1 then
-            holdpress = (Input.down("confirm") or Input.down("left")) and true or false
-            checkpress = (Input.pressed("confirm") or Input.pressed("left") or (holdpress and not self.leftcheck)) and true or false
-            self.leftcheck = holdpress
-        end
-        if i == 2 then
-            holdpress = (Input.down("cancel") or Input.down("right")) and true or false
-            checkpress = (Input.pressed("cancel") or Input.pressed("right") or (holdpress and not self.rightcheck)) and true or false
-            self.rightcheck = holdpress
-        end
-		
-		if TableUtils.contains({"LOSETRANSITION", "LOSE"}, Game.minigame.state) then
-			checkpress = false
-			holdpress = false
-		end
-		
-        if (checkpress) then
-			if (i == 1) then
-				self.performer:setAnimation("rhythm_game/play")
+		if not self.auto_play then
+			if (self.instrument == "vocals") then
+				holdpress = (self.singing_arrow_pos == i) and true or false
+				checkpress = (Input.pressed("confirm") or Input.pressed("left")) or (Input.pressed("cancel") or Input.pressed("right"))
 			else
-				self.performer:setAnimation("rhythm_game/play_high")
+				if i == 1 then
+					holdpress = (Input.down("confirm") or Input.down("left")) and true or false
+					checkpress = (Input.pressed("confirm") or Input.pressed("left") or (holdpress and not self.leftcheck)) and true or false
+					self.leftcheck = holdpress
+				end
+				if i == 2 then
+					holdpress = (Input.down("cancel") or Input.down("right")) and true or false
+					checkpress = (Input.pressed("cancel") or Input.pressed("right") or (holdpress and not self.rightcheck)) and true or false
+					self.rightcheck = holdpress
+				end
 			end
-                
-            self.performer:playedNote()
+			
+			if TableUtils.contains({"LOSETRANSITION", "LOSE"}, Game.minigame.state) then
+				checkpress = false
+				holdpress = false
+			end
+			
+			if (checkpress) then
+				if (self.instrument == "lead") then
+					if (i == 1) then
+						self.performer:setAnimation("rhythm_game/play")
+					else
+						self.performer:setAnimation("rhythm_game/play_high")
+					end
+				end
+				if (self.instrument == "drums") then
+					if (_simul_press >= 1) then
+						self.performer:setAnimation("rhythm_game/play_left")
+						_simul_press = _simul_press + 1
+					else
+						if (i == 1) then
+							self.performer:setAnimation("rhythm_game/play_mid")
+						end
+						if (i == 2) then
+							self.performer:setAnimation("rhythm_game/play_right")
+						end
+						_simul_press = _simul_press + 1
+					end
+				end					
+				self.performer:playedNote()
+			end
 		end
 		
         if (self.hold_end[i] > 0) then
@@ -1336,7 +1438,7 @@ function RhythmGameChart:handleInput(_averagetimeunit)
                 if (self.trackpos >= (self.hold_end[i] - (averagetimeunit * 3))) then
                     _holdpos = math.max(self.hold_end[i], _holdpos)
 				end
-                
+                    
                 local chainPoints = 0
                 
                 if (_holdpos >= self.hold_end[i]) then
@@ -1356,6 +1458,9 @@ function RhythmGameChart:handleInput(_averagetimeunit)
 					end
                     self.heldnote[i].notescore = self.hold_start[i] - self.trackpos
                 end
+				if (self.instrument == "vocals" and not self.clapping) then
+					self.cooldown = 2
+				end
                 
                 self.heldnote[i] = nil
                 Game.minigame.total_score = Game.minigame.total_score + chainPoints
@@ -1368,21 +1473,30 @@ function RhythmGameChart:handleInput(_averagetimeunit)
                 Game.minigame.points = Game.minigame.points + chainPoints
                 Game.minigame.max_combo = math.max(self.combo, Game.minigame.max_combo)
                 
-                if (#self.heldnote > (1 - (i - 1)) + 1 and self.heldnote[(1 - (i - 1)) + 1] ~= nil and math.abs(self.hold_end[i] - self.hold_start[(1 - (i - 1)) + 1]) > 0.1 and not math.abs(self.hold_start[i] - self.hold_start[(1 - (i - 1)) + 1]) < 0.1) then
-                    if (self.performer:getAnimation() == "rhythm_game/play_high") then
-                        if (i == 2) then
-							self.performer:setAnimation("rhythm_game/play")
+				if (self.instrument == "vocals") then
+					self.performer:setAnimation(self.performer.idle)
+					_notestop = true
+				end
+				
+				if (self.instrument == "lead") then
+					if (#self.heldnote > (1 - (i - 1)) + 1 and self.heldnote[(1 - (i - 1)) + 1] ~= nil and math.abs(self.hold_end[i] - self.hold_start[(1 - (i - 1)) + 1]) > 0.1 and not math.abs(self.hold_start[i] - self.hold_start[(1 - (i - 1)) + 1]) < 0.1) then
+						if (self.performer:getAnimation() == "rhythm_game/play_high") then
+							if (i == 2) then
+								self.performer:setAnimation("rhythm_game/play")
+							else
+								self.performer:setAnimation("rhythm_game/play_high_hold")
+							end
 						else
-							self.performer:setAnimation("rhythm_game/play_high_hold")
+							self.performer:setAnimation("rhythm_game/play_high")
 						end
-					else
-						self.performer:setAnimation("rhythm_game/play_high")
 					end
-                end
+				end
                 
                 self.hold_end[i] = 0
             elseif (self.trackpos >= self.hold_start[i]) then
-				self.performer:setFrame(1)
+				if (self.instrument ~= "vocals") then
+					self.performer:setFrame(1)
+				end
                 Game.minigame.hold_score = Game.minigame.hold_score + math.floor(((self.trackpos - self.hold_start[i]) / (self.song.notespacing * 4)) * (40 * DTMULT))
                 
                 if (self.score_scale < 2.5) then
@@ -1392,21 +1506,52 @@ function RhythmGameChart:handleInput(_averagetimeunit)
                 if (self.note_hit_timer[i] <= 1) then
                     self.note_hit_timer[i] = 3
 				end
+				
+				if (self.instrument == "vocals") then
+					if (not self.clapping) then
+						self.cooldown = 2
+					end
+					if ((self.trackpos - self.hold_start[i]) > (1/15)) then
+						if (self.performer:getAnimation() == self.performer.idle) then
+							self.performer:setAnimation(self.performer.mid)
+						end
+					end
+                end
             end
 		end
 		
 		if (checkpress and self.buffer[i] <= 0) then
-			self.note_hit_timer[i] = 5
-			self.note_hit_score[i] = 0
-			self.pressedtimer[i] = 0
-			self.buffer[i] = 2
-		end	
+			if (self.instrument ~= "vocals" or self.clapping) then
+				self.note_hit_timer[i] = 5
+				self.note_hit_score[i] = 0
+				self.pressedtimer[i] = 0
+				self.buffer[i] = 2
+			end
+		end
+		
+        local _play_note = self.auto_play
+        
+        if (self.auto_play and foundnotes and self.confidence < 1) then
+            _play_note = (MathUtils.random(1) < math.pow(self.confidence, self.combo + 1 + self.conf_decay)) and true or false
+        end
 			
 		local _firstnote = true
 		local _earlypunish = false
 		local _press_buffer = Game.minigame.hardmode and 0 or 3
 		
-		if (self.pressedtimer[i] <= _press_buffer and foundnotes) then
+		local _pressed = false
+		if (self.instrument == "vocals" and foundnotes) then
+			for notei = 1, #targetnotes do
+				if foundnotes and targetnotes[notei].noteend > 0 and holdpress then
+					_pressed = true
+				elseif foundnotes and targetnotes[notei].noteend <= 0 then
+					_pressed = (self.pressedtimer[i] <= _press_buffer) and true or false
+				end
+			end
+		else
+			_pressed = (self.pressedtimer[i] <= _press_buffer) and true or false
+		end
+		if (_pressed and foundnotes) then
 			self.bonus = (Game.minigame.hardmode and Game.minigame.fame >= 12000) and 10 or 0
 			
 			for notei = 1, #targetnotes do
@@ -1415,11 +1560,15 @@ function RhythmGameChart:handleInput(_averagetimeunit)
 					local _famegain = 0
 					local _noteaccuracy = targetnotes[notei].notetime - self.trackpos
 					
-					if (math.abs(_noteaccuracy) < (averagetimeunit * _leniency)) then
+					if (self.instrument == "vocals") then
+						self.note_hit_timer[i] = 5
+						self.note_hit_score[i] = 0
+					end
+					if ((self.instrument == "vocals" and targetnotes[notei].noteend > 0 and self.pressedtimer[i] < (averagetimeunit * _leniency) or math.abs(_noteaccuracy) < (averagetimeunit * _leniency))) then
 						targetnotes[notei].notescore = 100 + self.bonus
 						_famegain = 100
 						Game.minigame.great = Game.minigame.great + 1
-					elseif (not Game.minigame.hardmode or math.abs(_noteaccuracy) < (averagetimeunit * 2.4)) then
+					elseif (not Game.minigame.hardmode or ((self.instrument == "vocals" and not self.clapping) and targetnotes[notei].noteend > 0 and self.pressedtimer[i] > (averagetimeunit * 2.4)) or math.abs(_noteaccuracy) < (averagetimeunit * 2.4)) then
 						targetnotes[notei].notescore = 50 + self.bonus
 						
 						if (Game.minigame.fame < 5950) then
@@ -1429,14 +1578,16 @@ function RhythmGameChart:handleInput(_averagetimeunit)
 						end
 						
 						Game.minigame.good = Game.minigame.good + 1
-					elseif (Game.minigame.hardmode and _firstnote and self.pressedtimer[i] == 0) then
+					elseif (Game.minigame.hardmode and _firstnote and ((self.instrument == "vocals" and not self.clapping) and targetnotes[notei].noteend > 0 and self.pressedtimer[i] > (averagetimeunit * 3.6)) or (self.pressedtimer[i] == 0)) then
 						if (self.trackpos < targetnotes[notei].notetime) then
 							targetnotes[notei].notescore = 0
 							targetnotes[notei].notealive = 0
 							self.missnotecon = 1
 							Game.minigame.miss = Game.minigame.miss + 1
-							local miss_sound = {"guitarerror", "guitarerror2"}
-							Assets.playSound(miss_sound[MathUtils.randomInt(1, 3)])
+							if self.instrument == "lead" then
+								local miss_sound = {"guitarerror", "guitarerror2"}
+								Assets.playSound(miss_sound[MathUtils.randomInt(1, 3)])
+							end
 						else
 							goto continue
 						end
@@ -1458,19 +1609,58 @@ function RhythmGameChart:handleInput(_averagetimeunit)
 					
 					Game.minigame.points = Game.minigame.points + targetnotes[notei].notescore
 					self.score_scale = math.min(4, self.score_scale + (targetnotes[notei].notescore / 100))
-					
-					if (targetnotes[notei].noteanim > 0) then
-						if (i == 2) then
-							self.performer:setAnimation("rhythm_game/play_high_hold")
+						
+					if (self.instrument == "vocals" and targetnotes[notei].noteend > 0) then
+						if (not _notestop) then
+							self.performer:setAnimation(self.performer.mid)
 						end
+					end
+				
+					if (self.instrument == "lead") then
+						if (targetnotes[notei].noteanim > 0) then
+							if (i == 2) then
+								self.performer:setAnimation("rhythm_game/play_high_hold")
+							end
+						end
+					end
+					
+					if (self.instrument == "drums") then
+						if (_simul == 1) then
+							self.performer:setAnimation("rhythm_game/play_left")
+						elseif (targetnotes[notei].noteanim == 1) then
+							if (i == 1) then
+								self.performer:setAnimation("rhythm_game/play_left")
+							end
+                                       
+							if (i == 2) then
+								self.performer:setAnimation("rhythm_game/play_mid")
+							end
+						else
+							if (i == 1) then
+								self.performer:setAnimation("rhythm_game/play_mid")
+							end
+                                       
+							if (i == 2) then
+								self.performer:setAnimation("rhythm_game/play_right")
+							end
+							_simul = _simul + 1
+						end
+						self.performer:playedNote()
 					end
 					
 					if (targetnotes[notei].notescore >= 40 and targetnotes[notei].noteend > 0) then
 						self.hold_start[i] = targetnotes[notei].notetime
 						self.hold_end[i] = targetnotes[notei].noteend
 						self.heldnote[i] = targetnotes[notei]
+						
+                        if (self.instrument == "vocals") then
+                            self.clapping = false
+						end
+					elseif (targetnotes[notei].notescore >= 40) then
+                        if (self.instrument == "vocals") then
+                            self.clapping = true
+						end
 					end
-					
 					if (targetnotes[notei].notescore >= 40) then
 						self.combo = self.combo + 1
 						Game.minigame.max_combo = math.max(self.combo, Game.minigame.max_combo)
@@ -1489,9 +1679,28 @@ function RhythmGameChart:handleInput(_averagetimeunit)
 					break
 				end
 			end
-		elseif (self.pressedtimer[i] == 0 and self.missnotecon ~= 1 and not Game.minigame.song_done and (Game.minigame.hardmode or _notetime == 0 or _notetime > ((_press_buffer / 30) + 0.12))) then
-			local guitar_sound = {"guitarpickup3", "guitarpickup4", "guitarpickup1", "guitarpickup2"}
-			Assets.playSound(guitar_sound[MathUtils.randomInt(1, 3) + ((i - 1) * 2)])
+		elseif (self.pressedtimer[i] == 0 and (self.instrument == "drums" or self.missnotecon ~= 1) and not Game.minigame.song_done and (Game.minigame.hardmode or _notetime == 0 or _notetime > ((_press_buffer / 30) + 0.12))) then
+			if (self.instrument == "drums") then
+				if (_simul_press >= 2) then
+					Assets.stopSound("rhythm_battle_snare")
+					Assets.stopSound("inst_cymbal_closehat")
+					Assets.stopAndPlaySound("rhythm_battle_cymbal")
+				else
+					if (i == 1) then
+						Assets.stopAndPlaySound("rhythm_battle_snare")
+					end
+					if (i == 2) then
+						Assets.stopAndPlaySound("inst_cymbal_closehat")
+					end
+				end
+				if self.missnotecon ~= 1 then
+					Game.minigame.miss = Game.minigame.miss + 1
+					self.missnotecon = 1
+				end
+			elseif self.instrument ~= "vocals" then
+				local guitar_sound = {"guitarpickup3", "guitarpickup4", "guitarpickup1", "guitarpickup2"}
+				Assets.playSound(guitar_sound[MathUtils.randomInt(1, 3) + ((i - 1) * 2)])
+			end
 		end
 		::continue::
     end

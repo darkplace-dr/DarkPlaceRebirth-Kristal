@@ -50,13 +50,21 @@ function RhythmGame:init(song, hardmode)
 			chart.performer = RhythmGamePerformer(xpos, 396, chart)
 			if chart.demo_mode then
 				chart.performer.not_present = true
-			elseif chart.instrument == 0 then
-				chart.performer:setAnimation("rhythm_game/ready")
-			elseif chart.instrument == 1 then
+			elseif chart.instrument == "drums" then
 				chart.performer.animspeed = 3
-			elseif chart.instrument == 2 then
+			elseif chart.instrument == "vocals" then
 				chart.performer.animspeed = 0.5
 				chart.performer.loop = true
+			end
+			if not chart.auto_play then
+				chart.performer:setAnimation("rhythm_game/ready")
+				if (chart.instrument == "vocals") then
+					if chart.track and chart.track.notes[chart.minnote] then
+						if chart.track.notes[chart.minnote].noteend <= 0 then
+							chart.performer:setAnimation("rhythm_game/clap")
+						end
+					end
+				end
 			end
 			self:addChild(chart.performer)
 		end
@@ -236,7 +244,7 @@ function RhythmGame:onStateChange(old, new)
 				table.insert(self.events, {type = "variable", on_beat = true, time = 0, target = self.song, variable = "beat", var_set = true})
 			end
 			if self.song.auto_brightness then
-				table.insert(self.events, {type = "variable", 0 - self.song.meter, target = self.charts[1], variable = "target_brightness", var_set = 0.75})
+				table.insert(self.events, {type = "variable", 0 - self.song.meter, target = self.charts[2], variable = "target_brightness", var_set = 0.75})
 				table.insert(self.events, {type = "variable", 0 - self.song.meter, target = self.charts[3], variable = "target_brightness", var_set = 0.75})
 			end
 			self.song.bg_con = 1
@@ -281,7 +289,7 @@ function RhythmGame:onStateChange(old, new)
 end
 
 function RhythmGame:emergencyReload()
-	if self.song.tracks.BASE_TRACK.source:isPlaying() or self.song_done then return end
+	if ((self.song.has_multi_solos and (self.song.tracks.BASE_TRACK.source:isPlaying() and self.song.solo_tracks.BASE_TRACK.source:isPlaying())) or self.song.tracks.BASE_TRACK.source:isPlaying()) or self.song_done then return end
     if (self.trackpos <= 0) then
         self.trackpos = 0.1
 	end
@@ -332,9 +340,9 @@ end
 
 function RhythmGame:resetSong()
 	self.song:resetSong()
-	for _, value in pairs(self.charts) do
-		value:resetChart()
-		local performer = value.performer
+	for _, chart in pairs(self.charts) do
+		chart:resetChart()
+		local performer = chart.performer
 		if performer then
 			performer.idle = "rhythm_game/ready"
 			performer.mid = "rhythm_game/play"
@@ -349,15 +357,23 @@ function RhythmGame:resetSong()
 			performer.visible = false
 			performer.not_present = false
 			performer:setAnimation("rhythm_game/idle")
-			if value.demo_mode then
+			if chart.demo_mode then
 				performer.not_present = true
-			elseif value.instrument == 0 then
-				performer:setAnimation("rhythm_game/ready")
-			elseif value.instrument == 1 then
+			elseif chart.instrument == "drums" then
 				performer.animspeed = 3
-			elseif value.instrument == 2 then
+			elseif chart.instrument == "vocals" then
 				performer.animspeed = 0.5
 				performer.loop = true
+			end
+			if not chart.auto_play then
+				performer:setAnimation("rhythm_game/ready")
+				if (chart.instrument == "vocals") then
+					if chart.track and chart.track.notes[chart.minnote] then
+						if chart.track.notes[chart.minnote].noteend <= 0 then
+							performer:setAnimation("rhythm_game/clap")
+						end
+					end
+				end
 			end
 		end
 	end
@@ -570,7 +586,7 @@ function RhythmGame:update()
 						if math.floor(self.points) > Game:getFlag("Rhythm" .. self.song.score_flag_name .. (self.hardmode and "HardPoints" or "Points"), 0) then
 							Game:setFlag("Rhythm" .. self.song.score_flag_name .. (self.hardmode and "HardPoints" or "Points"), math.floor(self.points))
 						end
-						if self.max_combo >= #self.song.tracks.lead.notes then
+						if self.max_combo >= #self.charts[1].track.notes and self.charts[1].instrument == "lead" then
 							Game:setFlag("Rhythm" .. self.song.score_flag_name .. (self.hardmode and "HardFullClear" or "FullClear"), true)
 						end
 						self.results_music:fade(0, 1)
@@ -664,15 +680,19 @@ function RhythmGame:update()
         if self.overrun == 0 then
 			self.instant_start = true
             self.song:start()
-			Game.minigame:setTrackActive(self.charts[1].track.name, true)
+			for _, chart in pairs(self.charts) do
+				Game.minigame:setTrackActive(chart.track.name, true)
+			end
         end
     else
 		if self.overrun == 0 and not self.instant_start then
 			self.instant_start = true
 			self.song:start()
-			Game.minigame:setTrackActive(self.charts[1].track.name, true)
+			for _, chart in pairs(self.charts) do
+				Game.minigame:setTrackActive(chart.track.name, true)
+			end
 		end
-        if (not TableUtils.contains({"LOSETRANSITION", "LOSE"}, self.state) and not self.song_done and not self.paused and not self.song.tracks.BASE_TRACK.source:isPlaying() and self.trackpos < (self.song.track_length - 0.5)) then
+        if (not TableUtils.contains({"LOSETRANSITION", "LOSE"}, self.state) and not self.song_done and not self.paused and ((self.song.has_multi_solos and not (self.song.tracks.BASE_TRACK.source:isPlaying() or self.song.solo_tracks.BASE_TRACK.source:isPlaying())) or not self.song.tracks.BASE_TRACK.source:isPlaying()) and self.trackpos < (self.song.track_length - 0.5)) then
             self:emergencyReload()
             return
         end
@@ -1090,7 +1110,7 @@ function RhythmGame:draw()
 					self:drawResultsText(longcom, leftx, yy + mspace * 4)
 					local num = tostring(MathUtils.round(self.max_combo))
 					self:drawResultsText(num, rightx - font:getWidth(num), yy + mspace * 4)
-					if self.max_combo >= #self.song.tracks.lead.notes then
+					if self.max_combo >= #self.charts[1].track.notes and self.charts[1].instrument == "lead" then
 						Draw.setColor(COLORS.yellow, 1)
 						local fullclear = "FULL CLEAR!"
 						self:drawResultsText(fullclear, rightx - 30, yy + 20 + mspace * 4, -math.rad(20), 0.5, 0.5)
@@ -1288,6 +1308,13 @@ function RhythmGame:draw()
 		end
 	end
 	self.song:drawOverlay()
+    for _, value in pairs(self.charts) do
+        if value then
+			value.visible = true
+			value:fullDraw()
+			value.visible = false
+		end
+	end
 	if self.state == "RESULTSTRANSITION" then
 		Draw.setColor(COLORS.white, 1)
 		local star_bg_tex = Assets.getFrames("ui/tv_starbgtile/starbgtile")
