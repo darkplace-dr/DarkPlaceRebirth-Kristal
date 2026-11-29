@@ -79,7 +79,37 @@ local function setPerformerAnimation(time, performer, animation, round_to_beat, 
 		triggered = false,
 		callback = function()
 			if Game.minigame then
-				Game.minigame.charts[performer or 1].performer:setAnimation(animation or "ready")
+				if type(performer) == "string" or type(performer) == "table" then
+					for _, chart in pairs(Game.minigame.charts) do
+						if type(performer) == "table" and (TableUtils.contains(performer, chart.instrument) or TableUtils.contains(performer, chart.party.id)) then
+							chart.performer:setAnimation(animation or "ready")
+						elseif chart.instrument == performer or chart.party.id == performer then
+							chart.performer:setAnimation(animation or "ready")
+						end
+					end
+				else
+					Game.minigame.charts[performer or 1].performer:setAnimation(animation or "ready")
+				end
+			end
+		end,
+    }
+end
+
+local function doneWithClapSection(time, round_to_beat, beats)
+    return {
+		type = "function",
+        time = round_to_beat and roundToBeat(time or 0, #__lastBPMChange > 0 and __lastBPMChange.change or _bpm, beats) or (time or 0),
+		triggered = false,
+		callback = function()
+			if Game.minigame then
+				local chart = Game.minigame.charts[1]
+				if chart and chart.instrument == "vocals" and not chart.auto_play then
+					chart.note_hit_timer = {0,0,0}
+					chart.pressedtimer = {0,0,0}
+					chart.buffer = {0,0,0}
+					chart.cooldown = 0
+					chart.clapping = false
+				end
 			end
 		end,
     }
@@ -170,14 +200,15 @@ return {
         addTimeSignature(8.5, 66.45),
         addTimeSignature(19, 69),
         addTimeSignature(9, 74.7),
-		setPerformerAnimation(_startdelay, 3, "rhythm_game/clap", true),
-		setPerformerAnimation(_startdelay - _meter * 0.5, 2, "rhythm_game/ready", true),
-		setPerformerAnimation(_startdelay - _meter * 1.5, 1, "rhythm_game/ready", true),
-		setPerformerAnimation(28.4, 3, "rhythm_game/play", true, 1),
-		setPerformerAnimation(33, 3, "rhythm_game/clap", true, 1),
-		setPerformerAnimation(40.6, 3, "rhythm_game/play", true, 1),
-		setPerformerAnimation(61.89, 3, "rhythm_game/clap", true, 1),
-		setPerformerAnimation(62, 2, "rhythm_game/ready", true, 1),
+		setPerformerAnimation(_startdelay, "vocals", "rhythm_game/clap", true),
+		setPerformerAnimation(_startdelay - _meter * 0.5, "drums", "rhythm_game/ready", true),
+		setPerformerAnimation(_startdelay - _meter * 1.5, "lead", "rhythm_game/ready", true),
+		doneWithClapSection(23.55 + _meter * 0.5, true, 1),
+		setPerformerAnimation(28.4, "vocals", "rhythm_game/play", true, 1),
+		setPerformerAnimation(33, "vocals", "rhythm_game/clap", true, 1),
+		setPerformerAnimation(40.6, "vocals", "rhythm_game/play", true, 1),
+		setPerformerAnimation(61.89, "vocals", "rhythm_game/clap", true, 1),
+		setPerformerAnimation(62, "drums", "rhythm_game/ready", true, 1),
 		setSongVariable(69.1, "note_beats", true, true, 0.25),
 		setSongVariable(75.8, "note_beats", false, true, 0.25)
 	};

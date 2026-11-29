@@ -79,7 +79,17 @@ local function setPerformerAnimation(time, performer, animation, round_to_beat, 
 		triggered = false,
 		callback = function()
 			if Game.minigame then
-				Game.minigame.charts[performer or 1].performer:setAnimation(animation or "ready")
+				if type(performer) == "string" or type(performer) == "table" then
+					for _, chart in pairs(Game.minigame.charts) do
+						if type(performer) == "table" and (TableUtils.contains(performer, chart.instrument) or TableUtils.contains(performer, chart.party.id)) then
+							chart.performer:setAnimation(animation or "ready")
+						elseif chart.instrument == performer or chart.party.id == performer then
+							chart.performer:setAnimation(animation or "ready")
+						end
+					end
+				else
+					Game.minigame.charts[performer or 1].performer:setAnimation(animation or "ready")
+				end
 			end
 		end,
     }
@@ -142,9 +152,9 @@ return {
 	events = {
 		initTimeSignature(),
         addTimeSignature(5.5, 12.7),
-		setPerformerAnimation(_startdelay, 3, "rhythm_game/clap_wait", true),
-		setPerformerAnimation(_startdelay - _meter * 0.5, 2, "rhythm_game/ready", true),
-		setPerformerAnimation(_startdelay - _meter * 1.5, 1, "rhythm_game/ready", true)
+		setPerformerAnimation(_startdelay, "vocals", "rhythm_game/clap_wait", true),
+		setPerformerAnimation(_startdelay - _meter * 0.5, "drums", "rhythm_game/ready", true),
+		setPerformerAnimation(_startdelay - _meter * 1.5, "lead", "rhythm_game/ready", true)
 	};
     notes = {
         lead = {
