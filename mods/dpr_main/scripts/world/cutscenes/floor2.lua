@@ -253,7 +253,7 @@ return {
             Game:setFlag("hasObtainedRouxls", true)
             Game.inventory:tryGiveItem("rouxls_kaard")
             Assets.playSound("item")
-            cutscene:text("* Rouxls Kaard re-entered your [color:yellow]KEY ITEMS[color:reset]...[wait:10]reluctantly.")
+            cutscene:text("* ROUXLS KAARD re-entered your [color:yellow]KEY ITEMS[color:reset]...[wait:10]reluctantly.")
 
             DP:completeAchievement("find_rouxls")
         else
@@ -305,11 +305,24 @@ return {
             cutscene:text("* Lancer?!", "surprise_frown", "susie", {top = false})
             cutscene:hideNametag()
 
-            cutscene:wait(cutscene:walkTo(susie, 320, 280, 0.5, "up"))
-            cutscene:wait(cutscene:walkTo(susie, lancer.x + 60, lancer.y, 0.5, "left"))
-            lancer:setFacing("right")
-            cutscene:text("insert the susie and lancer high fiving animation here")
             Game.world.music:play("deltarune/lancer", 1, 1)
+            cutscene:wait(cutscene:walkTo(susie, 320, 280, 0.5, "up"))
+            cutscene:wait(cutscene:walkTo(susie, lancer.x + 75, lancer.y, 0.5, "left"))
+            susie:setFacing("left")
+            lancer:setFacing("right")
+
+            susie.visible = false
+            lancer:setAnimation("highfive")
+
+            Assets.playSound("jump")
+            cutscene:wait(14/30)
+            Assets.playSound("whip_crack_only")
+            cutscene:wait(8/30)
+            Assets.playSound("lancerlaugh")
+            cutscene:wait(50/30)
+            susie.visible = true
+            lancer:setSprite("walk")
+            lancer:setFacing("right")
             cutscene:showNametag("Lancer", {top = false})
             cutscene:text("* Susie!", "smile", "lancer", {top = false})
             cutscene:text("* How's my favorite purple person doing?", "tongue_b", "lancer", {top = false})
@@ -376,9 +389,9 @@ return {
             end
             Game.world.music:play("beans_tutorial", 1, 1)
             lancer:remove()
-            Assets.playSound("item")
+            Assets.playSound("acquire_lancer")
             Game.inventory:tryGiveItem("lancer")
-            cutscene:text("* (Lancer has re-entered your KEY ITEMs!)")
+            cutscene:text("* (LANCER has re-entered your KEY ITEMS!)")
             cutscene:interpolateFollowers()
             
             DP:completeAchievement("find_lancer")

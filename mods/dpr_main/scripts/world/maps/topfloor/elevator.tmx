@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="16" height="12" tilewidth="40" tileheight="40" infinite="0" nextlayerid="11" nextobjectid="72">
+<map version="1.11" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="16" height="12" tilewidth="40" tileheight="40" infinite="0" nextlayerid="11" nextobjectid="75">
  <editorsettings>
   <export target="elevator.lua" format="lua"/>
  </editorsettings>
@@ -61,10 +61,10 @@
   <object id="62" gid="41" x="490" y="400" width="100" height="40"/>
  </objectgroup>
  <objectgroup id="9" name="objects_window_wall" opacity="0.3" tintcolor="#ff00ff">
-  <object id="50" gid="38" x="50" y="240" width="100" height="40"/>
-  <object id="54" gid="38" x="490" y="240" width="100" height="40"/>
-  <object id="65" gid="42" x="50" y="200" width="100" height="40"/>
-  <object id="66" gid="42" x="490" y="200" width="100" height="40"/>
+  <object id="50" gid="38" x="50" y="240" width="100" height="60"/>
+  <object id="54" gid="38" x="490" y="240" width="100" height="60"/>
+  <object id="65" gid="42" x="50" y="180" width="100" height="40"/>
+  <object id="66" gid="42" x="490" y="180" width="100" height="40"/>
  </objectgroup>
  <objectgroup id="4" name="objects_elevator">
   <object id="5" name="elevatordoor" x="280" y="200" width="120" height="40">
