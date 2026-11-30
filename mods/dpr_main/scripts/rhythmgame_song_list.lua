@@ -20,7 +20,7 @@ return {
 	preview_bpm = 296,
 	preview_sig = 4,
 	locked = false,
-	scores = {14500, 18000, 22000, 25000, 28000},
+	scores = {33500, 37000, 41000, 44000, 47000},
 	score_flag_name = "ItsTVTime",
 	unlock_flag = "",
 	composer = "Toby Fox",
