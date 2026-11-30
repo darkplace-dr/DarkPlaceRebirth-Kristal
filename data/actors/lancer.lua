@@ -34,7 +34,7 @@ function actor:init()
         ["up_flip"] = {"up_flip", 0.1, true},
         ["sleep"] = {"sleep", 0.25, true},
         ["stone"] = {"stone", 0, true},
-        ["highfive"] = {"highfive", 0.08, false},
+        ["highfive"] = {"highfive", 1/15, false},
     }
 
     -- Table of sprite offsets (indexed by sprite name)
