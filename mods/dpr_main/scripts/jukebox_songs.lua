@@ -46,15 +46,6 @@ return {
     bpm = 100
   },
   {
-    name = "I'LL SHOW YOU THE POWER OF",
-    file = "spamgolor_battle",
-    composer = "JustAnAverageChilly",
-    released = "2024",
-    origin = "Dark Place: REBIRTH",
-    album = "dark_place",
-    bpm = 132
-  },
-  {
     name = "Warp Zone",
     file = "warphub",
     composer = "Charbomber",
@@ -531,7 +522,7 @@ return {
   },
   {
     name = "Dreamed Death",
-    file = "dreamed death",
+    file = "dreamed_death",
     composer = "Tritra Serpifeu\nWith Help via Midi's by IronInvoker47",
     released = "2025",
     origin = "Deltarune: Loving Genesis",

@@ -823,7 +823,7 @@ function Mod:makeSpellsMissAgainstJackenstein()
             wait(1/30)
             -- Initial star
             -- FIXME: ???
-            Assets.playSound("snd_crow")
+            Assets.playSound("crow")
             particles = createParticle(userx, -25)
 
             -- Move star to target

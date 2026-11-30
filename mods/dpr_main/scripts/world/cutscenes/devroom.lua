@@ -325,7 +325,7 @@ local devroom = {
 			        cutscene:hideNametag()
                     Game.world.music:fade(0, 0.25)
                     cutscene:wait(1)
-                    local milk = Sprite("milk")
+                    local milk = Sprite("effects/milk")
                     Game.world:spawnObject(milk, "above_events")
                     milk.x = 480
                     milk.y = 135
