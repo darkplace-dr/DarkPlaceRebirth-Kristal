@@ -88,7 +88,7 @@ return {
 	speed_modifier = 1.5;
 	start_delay = 0 - _meter;
 	auto_brightness = false;
-	scores = {14500, 18000, 22000, 25000, 28000};
+	scores = {33500, 37000, 41000, 44000, 47000};
     tracks = {
         BASE_TRACK = { music = "deltarune/tenna_battle" };
         lead = { music = "rhythm_game/tenna_battle_guitar" };
