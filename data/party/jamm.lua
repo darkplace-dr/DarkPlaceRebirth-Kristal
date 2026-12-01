@@ -116,6 +116,25 @@ function character:init()
     end
 end
 
+function character:getFountainLevelStats(level)
+    local stats = {
+        health = 120,
+        attack = 10,
+        defense = 2,
+        magic = 3
+    }
+    if level > 1 then
+        stats = {
+            health = 85 + (35 * level),
+            attack = 10 + (2 * level),
+            defense = 2,
+            magic = 3
+        }
+    end
+    stats.mana = 30
+    return stats
+end
+
 function character:getStat(name, default, light)
     local dmg = super.getStat(self, name, default, light)
 

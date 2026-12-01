@@ -231,6 +231,38 @@ function character:init()
     }
 end
 
+function character:getFountainLevelStats(level)
+    if level == 1 then
+        return {
+            health = 70,
+            attack = 8,
+            defense = 2,
+            magic = 0
+        }
+    elseif level == 4 then
+        return {
+            health = 180,
+            attack = 15,
+            defense = 2,
+            magic = 0
+        }
+    elseif level == 5 then
+        return {
+            health = 210,
+            attack = 15,
+            defense = 2,
+            magic = 0
+        }
+    else
+        return {
+            health = 60 + (40 * level),
+            attack = 6 + (2 * level),
+            defense = 2,
+            magic = 0
+        }
+    end
+end
+
 function character:getTitle()
     if Game.chapter == 1 then
         if self:checkWeapon("ragger") then

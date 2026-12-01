@@ -280,8 +280,8 @@ function PartyMember:onActionBox(box, overworld) end
 -- Getters
 
 function PartyMember:getName() return self.name end
-function PartyMember:getTitle() return "LV" .. self:getLevel() .. " " .. self.title end
-function PartyMember:getLevel() return self.level end
+function PartyMember:getTitle() return "LV" .. Game.fountain_level .. " " .. self.title end
+function PartyMember:getLevel() return Game.fountain_level end
 
 function PartyMember:getLightLV() return self.lw_lv end
 function PartyMember:getLightEXP() return self.lw_exp end

@@ -150,13 +150,14 @@ function EnemyBattler:defeat(reason, violent)
                     Noel:saveNoel(newData)
                 end
             end
-            if self.done_state == "FROZEN" then
+            -- dark EXP system to be replaced with fountain level
+            --[[if self.done_state == "FROZEN" then
                 Game.battle.freeze_xp = Game.battle.freeze_xp + self.experience
             elseif self.done_state == "DARKENED" then
                 Game.battle.dark_xp = Game.battle.dark_xp + self.experience
             else
                 Game.battle.xp = Game.battle.xp + self.experience
-            end
+            end]]
             if Game:hasPartyMember("hero") then
                 Game:getPartyMember("hero"):addKarma(-1)
             end
