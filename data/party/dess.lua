@@ -155,6 +155,24 @@ im pretty sure this is the case and you can trust me because i made wikihow
     }
 end
 
+function character:getFountainLevelStats(level)
+    if level == 1 then
+        return {
+            health = 120,
+            attack = 13,
+            defense = 2,
+            magic = 1
+        }
+    else
+        return {
+            health = 90 + (30 * level),
+            attack = 11 + (2 * level),
+            defense = 2,
+            magic = 1 + level
+        }
+    end
+end
+
 function character:onArc()
     self:addSpell("siderostat")
 end

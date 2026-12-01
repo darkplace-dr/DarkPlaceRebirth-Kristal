@@ -95,6 +95,24 @@ function character:init()
     }
 end
 
+function character:getFountainLevelStats(level)
+    if level == 1 then
+        return {
+            health = 90,
+            attack = 14,
+            defense = 3,
+            magic = 0
+        }
+    else
+        return {
+            health = 40 + (40 * level),
+            attack = 14 + level,
+            defense = 3,
+            magic = 0
+        }
+    end
+end
+
 function character:onLevelUp(level)
     self:increaseStat("health", 2)
     if level % 10 == 0 then

@@ -84,6 +84,8 @@ function Game:clear()
     self.swap_into_mod = nil
     self.total_bp = nil
     self.pp = nil
+    self.fountain_level = nil
+    self.fountain_xp = nil
 end
 
 ---@overload fun(self: Game, previous_state: string, save_data: SaveData, save_id: number)
@@ -410,7 +412,7 @@ function Game:save(x, y)
         chapter = self.chapter,
 
         name = self.save_name,
-        level = self.save_level,
+        level = self.fountain_level,
         playtime = self.playtime,
 
         light = self.light,
@@ -441,6 +443,9 @@ function Game:save(x, y)
         pp = self.pp,
 
         sp = self.sp,
+        
+        fountain_level = self.fountain_level,
+        fountain_xp = self.fountain_xp
     }
 
     if x then
@@ -590,6 +595,9 @@ function Game:load(data, index, fade)
     self.pp = data.pp or 0
 
     self.sp = data.sp or 0
+    
+    self.fountain_level = data.fountain_level or 1
+    self.fountain_xp = data.fountain_xp or 0
 
     self.border = data.border
     if not self.border then

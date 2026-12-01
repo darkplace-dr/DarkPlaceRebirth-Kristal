@@ -248,9 +248,9 @@ function DarkCharacterMenu:drawStats()
 		local elem_width = self.font:getWidth(self:getElement(party)) <= 120 and 1 or 120/self.font:getWidth(self:getElement(party))
 		love.graphics.print("ELEMENT: ", x, 374)
 		love.graphics.print(self:getElement(party), x + 112, 374, 0, elem_width, 1)
-        love.graphics.print("LEVEL: "..party.level, x, 278)
-		love.graphics.print("LOVE: "..party.love, x, 310)
-		love.graphics.print("KILLS: "..party.kills, x, 342)
+        love.graphics.print("LEVEL: "..party.level, x, 294)
+		love.graphics.print("KILLS: "..party.kills, x, 326)
+        -- we gotta figure out what else to put here. Maybe guts?
 
 		x = 438
 

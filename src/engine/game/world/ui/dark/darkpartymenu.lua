@@ -375,8 +375,8 @@ function DarkPartyMenu:draw()
 		end
 
 		love.graphics.print("MAG "..party.stats["magic"], x, 320)
-		love.graphics.print("LOVE "..party.love, x, 345)
-		love.graphics.print("KILLS "..party.kills, x, 370)
+		-- love.graphics.print("LOVE "..party.love, x, 345)
+		love.graphics.print("KILLS "..party.kills, x, 345)
 	elseif self.state ~= "menu_select" then
 		x = self.bg.x - 10
 		love.graphics.print("???", x, 220)

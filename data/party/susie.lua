@@ -253,6 +253,31 @@ function character:init()
     }
 end
 
+function character:getFountainLevelStats(level)
+    if level == 1 then
+        return {
+            health = 110,
+            attack = 14,
+            defense = 2,
+            magic = 0
+        }
+    elseif level == 4 then
+        return {
+            health = 230,
+            attack = 22,
+            defense = 2,
+            magic = 0
+        }
+    else
+        return {
+            health = 40 + (50 * level),
+            attack = 12 + (2 * level),
+            defense = 2,
+            magic = 0
+        }
+    end
+end
+
 function character:getTitle()
     if self:getFlag("auto_attack", false) then
         return "LV" .. self:getLevel() .. " Mean Girl\nWon't do anything\nbut fight."

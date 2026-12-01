@@ -150,7 +150,7 @@
         "offseteditor": {},
         "lz3d": {},
         "kristal": {
-            "growStronger": false,
+            "growStronger": true,
 			"newShopSpaceUI": true,
 			"shopSpaceUIFont": "8bit",
 			"newChoicers": true,

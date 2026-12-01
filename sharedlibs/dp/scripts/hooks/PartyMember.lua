@@ -64,6 +64,10 @@ function PartyMember:init()
     self.element = {}
 end
 
+function PartyMember:getFountainLevelStats(level)
+    return self.stats
+end
+
 function PartyMember:getStarmanTheme() return "default" end
 
 function PartyMember:getTVName()
