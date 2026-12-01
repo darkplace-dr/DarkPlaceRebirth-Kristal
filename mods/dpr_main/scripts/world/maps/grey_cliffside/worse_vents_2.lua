@@ -1716,7 +1716,7 @@ return {
           rotation = 0,
           visible = true,
           properties = {
-            ["text"] = "* Seeing the worst was yet to come, the third hero ran."
+            ["text"] = "* One day, the third hero disappeared, and couldn't be found."
           }
         },
         {
@@ -1813,8 +1813,8 @@ return {
           rotation = 0,
           visible = true,
           properties = {
-            ["map"] = "grey_cliffside/the_end",
-            ["marker"] = "entry"
+            ["map"] = "grey_cliffside/return_beforebin",
+            ["marker"] = "entry1"
           }
         },
         {

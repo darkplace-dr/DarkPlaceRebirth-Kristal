@@ -467,7 +467,7 @@
   </object>
   <object id="56" name="interactable" x="720" y="720" width="40" height="40">
    <properties>
-    <property name="text" value="* Seeing the worst was yet to come, the third hero ran."/>
+    <property name="text" value="* One day, the third hero disappeared, and couldn't be found."/>
    </properties>
   </object>
   <object id="57" name="enemy" x="1080" y="1120">
@@ -515,8 +515,8 @@
   </object>
   <object id="66" name="transition" x="280" y="-40" width="120" height="40">
    <properties>
-    <property name="map" value="grey_cliffside/the_end"/>
-    <property name="marker" value="entry"/>
+    <property name="map" value="grey_cliffside/return_beforebin"/>
+    <property name="marker" value="entry1"/>
    </properties>
   </object>
   <object id="67" name="slidearea" x="480" y="760" width="40" height="440"/>

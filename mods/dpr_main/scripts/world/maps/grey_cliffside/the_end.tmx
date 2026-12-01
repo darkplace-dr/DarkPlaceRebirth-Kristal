@@ -58,8 +58,8 @@
   </object>
   <object id="16" name="transition" x="280" y="480" width="120" height="40">
    <properties>
-    <property name="map" value="grey_cliffside/worse_vents_2"/>
-    <property name="marker" value="top"/>
+    <property name="map" value="grey_cliffside/return_beforebin"/>
+    <property name="marker" value="entry2"/>
    </properties>
   </object>
   <object id="30" gid="85" x="400" y="240" width="70" height="136"/>
