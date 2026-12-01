@@ -19,7 +19,7 @@ function character:init()
     -- Determines which character the soul comes from (higher number = higher priority)
     self.soul_priority = -99999
     -- The color of this character's soul (optional, defaults to red)
-    self.soul_color = {175/255, 175/255, 175/255}
+    self.soul_color = { 175 / 255, 175 / 255, 175 / 255 }
     -- In which direction will this character's soul face (optional, defaults to facing up)
     self.soul_facing = "up"
 
@@ -59,21 +59,22 @@ function character:init()
     self.lw_armor_default = "light/bandage"
 
     -- Character color (for action box outline and hp bar)
-    self.color = {175/255, 175/255, 175/255}
+    self.color = { 175 / 255, 175 / 255, 175 / 255 }
     -- Damage color (for the number when attacking enemies) (defaults to the main color)
-    self.dmg_color = {175/255, 175/255, 175/255}
+    self.dmg_color = { 175 / 255, 175 / 255, 175 / 255 }
     -- Attack bar color (for the target bar used in attack mode) (defaults to the main color)
-    self.attack_bar_color = {175/255, 175/255, 175/255}
+    self.attack_bar_color = { 175 / 255, 175 / 255, 175 / 255 }
     -- Attack box color (for the attack area in attack mode) (defaults to darkened main color)
-    self.attack_box_color = {175/255, 175/255, 175/255}
+    self.attack_box_color = { 175 / 255, 175 / 255, 175 / 255 }
     -- X-Action color (for the color of X-Action menu items) (defaults to the main color)
-    self.xact_color = {175/255, 175/255, 175/255}
-	-- highlight color A
+    self.xact_color = { 175 / 255, 175 / 255, 175 / 255 }
+
+    -- highlight color A
     self.highlight_color = COLORS.silver
-		-- highlight color B
+    -- highlight color B
     self.highlight_color_alt = COLORS.gray
 
-    self.icon_color = {175/255, 175/255, 175/255}
+    self.icon_color = { 175 / 255, 175 / 255, 175 / 255 }
 
     -- Head icon in the equip / power menu
     self.menu_icon = "party/apm/head"
@@ -90,7 +91,7 @@ function character:init()
     self.attack_pitch = 1
 
     -- Battle position offset (optional)
-    self.battle_offset = {2, 1}
+    self.battle_offset = { 2, 1 }
     -- Head icon position offset (optional)
     self.head_icon_offset = nil
     -- Menu icon position offset (optional)
@@ -98,9 +99,9 @@ function character:init()
 
     -- Message shown on gameover (optional)
     self.gameover_message = nil
-    
+
     self.tv_name = "APM"
-    
+
     self.can_lead = false
 
     ---@type CodeBlock
@@ -109,7 +110,6 @@ function character:init()
     literal.value = "SKIP"
     self.programming:addBlock("return").expr = literal
 end
-
 
 function character:onSave(data)
     super.onSave(self, data)
@@ -136,7 +136,7 @@ function character:onLevelUp(level)
 end
 
 function character:runProgramming()
-    local rt = coroutine.create(function ()
+    local rt = coroutine.create(function()
         local scope = {}
         self.programming:run(scope)
     end)
@@ -155,12 +155,11 @@ function character:doBattleDescision(battler)
         -- TODO: Ideally, not have this dialogue.
         Game.battle:setActText("[noskip][wait:1][next]")
     else
-        
         Game.battle:setActText(tostring(action))
     end
-    Game.battle.timer:after(0, function ()
+    Game.battle.timer:after(0, function()
         if not ok then
-            battler:explode(nil,nil, true)
+            battler:explode(nil, nil, true)
             Game.battle:pushAction("SKIP", nil, nil, Game.battle:getPartyIndex(battler.chara.id))
         elseif action then
             Game.battle:pushAction(action[1], action[2], action[3], Game.battle:getPartyIndex(battler.chara.id), action[4])

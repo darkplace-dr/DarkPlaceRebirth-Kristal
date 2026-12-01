@@ -25,8 +25,6 @@ function character:init()
         self.title = "Violent Violet\nFor that special\nsomeone."
     end
 
-	self.icon_color = {234/255, 121/255, 200/255}
-	
     -- Determines which character the soul comes from (higher number = higher priority)
     self.soul_priority = 1
     -- The color of this character's soul (optional, defaults to red)
@@ -189,10 +187,13 @@ function character:init()
     self.attack_box_color = {0.5, 0, 0.5}
     -- X-Action color (for the color of X-Action menu items) (defaults to the main color)
     self.xact_color = {1, 0.5, 1}
+
 	-- highlight color A
-    self.highlight_color = ColorUtils.hexToRGB("#EA79C8FF")
-		-- highlight color B
-    self.highlight_color_alt = ColorUtils.hexToRGB("#383F9DFF")
+    self.highlight_color = ColorUtils.hexToRGB("#EA79C8")
+	-- highlight color B
+    self.highlight_color_alt = ColorUtils.hexToRGB("#383F9D")
+
+    self.icon_color = { 234 / 255, 121 / 255, 200 / 255 }
 
     -- Head icon in the equip / power menu
     self.menu_icon = "party/susie/head"
@@ -214,6 +215,19 @@ function character:init()
     self.head_icon_offset = nil
     -- Menu icon position offset (optional)
     self.menu_icon_offset = nil
+
+	-- Rhythm icon position offset (optional)
+	self.rhythm_icon_offset = 24
+	-- Note colors (optional)
+	self.note_colors = {
+		ColorUtils.hexToRGB("#D1176A"),
+		ColorUtils.hexToRGB("#EA79C8"),
+        COLORS.orange,
+		ColorUtils.hexToRGB("#D1176A"),
+		ColorUtils.hexToRGB("#EA79C8")
+    }
+	-- Rhythm Game instrument
+	self.rhythm_instrument = "drums"
 
     -- Message shown on gameover (optional)
     self.gameover_message = nil -- Handled by getGameOverMessage for Susie

@@ -23,7 +23,7 @@ function character:init()
     -- Determines which character the soul comes from (higher number = higher priority)
     self.soul_priority = 1
     -- The color of this character's soul (optional, defaults to red)
-    self.soul_color = {248/255, 248/255, 250/255}
+    self.soul_color = { 248 / 255, 248 / 255, 250 / 255 }
 
     -- Whether the party member can act / use spells
     self.has_act = false
@@ -49,7 +49,7 @@ function character:init()
         defense = 2,
         magic = 13
     }
-	
+
     -- Max stats from level-ups
     self.max_stats = {
         health = 180
@@ -68,7 +68,7 @@ function character:init()
     self.lw_armor_default = "light/bandage"
 
     -- Character color (for action box outline and hp bar)
-    self.color = {248/255, 248/255, 250/255}
+    self.color = { 248 / 255, 248 / 255, 250 / 255 }
     -- Damage color (for the number when attacking enemies) (defaults to the main color)
     self.dmg_color = nil
     -- Attack bar color (for the target bar used in attack mode) (defaults to the main color)
@@ -77,9 +77,10 @@ function character:init()
     self.attack_box_color = nil
     -- X-Action color (for the color of X-Action menu items) (defaults to the main color)
     self.xact_color = nil
-	-- highlight color A
-    self.highlight_color = ColorUtils.hexToRGB("#BFD2EDFF")
-		-- highlight color B
+
+    -- highlight color A
+    self.highlight_color = ColorUtils.hexToRGB("#BFD2ED")
+    -- highlight color B
     self.highlight_color_alt = COLORS.white
 
     -- Head icon in the equip / power menu
@@ -103,10 +104,13 @@ function character:init()
     -- Menu icon position offset (optional)
     self.menu_icon_offset = nil
 
+    -- Rhythm icon position offset (optional)
+    self.rhythm_icon_offset = 21
+
     -- Message shown on gameover (optional)
     self.gameover_message = nil
-	
-	self.tv_name = "OSW"
+
+    self.tv_name = "OSW"
 
     self.element = {
         "STAR",
@@ -115,11 +119,11 @@ function character:init()
 end
 
 function character:onLevelUp(level)
-   self:increaseStat("health", 2)
-   if level % 10 == 0 then
-       self:increaseStat("attack", 1)
-	   self:increaseStat("magic", 1)
-   end
+    self:increaseStat("health", 2)
+    if level % 10 == 0 then
+        self:increaseStat("attack", 1)
+        self:increaseStat("magic", 1)
+    end
 end
 
 function character:onLevelUpLVLib(level)
@@ -134,12 +138,12 @@ end
 function character:drawPowerStat(index, x, y, menu)
     if index == 3 then
         local icon = Assets.getTexture("ui/menu/icon/fire")
-        Draw.draw(icon, x-26, y+6, 0, 2, 2)
+        Draw.draw(icon, x - 26, y + 6, 0, 2, 2)
         love.graphics.print("Guts:", x, y)
 
-        Draw.draw(icon, x+90, y+6, 0, 2, 2)
+        Draw.draw(icon, x + 90, y + 6, 0, 2, 2)
         if Game.chapter >= 2 then
-            Draw.draw(icon, x+110, y+6, 0, 2, 2)
+            Draw.draw(icon, x + 110, y + 6, 0, 2, 2)
         end
         return true
     end

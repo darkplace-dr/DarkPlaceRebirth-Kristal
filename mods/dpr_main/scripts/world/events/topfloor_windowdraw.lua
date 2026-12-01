@@ -10,6 +10,7 @@ function TopFloorWindowDrawer:init(data)
 	self.floor_windows = {}
 	self.siner = 0
 	self.bg = Assets.getTexture("world/maps/topfloor/IMAGE_DEPTH_LIGHT")
+	self.pixel = Assets.getTexture("bubbles/fill")
 end
 
 function TopFloorWindowDrawer:postLoad()
@@ -39,41 +40,31 @@ function TopFloorWindowDrawer:draw()
     local bg = Game.world.map.topfloorbg
 	local canvas = Draw.pushCanvas(SCREEN_WIDTH, SCREEN_HEIGHT)
 	if bg then
-		love.graphics.translate(-(Game.world.camera.x - SCREEN_WIDTH/2), -(Game.world.camera.y - SCREEN_HEIGHT/2))
 		self.siner = self.siner + DTMULT
-		love.graphics.stencil(function()
-			local last_shader = love.graphics.getShader()
-			love.graphics.setShader(Kristal.Shaders["Mask"])
-			for _, window in ipairs(self.wall_windows) do
-				window:fullDraw()
-			end
-			love.graphics.setShader(last_shader)
-		end, "replace", 1)
-		love.graphics.setStencilTest("greater", 0)
-		love.graphics.translate((Game.world.camera.x - SCREEN_WIDTH/2), (Game.world.camera.y - SCREEN_HEIGHT/2))
 		local bg_brightness = bg.bg_brightness
-		Draw.setColor(ColorUtils.mergeColor(COLORS.dkgray, COLORS.gray, MathUtils.clamp(bg_brightness, 0, 1)), 0.25)
-		Draw.drawWrapped(self.bg, true, true, bg.bg_x, bg.bg_y, 0, 2, 1)
 		Draw.setColor(1,1,1,1)
+		love.graphics.push()
+		love.graphics.origin()
 		love.graphics.translate(-(Game.world.camera.x - SCREEN_WIDTH/2), -(Game.world.camera.y - SCREEN_HEIGHT/2))
 		love.graphics.stencil(function()
-			local last_shader = love.graphics.getShader()
-			love.graphics.setShader(Kristal.Shaders["Mask"])
+			Draw.pushShader("Mask")
 			for _, window in ipairs(self.floor_windows) do
 				window:fullDraw()
 			end
-			love.graphics.setShader(last_shader)
+			Draw.popShader()
 		end, "replace", 1)
 		love.graphics.setStencilTest("greater", 0)
 		love.graphics.translate((Game.world.camera.x - SCREEN_WIDTH/2), (Game.world.camera.y - SCREEN_HEIGHT/2))
 		Draw.setColor(ColorUtils.mergeColor(COLORS.dkgray, COLORS.gray, MathUtils.clamp(bg_brightness, 0, 1)), 1)
 		Draw.drawWrapped(self.bg, true, true, bg.bg_x, bg.bg_y, 0, 2, 2)
+		Draw.setColor(ColorUtils.mergeColor(ColorUtils.hexToRGB("#5454BF"), ColorUtils.hexToRGB("#9F9FFF"), MathUtils.clamp(bg_brightness, 0, 1)), 0.15)
+		Draw.draw(self.pixel, 0, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
+		Draw.setColor(1,1,1,1)
 		love.graphics.translate(-(Game.world.camera.x - SCREEN_WIDTH/2), -(Game.world.camera.y - SCREEN_HEIGHT/2))
-		love.graphics.push()
-		local last_shader = love.graphics.getShader()
-		love.graphics.setShader(Kristal.Shaders["AddColor"])
-		Kristal.Shaders["AddColor"]:sendColor("inputcolor", COLORS.black)
-		Kristal.Shaders["AddColor"]:send("amount", 1)
+		local shader = Kristal.Shaders["AddColor"]
+		Draw.pushShader(shader)
+		shader:sendColor("inputcolor", COLORS.black)
+		shader:send("amount", 1)
 		for _, object in ipairs(Game.world.children) do
 			if object:includes(Character) then
 				local obj_sy = object.scale_y
@@ -82,7 +73,18 @@ function TopFloorWindowDrawer:draw()
 				object.scale_y = obj_sy
 			end
 		end
-		love.graphics.setShader(last_shader)
+		Draw.popShader()
+		love.graphics.stencil(function()
+			Draw.pushShader("Mask")
+			for _, window in ipairs(self.wall_windows) do
+				window:fullDraw()
+			end
+			Draw.popShader()
+		end, "replace", 1)
+		love.graphics.setStencilTest("greater", 0)
+		love.graphics.translate((Game.world.camera.x - SCREEN_WIDTH/2), (Game.world.camera.y - SCREEN_HEIGHT/2))
+		Draw.setColor(ColorUtils.mergeColor(ColorUtils.hexToRGB("#5454BF"), ColorUtils.hexToRGB("#9F9FFF"), MathUtils.clamp(bg_brightness, 0, 1)), 0.25)
+		Draw.draw(self.pixel, 0, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
 		love.graphics.pop()
 		Draw.setColor(1,1,1,1)
 		love.graphics.setStencilTest()

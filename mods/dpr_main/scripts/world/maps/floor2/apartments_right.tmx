@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="31" height="30" tilewidth="40" tileheight="40" infinite="0" nextlayerid="11" nextobjectid="57">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="31" height="30" tilewidth="40" tileheight="40" infinite="0" nextlayerid="11" nextobjectid="58">
  <editorsettings>
   <export target="apartments_right.lua" format="lua"/>
  </editorsettings>
@@ -64,10 +64,10 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,109,110,111,0,0,109,110,111,0,0,109,110,111,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,126,127,128,0,0,126,127,128,0,0,126,127,128,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,143,144,145,0,0,143,144,145,0,0,143,144,145,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,160,161,162,0,0,160,161,162,0,0,160,161,162,0,0,0,0,0,0,0,
+0,0,0,0,0,0,109,110,111,0,0,109,110,111,0,0,109,110,111,0,0,109,110,111,0,0,0,0,0,0,0,
+0,0,0,0,0,0,126,127,128,0,0,126,127,128,0,0,126,127,128,0,0,126,127,128,0,0,0,0,0,0,0,
+0,0,0,0,0,0,143,144,145,0,0,143,144,145,0,0,143,144,145,0,0,143,144,145,0,0,0,0,0,0,0,
+0,0,0,0,0,0,160,161,162,0,0,160,161,162,0,0,160,161,162,0,0,160,161,162,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -164,11 +164,6 @@
   </object>
  </objectgroup>
  <objectgroup color="#ff0000" id="5" name="objects_door">
-  <object id="41" name="sprite" x="269" y="880" width="102" height="80">
-   <properties>
-    <property name="texture" value="world/maps/floor2/door_spamgolor"/>
-   </properties>
-  </object>
   <object id="43" gid="177" x="828" y="600" width="184" height="160"/>
   <object id="48" gid="175" x="224" y="240" width="192" height="256"/>
  </objectgroup>
@@ -177,11 +172,6 @@
    <properties>
     <property name="map" value="floor2/main_1"/>
     <property name="marker" value="entry_apartments_right"/>
-   </properties>
-  </object>
-  <object id="42" name="interactable" x="269" y="944" width="102" height="16">
-   <properties>
-    <property name="cutscene" value="floor2.spamgolor"/>
    </properties>
   </object>
   <object id="44" name="interactable" x="880" y="560" width="80" height="40">

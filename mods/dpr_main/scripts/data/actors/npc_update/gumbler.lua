@@ -7,8 +7,8 @@ function actor:init()
     self.name = "gumbler"
 
     -- Width and height for this actor, used to determine its center
-    self.width = 30
-    self.height = 42
+    self.width = 46
+    self.height = 48
 
     -- Hitbox for this actor in the overworld (optional, uses width and height by default)
 

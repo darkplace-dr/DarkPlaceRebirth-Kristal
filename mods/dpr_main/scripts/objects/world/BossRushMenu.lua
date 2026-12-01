@@ -42,10 +42,10 @@ function BossRushMenu:init()
         {
             {
 				name = "Baby's First Rush",
-				requirements = {"spamgolor_defeated","mimic_defeated","starwalker_defeated","sam_defeated","zero_defeated"},
-				encounters = {{"spamgolor","Spamgolor"},{"mimicboss","Mimic"},{"starwalker","Starwalker"},{"sam","Sam"},{"zero","Zero"}},
+				requirements = {"mimic_defeated","starwalker_defeated","sam_defeated"},
+				encounters = {{"mimicboss","Mimic"},{"starwalker","Starwalker"},{"sam","Sam"}},
 				grad_color = {20/255, 60/255, 194/255},
-				preview = {"world/npcs/spamgolor/idle", 70, 50},
+				preview = {"battle/enemies/ufoofdoom/idle", 70, 50},
 				cf = "baby_rush",
 				reward = 500
 			},

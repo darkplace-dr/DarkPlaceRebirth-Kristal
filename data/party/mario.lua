@@ -1,129 +1,143 @@
 local character, super = Class(PartyMember, "mario")
 
 function character:init()
-    super.init(self)
+	super.init(self)
 
-    self.name = "Mario"
+	self.name = "Mario"
 
-    self:setActor("mario")
-    self:setLightActor("mario_lw")
-    self:setDarkTransitionActor("mario_dark_transition")
+	self:setActor("mario")
+	self:setLightActor("mario_lw")
+	self:setDarkTransitionActor("mario_dark_transition")
 
-    self.level = 1
-    self.title = "Fat Italian\nHe's only 25972305824983 kg"
+	self.level = 1
+	self.title = "Fat Italian\nHe's only 25972305824983 kg"
 
-    self.soul_priority = 0
-    self.soul_facing = "up"
+	self.soul_priority = 0
+	self.soul_facing = "up"
 
-    self.has_act = false
-    self.has_spells = true
+	self.has_act = false
+	self.has_spells = true
 
-    self.has_xact = true
-    self.xact_name = "M-Action"
+	self.has_xact = true
+	self.xact_name = "M-Action"
 
-    self.lw_portrait = "face/mario/main"
-	
-    self:addSpell("fireball")
+	self.lw_portrait = "face/mario/main"
 
-    self.health = 140
+	self:addSpell("fireball")
 
-    self.stats = {
-        health = 140,
-        attack = 8,
-        defense = 2,
-        magic = 2
-    }
-	
+	self.health = 140
+
+	self.stats = {
+		health = 140,
+		attack = 8,
+		defense = 2,
+		magic = 2
+	}
+
 	self.lw_stats = {
-        health = 10,
-        attack = 4,
-        defense = 1,
-        magic = 4,
-    }
+		health = 10,
+		attack = 4,
+		defense = 1,
+		magic = 4,
+	}
 
-    self.weapon_icon = "ui/menu/equip/hammer"
+	self.weapon_icon = "ui/menu/equip/hammer"
 
-    self:setWeapon("basic_hammer")
+	self:setWeapon("basic_hammer")
 
-    self.color = {1, 0, 0}
-    self.dmg_color = nil
-    self.attack_bar_color = {1, 0, 0}
-    self.attack_box_color = {1, 0, 0}
-    self.xact_color = nil
+	self.color = { 1, 0, 0 }
+	self.dmg_color = nil
+	self.attack_bar_color = { 1, 0, 0 }
+	self.attack_box_color = { 1, 0, 0 }
+	self.xact_color = nil
+
 	-- highlight color A
-    self.highlight_color = ColorUtils.hexToRGB("#DC1510FF")
-		-- highlight color B
-    self.highlight_color_alt = COLORS.red
+	self.highlight_color = ColorUtils.hexToRGB("#DC1510")
+	-- highlight color B
+	self.highlight_color_alt = COLORS.red
 
-    self.icon_color = {220/255, 21/255, 16/255}
+	self.icon_color = { 220 / 255, 21 / 255, 16 / 255 }
 
-    self.menu_icon = "party/mario/head"
-    self.head_icons = "party/mario/icon"
-    self.name_sprite = "party/mario/name"
+	self.menu_icon = "party/mario/head"
+	self.head_icons = "party/mario/icon"
+	self.name_sprite = "party/mario/name"
 
-    self.attack_sprite = "effects/attack/bash"
+	self.attack_sprite = "effects/attack/bash"
 
-    self.battle_offset = {2, 1}
-    self.head_icon_offset = {0, -3}
-    self.menu_icon_offset = nil
+	self.battle_offset = { 2, 1 }
+	self.head_icon_offset = { 0, -3 }
+	self.menu_icon_offset = nil
 
-    self.gameover_message = nil
-	
-	self.lw_exp_needed = {	-- M&L max level is 100, but being realistic, the games bring you to level 50 on their own.
-        [ 1] = 0,
-        [ 2] = 4,
-        [ 3] = 16,
-        [ 4] = 34,
-        [ 5] = 74,
-        [ 6] = 118,
-        [ 7] = 236,
-        [ 8] = 370,
-        [ 9] = 544,
-        [10] = 792,
-        [11] = 1254,
-        [12] = 1578,
-        [13] = 1924,
-        [14] = 2306,
-        [15] = 2756,
-        [16] = 3256,
-        [17] = 3830,
-        [18] = 4480,
-        [19] = 5195,
-        [20] = 5975,
-        [21] = 7805,
-        [22] = 8805,
-        [23] = 9845,
-        [24] = 10925,
-        [25] = 12025,
-        [26] = 13225,
-        [27] = 14575,
-        [28] = 16085,
-        [29] = 17765,
-        [30] = 19625,
-        [31] = 21685,
-        [32] = 23965,
-        [33] = 26485,
-        [34] = 29265,
-        [35] = 32325,
-        [36] = 35685,
-        [37] = 39365,
-        [38] = 43385,
-        [39] = 47805,
-        [40] = 52805,
-        [41] = 58305,
-        [42] = 64405,
-        [43] = 71905,
-        [44] = 79705,
-        [45] = 87805,
-        [46] = 96205,
-        [47] = 104905,
-        [48] = 113905,
-        [49] = 123205,
-        [50] = 132805,
+	-- Rhythm icon position offset (optional)
+	self.rhythm_icon_offset = 24
+	-- Note colors (optional)
+	self.note_colors = {
+		COLORS.red,
+		COLORS.red,
+        COLORS.orange,
+		COLORS.red,
+		COLORS.red
     }
-	
+	-- Rhythm Game instrument
+	self.rhythm_instrument = "drums"
+
+	self.gameover_message = nil
+
+	self.lw_exp_needed = { -- M&L max level is 100, but being realistic, the games bring you to level 50 on their own.
+		[1] = 0,
+		[2] = 4,
+		[3] = 16,
+		[4] = 34,
+		[5] = 74,
+		[6] = 118,
+		[7] = 236,
+		[8] = 370,
+		[9] = 544,
+		[10] = 792,
+		[11] = 1254,
+		[12] = 1578,
+		[13] = 1924,
+		[14] = 2306,
+		[15] = 2756,
+		[16] = 3256,
+		[17] = 3830,
+		[18] = 4480,
+		[19] = 5195,
+		[20] = 5975,
+		[21] = 7805,
+		[22] = 8805,
+		[23] = 9845,
+		[24] = 10925,
+		[25] = 12025,
+		[26] = 13225,
+		[27] = 14575,
+		[28] = 16085,
+		[29] = 17765,
+		[30] = 19625,
+		[31] = 21685,
+		[32] = 23965,
+		[33] = 26485,
+		[34] = 29265,
+		[35] = 32325,
+		[36] = 35685,
+		[37] = 39365,
+		[38] = 43385,
+		[39] = 47805,
+		[40] = 52805,
+		[41] = 58305,
+		[42] = 64405,
+		[43] = 71905,
+		[44] = 79705,
+		[45] = 87805,
+		[46] = 96205,
+		[47] = 104905,
+		[48] = 113905,
+		[49] = 123205,
+		[50] = 132805,
+	}
+
 	self.graduate = true
-	
+
 	self.tv_name = "GAY"
 
 	self.element = {
@@ -133,23 +147,23 @@ function character:init()
 end
 
 function character:onLevelUp(level)
-    self:increaseStat("health", 2)
-    if level % 10 == 0 then
-        self:increaseStat("attack", 1)
-    end
+	self:increaseStat("health", 2)
+	if level % 10 == 0 then
+		self:increaseStat("attack", 1)
+	end
 end
 
 function character:onLevelUpLVLib(level)
-    self:increaseStat("health", 5)
-    self:increaseStat("attack", 1)
+	self:increaseStat("health", 5)
+	self:increaseStat("attack", 1)
 	if level % 2 == 0 then
-    	self:increaseStat("defense", 1)
-    	self:increaseStat("magic", 1)
+		self:increaseStat("defense", 1)
+		self:increaseStat("magic", 1)
 	end
 end
 
 function character:lightLVStats()
-	levelstats = {
+	local levelstats = {
 		{
 			health = 10,
 			attack = 12,
@@ -451,29 +465,29 @@ function character:lightLVStats()
 			magic = 7
 		}
 	}
-    return levelstats[self:getLightLV()]
+	return levelstats[self:getLightLV()]
 end
 
 function character:drawPowerStat(index, x, y, menu)
-    if index == 1  then
-        local icon = Assets.getTexture("ui/menu/icon/fire")
-        love.graphics.draw(icon, x-26, y+6, 0, 2, 2)
-        love.graphics.print("Skills", x, y, 0, 0.7, 1)
-        love.graphics.print("Fire", x+130, y)
-        return true
-    elseif index == 2 then
-        local icon = Assets.getTexture("ui/menu/icon/magic")
-        love.graphics.draw(icon, x-26, y+6, 0, 2, 2)
-        love.graphics.print("Brain", x, y)
-        love.graphics.print("No", x+130, y, 0)
-        return true
-    elseif index == 3 then
-        local icon = Assets.getTexture("ui/menu/icon/fire")
-        love.graphics.draw(icon, x-26, y+6, 0, 2, 2)
-        love.graphics.print("Guts:", x, y)
-        
-        return true
-    end
+	if index == 1 then
+		local icon = Assets.getTexture("ui/menu/icon/fire")
+		love.graphics.draw(icon, x - 26, y + 6, 0, 2, 2)
+		love.graphics.print("Skills", x, y, 0, 0.7, 1)
+		love.graphics.print("Fire", x + 130, y)
+		return true
+	elseif index == 2 then
+		local icon = Assets.getTexture("ui/menu/icon/magic")
+		love.graphics.draw(icon, x - 26, y + 6, 0, 2, 2)
+		love.graphics.print("Brain", x, y)
+		love.graphics.print("No", x + 130, y, 0)
+		return true
+	elseif index == 3 then
+		local icon = Assets.getTexture("ui/menu/icon/fire")
+		love.graphics.draw(icon, x - 26, y + 6, 0, 2, 2)
+		love.graphics.print("Guts:", x, y)
+
+		return true
+	end
 end
 
 return character

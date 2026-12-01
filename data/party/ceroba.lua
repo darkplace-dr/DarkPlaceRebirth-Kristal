@@ -12,10 +12,10 @@ function character:init()
     self.level = 1
     self.title = "Ketsukane\nA legacy not to\nbe forgotten."
 
-    self.title_extended = "* Level ".. self.level .." Ketsukane\n* A legacy not to be forgotten.\n\nStarts every battle with [color:yellow]D. Guard[color:reset]\nautomatically activated."
+    self.title_extended = "* Level " .. self.level .. " Ketsukane\n* A legacy not to be forgotten.\n\nStarts every battle with [color:yellow]D. Guard[color:reset]\nautomatically activated."
 
     self.soul_priority = 1
-    self.soul_color = {1, 1, 1}
+    self.soul_color = { 1, 1, 1 }
     self.soul_facing = "down"
 
     self.has_act = false
@@ -60,20 +60,21 @@ function character:init()
     self.lw_weapon_default = "light/cerobas_staff"
     self.lw_armor_default = "light/old_clip"
 
-    self.color = {253/255, 0, 85/255}
-    self.dmg_color = {229/255, 0, 95/255}
-    self.attack_bar_color = {253/255, 0, 85/255}
-    self.attack_box_color = {183/255, 0, 76/255}
-    self.xact_color = {253/255, 0, 85/255}
+    self.color = { 253 / 255, 0, 85 / 255 }
+    self.dmg_color = { 229 / 255, 0, 95 / 255 }
+    self.attack_bar_color = { 253 / 255, 0, 85 / 255 }
+    self.attack_box_color = { 183 / 255, 0, 76 / 255 }
+    self.xact_color = { 253 / 255, 0, 85 / 255 }
 
-    self.light_color = {237/255, 140/255, 36/255}
-    self.light_xact_color = {237/255, 140/255, 36/255}
+    self.light_color = { 237 / 255, 140 / 255, 36 / 255 }
+    self.light_xact_color = { 237 / 255, 140 / 255, 36 / 255 }
 
-    self.icon_color = {253/255, 0, 85/255}
-	-- highlight color A
-    self.highlight_color = ColorUtils.hexToRGB("#AD3049FF")
-		-- highlight color B
+    -- highlight color A
+    self.highlight_color = ColorUtils.hexToRGB("#AD3049")
+    -- highlight color B
     self.highlight_color_alt = COLORS.maroon
+
+    self.icon_color = { 253 / 255, 0, 85 / 255 }
 
     self.menu_icon = "party/ceroba/head"
     self.head_icons = "party/ceroba/icon"
@@ -83,9 +84,22 @@ function character:init()
     self.attack_sound = "laz_c"
     self.attack_pitch = 1
 
-    self.battle_offset = {0, 0}
+    self.battle_offset = { 0, 0 }
     self.head_icon_offset = nil
     self.menu_icon_offset = nil
+
+    -- Rhythm icon position offset (optional)
+	self.rhythm_icon_offset = 30
+	-- Note colors (optional)
+	self.note_colors = {
+		ColorUtils.hexToRGB("#B7004C"),
+		ColorUtils.hexToRGB("#FD0055"),
+        ColorUtils.hexToRGB("#FD0055"),
+        ColorUtils.hexToRGB("#B7004C"),
+        ColorUtils.hexToRGB("#FD0055")
+    }
+	-- Rhythm Game instrument
+	self.rhythm_instrument = "vocals"
 
     self.gameover_message = {
         "Hey,[wait:5] get up,[wait:5]\nyou hear me?!",
@@ -127,25 +141,25 @@ end
 function character:drawPowerStat(index, x, y, menu)
     if index == 1 then
         local icon = Assets.getTexture("ui/menu/icon/staff_c")
-        Draw.draw(icon, x-26, y+6, 0, 2, 2)
+        Draw.draw(icon, x - 26, y + 6, 0, 2, 2)
         love.graphics.print("Legacy", x, y)
-        love.graphics.print("Yes", x+130, y)
+        love.graphics.print("Yes", x + 130, y)
         return true
     elseif index == 2 then
         local icon = Assets.getTexture("ui/menu/icon/katana")
-        Draw.draw(icon, x-26, y+6, 0, 2, 2)
+        Draw.draw(icon, x - 26, y + 6, 0, 2, 2)
         love.graphics.print("Blade skill", x, y, 0, 0.8, 1)
-        love.graphics.print(81, x+130, y)
+        love.graphics.print(81, x + 130, y)
         return true
     elseif index == 3 then
         local icon = Assets.getTexture("ui/menu/icon/fire")
-        Draw.draw(icon, x-26, y+6, 0, 2, 2)
+        Draw.draw(icon, x - 26, y + 6, 0, 2, 2)
         love.graphics.print("Guts:", x, y)
 
-        Draw.draw(icon, x+90, y+6, 0, 2, 2)
-        Draw.draw(icon, x+110, y+6, 0, 2, 2)
-        Draw.draw(icon, x+130, y+6, 0, 2, 2)
-        Draw.draw(icon, x+150, y+6, 0, 2, 2)
+        Draw.draw(icon, x + 90, y + 6, 0, 2, 2)
+        Draw.draw(icon, x + 110, y + 6, 0, 2, 2)
+        Draw.draw(icon, x + 130, y + 6, 0, 2, 2)
+        Draw.draw(icon, x + 150, y + 6, 0, 2, 2)
         return true
     end
 end

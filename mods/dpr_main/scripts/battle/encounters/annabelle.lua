@@ -3,7 +3,7 @@ local Dummy, super = Class(Encounter)
 function Dummy:init()
     super.init(self)
 
-    self.music = "dreamed death"
+    self.music = "dreamed_death"
 
     self.text = "* Your SOUL is [color:pink]pink[color:reset] now. It's locked to 9 positions."
     -- Enables the purple grid battle background

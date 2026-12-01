@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="18" height="15" tilewidth="40" tileheight="40" infinite="0" nextlayerid="9" nextobjectid="41">
+<map version="1.11" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="18" height="15" tilewidth="40" tileheight="40" infinite="0" nextlayerid="9" nextobjectid="44">
  <editorsettings>
   <export target="ambush.lua" format="lua"/>
  </editorsettings>
@@ -69,14 +69,14 @@
   <object id="20" gid="41" x="570" y="240" width="100" height="40"/>
  </objectgroup>
  <objectgroup id="5" name="objects_window_wall" opacity="0.3" tintcolor="#ff00ff">
-  <object id="7" gid="42" x="50" y="240" width="100" height="40"/>
-  <object id="8" gid="42" x="330" y="120" width="100" height="40"/>
-  <object id="9" gid="42" x="570" y="120" width="100" height="40"/>
-  <object id="10" gid="38" x="50" y="280" width="100" height="40"/>
-  <object id="11" gid="38" x="330" y="160" width="100" height="40"/>
-  <object id="12" gid="38" x="570" y="160" width="100" height="40"/>
-  <object id="13" gid="42" x="450" y="360" width="100" height="40"/>
-  <object id="14" gid="38" x="450" y="480" width="100" height="120"/>
+  <object id="7" gid="42" x="50" y="220" width="100" height="40"/>
+  <object id="8" gid="42" x="330" y="100" width="100" height="40"/>
+  <object id="9" gid="42" x="570" y="100" width="100" height="40"/>
+  <object id="10" gid="38" x="50" y="280" width="100" height="60"/>
+  <object id="11" gid="38" x="330" y="160" width="100" height="60"/>
+  <object id="12" gid="38" x="570" y="160" width="100" height="60"/>
+  <object id="13" gid="42" x="450" y="340" width="100" height="40"/>
+  <object id="14" gid="38" x="450" y="480" width="100" height="140"/>
  </objectgroup>
  <objectgroup id="4" name="objects">
   <object id="3" name="topfloor_windoweye" x="70" y="190" width="60" height="20"/>

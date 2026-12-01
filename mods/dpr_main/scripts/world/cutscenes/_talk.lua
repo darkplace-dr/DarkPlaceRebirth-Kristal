@@ -23,13 +23,6 @@ return {
             elseif map == "floor1/traininggrounds" then
                 cutscene:text("* Aw yeah, its the place where i use my fists", "challenging", "dess")
                 cutscene:text("* feeling evil think ill kill them all", "dess.exe", "dess")
-            elseif map == "floor1/spamgolor_meeting" then
-                cutscene:text("* hey breloom when are you gonna stop being lazy and port over spamgolor", "angry", "dess")
-                cutscene:showNametag("NorthernlightBella")
-                cutscene:text("* Shut the fuck up, Dess.[wait:10]\n* I'll add him eventually.", nil, "brenda")
-                cutscene:showNametag("Dess")
-                cutscene:text("* ", "wtf_b", "dess")
-                cutscene:text("* kk swag", "smug", "dess")
             elseif map == "floor1/marketplace" then
                 cutscene:text("* cant wait to spend my totally not stollen money on some swag items", "swag", "dess")
             elseif map == "floor1/tutorialmasters" then

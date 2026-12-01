@@ -20,35 +20,6 @@ function Mod:init()
 
     self:makeSpellsMissAgainstJackenstein()
 	self:doKikkyWorldHooks()
-    
-    HookSystem.hook(ScissorsActController, "setActSprites", function(orig, self)
-        for _, battler in ipairs(Game.battle.party) do
-            if battler.chara.id == "jamm" then
-                battler:setActSprite("party/jamm/dark/papersnow_done", -5, 0)
-            end
-        end
-        orig(self)
-    end)
-    
-    HookSystem.hook(ScissorsActPlayer, "onBattlerCollision", function(orig, self, battler)
-        if battler.chara.id == "jamm" then
-            Assets.playSound("magicsprinkle")
-            local x, y = battler:getRelativePos()
-            for i = 0, 7 do
-                local cloud = ShinobeetleSmokecloud(x + 35, y + 30)
-                cloud.layer = battler.layer + 1
-                cloud:setFrame(i + 1)
-                cloud:stop()
-                cloud.physics.direction = -math.rad(45 + (i * 90))
-                cloud.physics.speed = 2 + MathUtils.random(1)
-                cloud.alpha = cloud.alpha - MathUtils.random(0.07)
-                Game.battle:addChild(cloud)
-            end
-            local oy = -2 / 2
-            battler:setActSprite("party/jamm/dark/hairs_" .. TableUtils.pick({ 1, 2, 3 }), -5, 0)
-        end
-        orig(self, battler)
-    end)
 end
 
 function Mod:postInit(new_file)
@@ -351,21 +322,21 @@ function Mod:postLoad()
 end
 
 function Mod:enableMicAccess(id)
-    Game:setFlag("mic_active", true)
+    Game:setFlag("micActive", true)
 	if self.mic_controller.right_click_mic == 0 then
 		self.mic_controller:startRecordMic(id or 1)
 	end
 end
 
 function Mod:disableMicAccess()
-    Game:setFlag("mic_active", false)
+    Game:setFlag("micActive", false)
 	if self.mic_controller.right_click_mic == 0 then
 		self.mic_controller:stopRecordMic()
 	end
 end
 
 function Mod:openMicMenu()
-    if not Game:getFlag("mic_active", false) then
+    if not Game:getFlag("micActive", false) then
         Mod:enableMicAccess(1)
     end
     Game.world:openMenu(MicMenu())
@@ -465,17 +436,16 @@ end
 function Mod:unload()
     if self.mic_controller then
         -- I have no idea if this will even fix the potential memory leak but it's worth a shot
+		self.mic_controller:stopRecordMic()
         self.mic_controller.cleaning_up = true
-        self.mic_controller.mic_recording = false
-        if self.mic_controller.mic_data then
-            self.mic_controller.mic_data:release()
-            self.mic_controller.mic_data = nil
-        end
         if self.mic_controller.mic_inputs then
             for _, inputs in ipairs(self.mic_controller.mic_inputs) do
                 inputs:release()
             end
         end
+		if self.mic_controller.mic_thread then
+			self.mic_controller.mic_thread:release()
+		end
         self.mic_controller:remove()
         collectgarbage()
     end
@@ -853,7 +823,7 @@ function Mod:makeSpellsMissAgainstJackenstein()
             wait(1/30)
             -- Initial star
             -- FIXME: ???
-            Assets.playSound("snd_crow")
+            Assets.playSound("crow")
             particles = createParticle(userx, -25)
 
             -- Move star to target

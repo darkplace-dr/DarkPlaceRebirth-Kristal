@@ -148,9 +148,9 @@ function DogConeGroup:onInteract(player, dir)
     self.interact_count = self.interact_count + 1
 
     if self.interact_count > 3 and math.random() < 1/8 then
-        Assets.playSound("snd_pombark", 1, Utils.random(0.6, 1.6))
+        Assets.playSound("pombark", 1, Utils.random(0.6, 1.6))
     else
-        Assets.playSound("snd_pombark")
+        Assets.playSound("pombark")
     end
 
     return true

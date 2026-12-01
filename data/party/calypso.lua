@@ -5,15 +5,15 @@ function character:init()
 
     self.name = "Calypso"
 
-    self:setActor("kris")   -- temporary
-    self:setLightActor("kris_lw")   -- temporary
-    self:setDarkTransitionActor("kris_dark_transition")   -- temporary
+    self:setActor("calypso")
+    self:setLightActor("calypso_lw")                    -- temporary
+    self:setDarkTransitionActor("kris_dark_transition") -- temporary
 
     self.level = 1
-    self.title = "Slingshotter\nTakes aim, then\nfires"
+    self.title = "Captain\nSwings cutlass\nstrategically"
 
     self.soul_priority = 1
-    self.soul_color = {0.8, 0, 1}
+    self.soul_color = { 0.8, 0, 1 }
     self.soul_facing = "down"
 
     self.has_act = false
@@ -22,7 +22,7 @@ function character:init()
     self.has_xact = true
     self.xact_name = "C-Action"
 
-    self.lw_portrait = "face/kris/neutral"   -- temporary
+    self.lw_portrait = "face/calypso/neutral"
 
     self:addSpell("tide_break")
     self:addSpell("heal_wave")
@@ -44,44 +44,46 @@ function character:init()
     -- self.lw_weapon_default = "light/rope_sling"
     -- self.lw_armor_default = "light/bandage"
 
-    self.color = {0.3, 0.8, 0}
+    self.color = { 0.8, 0, 1 }
     self.dmg_color = nil
-    self.attack_bar_color = {0.3, 0.8, 0}
-    self.attack_box_color = {76/255, 194/255, 0}
+    self.attack_bar_color = { 0.8, 0, 1 }
+    self.attack_box_color = { 1, 0, 182 / 255 }
     self.xact_color = nil
-	-- highlight color A
-    self.highlight_color = ColorUtils.hexToRGB("#4C8C00FF")
-		-- highlight color B
-    self.highlight_color_alt = ColorUtils.hexToRGB("#4C8C00FF")
 
-    self.menu_icon = "party/kris/head"      -- temporary
+    -- highlight color A
+    self.highlight_color = ColorUtils.hexToRGB("#620089")
+    -- highlight color B
+    self.highlight_color_alt = ColorUtils.hexToRGB("#620089")
+
+    self.icon_color = { 255 / 255, 0, 182 / 255 }
+
+    self.menu_icon = "party/calypso/head"
     self.head_icons = "party/calypso/icon"
-    self.name_sprite = "party/calypso/name"    -- temporary
+    self.name_sprite = "party/calypso/name"
 
     self.attack_sprite = "effects/attack/cut"
     self.attack_sound = "laz_c"
     self.attack_pitch = 1
 
-    self.battle_offset = {2, 1}
-    self.head_icon_offset = {0, -3}
+    self.battle_offset = { 2, 1 }
+    self.head_icon_offset = { 0, -3 }
     self.menu_icon_offset = nil
-    self.icon_color = {76/255, 217/255, 0}
 
-	self.graduate = false
-    
+    self.graduate = false
+
     self.tv_name = "CSO"
 
     self.element = {
         "WATER",
         "WIND"
     }
-    
+
     self.flags = {
         ["gold"] = 11240
     }
 end
 
-function character:getStarmanTheme() return "jamm" end  -- intended
+function character:getStarmanTheme() return "jamm" end -- intended
 
 function character:onLevelUp(level)
     self:increaseStat("health", 2)
@@ -100,26 +102,26 @@ function character:onLevelUpLVLib(level)
 end
 
 function character:drawPowerStat(index, x, y, menu)
-    if index == 1  then
-        local icon = Assets.getTexture("ui/menu/icon/demon")
-        love.graphics.draw(icon, x-26, y+6, 0, 2, 2)
+    if index == 1 then
+        local icon = Assets.getTexture("ui/menu/icon/coin")
+        love.graphics.draw(icon, x - 26, y + 6, 0, 2, 2)
         love.graphics.print("Gold", x, y, 0, 0.7, 1)
-        love.graphics.print(self.flags["gold"], x+130, y)
+        love.graphics.print(self.flags["gold"], x + 100, y)
         return true
     elseif index == 2 then
         local icon = Assets.getTexture("ui/menu/icon/magic")
-        love.graphics.draw(icon, x-26, y+6, 0, 2, 2)
-        love.graphics.print("Pirate", x, y)
-        love.graphics.print("Yes", x+130, y, 0)
+        love.graphics.draw(icon, x - 26, y + 6, 0, 2, 2)
+        love.graphics.print("Wind", x, y)
+        love.graphics.print("28MPH", x + 100, y, 0)
         return true
     elseif index == 3 then
         local icon = Assets.getTexture("ui/menu/icon/fire")
-        love.graphics.draw(icon, x-26, y+6, 0, 2, 2)
+        love.graphics.draw(icon, x - 26, y + 6, 0, 2, 2)
         love.graphics.print("Guts:", x, y)
 
-        love.graphics.draw(icon, x+90, y+6, 0, 2, 2)
-        love.graphics.draw(icon, x+110, y+6, 0, 2, 2)
-        love.graphics.draw(icon, x+130, y+6, 0, 2, 2)
+        love.graphics.draw(icon, x + 90, y + 6, 0, 2, 2)
+        love.graphics.draw(icon, x + 110, y + 6, 0, 2, 2)
+        love.graphics.draw(icon, x + 130, y + 6, 0, 2, 2)
 
         return true
     end
@@ -128,7 +130,7 @@ end
 function character:getGameOverMessage(main)
     return {
         "Argh, we'll be alright...",
-        main:getName()..",[wait:5]\nget back up!"
+        main:getName() .. ",[wait:5]\nget back up!"
     }
 end
 
