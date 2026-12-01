@@ -256,8 +256,8 @@ return {
           rotation = 0,
           visible = true,
           properties = {
-            ["map"] = "grey_cliffside/worse_vents_2",
-            ["marker"] = "top"
+            ["map"] = "grey_cliffside/return_beforebin",
+            ["marker"] = "entry2"
           }
         },
         {
