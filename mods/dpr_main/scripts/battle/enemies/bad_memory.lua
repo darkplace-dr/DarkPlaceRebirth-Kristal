@@ -15,7 +15,7 @@ function Dummy:init()
     self.defense = 0
     self.money = 0
 
-    self.experience = 5
+    self.experience = 0
 
     self.names = 
     {

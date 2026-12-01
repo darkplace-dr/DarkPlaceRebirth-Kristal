@@ -17,7 +17,7 @@ function Dummy:init()
     self.defense = 0
     -- Enemy reward
     self.money = 100
-    self.experience = 5
+    self.experience = 0
 	self.service_mercy = 0
     self.milestone = true       -- If you SOMEHOW manage to kill the Infinite Dummy, it will count as a milestone for Miss Pauling.
 

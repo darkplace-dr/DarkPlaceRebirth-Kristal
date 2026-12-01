@@ -17,7 +17,7 @@ function Dummy:init()
     self.defense = 2
     -- Enemy reward
     self.money = Game:getFlag("booty_finished") and 0 or 100
-    self.experience = Game:getFlag("booty_finished") and 0 or 50
+    self.experience = 0
 	self.service_mercy = 0
     self.milestone = true
 

@@ -11,7 +11,7 @@ function BallDude:init()
     self.attack = 12
     self.defense = 3
     self.money = 150
-    self.experience = 26
+    self.experience = 0
 
     self.spare_points = 20
 

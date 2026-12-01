@@ -11,7 +11,7 @@ function Bobberry:init()
     self.attack = 8
     self.defense = 0
     self.money = 80
-    self.experience = 12
+    self.experience = 0
 
     self.spare_points = 25
 

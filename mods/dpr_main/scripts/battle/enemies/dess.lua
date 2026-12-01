@@ -12,9 +12,9 @@ function Dess:init()
     self.defense = 10
     self.money = 250
 
-    self.experience = 5000
+    self.experience = 0
 	self.service_mercy = 0
-	
+
 	self.boss = true
     self.disable_mercy = true
 

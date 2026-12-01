@@ -4,9 +4,6 @@ local Battle, super = HookSystem.hookScript(Battle)
 function Battle:init()
     super.init(self)
 
-    self.freeze_xp = 0
-    self.dark_xp = 0
-
     self.killed = false
 
     self.superpower = false
@@ -23,45 +20,45 @@ function Battle:init()
     self.day = tonumber(os.date("%d"))
 
     if self.month == 10 and self.day == 31 then
-        local skeledance = Sprite("battle/skeledance/skeledance", SCREEN_WIDTH/2, SCREEN_HEIGHT/2)
+        local skeledance = Sprite("battle/skeledance/skeledance", SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
         skeledance:setOrigin(0.5)
         skeledance:setColor(self.color)
-        skeledance:play(1/15, true)
+        skeledance:play(1 / 15, true)
         skeledance:setScale(5, 2)
-        skeledance.alpha = 14/255
+        skeledance.alpha = 14 / 255
         skeledance.debug_select = false
         self:addChild(skeledance)
 
         skeledance.layer = BATTLE_LAYERS["bottom"]
     end
-    
+
     self.particles = {}
     self.particle_interval = 0
     self.particle_tex = Assets.getTexture("player/heart_menu_outline")
     self.enable_particles = false
-    
-    for _,party1 in ipairs(Game.party) do
+
+    for _, party1 in ipairs(Game.party) do
         if party1:hasSpell("echo") then
             local temp = {}
-            for _,party2 in ipairs(Game.party) do
+            for _, party2 in ipairs(Game.party) do
                 if party1 ~= party2 and party2.id ~= "noel" then
-                    for _,spell in ipairs(party2.spells) do
+                    for _, spell in ipairs(party2.spells) do
                         table.insert(temp, spell)
                     end
                 end
             end
-            
-            for _,spell in ipairs(party1.spells) do
+
+            for _, spell in ipairs(party1.spells) do
                 if spell.id == "echo" then
                     spell.spells = {}
-                    for k,v in ipairs(temp) do
+                    for k, v in ipairs(temp) do
                         table.insert(spell.spells, v)
                     end
                 end
             end
         end
     end
-    
+
     self.temperature = 50
     self.max_temperature = 100
     self.min_temperature = 0
@@ -69,19 +66,19 @@ function Battle:init()
     if Kristal.Config["silly_mode"] then
         self:addFX(ShaderFX("bloom"), "bloom")
     end
-	
+
     self.victory = false
-    
+
     self.headwind = 0
 end
 
 function Battle:createUI()
-	super.createUI(self)
+    super.createUI(self)
     if self.month == 10 and self.background and self.background.spawnWeb then
         self.lines = {}
-        for _=1,4 do
-            self.background:spawnWeb(0,love.math.random(40,480), love.math.random(40,120),0)
-            self.background:spawnWeb(640,love.math.random(40,480), 640-love.math.random(40,120),0)
+        for _ = 1, 4 do
+            self.background:spawnWeb(0, love.math.random(40, 480), love.math.random(40, 120), 0)
+            self.background:spawnWeb(640, love.math.random(40, 480), 640 - love.math.random(40, 120), 0)
         end
     end
 end
@@ -92,15 +89,14 @@ function Battle:postInit(state, encounter)
     if Game.bossrush_encounters and not self.encounter.no_dojo_bg then
         self.dojobg = self:addChild(DojoBG())
     end
-    
+
     self.temperature = self.encounter.temperature
 
     if Game:hasPartyMember("pink") then
-
         self.doki_bar = dokibar(-25, 40, true)
         self:addChild(self.doki_bar)
     end
-    
+
     Logging.info(self.temperature)
 end
 
@@ -206,36 +202,36 @@ function Battle:onDefendingState()
         self:darken()
         self:hideTargets()
 
-		self.wave_length = 0
-		self.wave_timer = 0
+        self.wave_length = 0
+        self.wave_timer = 0
 
         self.no_buff_loop = true
-		local prev_can_move = self.soul.can_move
-		for _, wave in ipairs(self.waves) do
-			if self.soul.buff_freeze or wave.buff_freeze then
-				self.soul.can_move = false
-			end
-		end
+        local prev_can_move = self.soul.can_move
+        for _, wave in ipairs(self.waves) do
+            if self.soul.buff_freeze or wave.buff_freeze then
+                self.soul.can_move = false
+            end
+        end
         self:addChild(CerobaDiamondBuff(self.soul.x, self.soul.y, function()
-			for _, wave in ipairs(self.waves) do
-				wave.encounter = self.encounter
+            for _, wave in ipairs(self.waves) do
+                wave.encounter = self.encounter
 
-				self.wave_length = math.max(self.wave_length, wave.time)
+                self.wave_length = math.max(self.wave_length, wave.time)
                 -- while buff is being applied, wave_timer goes up so we gotta reset it again
                 self.wave_timer = 0
 
-				if self.soul.buff_freeze or wave.buff_freeze then
-					self.soul.can_move = prev_can_move
-				end
+                if self.soul.buff_freeze or wave.buff_freeze then
+                    self.soul.can_move = prev_can_move
+                end
 
-				wave:onStart()
+                wave:onStart()
 
-				wave.active = true
-			end
-		end))
-		return
-	end
-	super.onDefendingState(self)
+                wave.active = true
+            end
+        end))
+        return
+    end
+    super.onDefendingState(self)
 end
 
 --- Gets a table that contains all battlers in the battle.
@@ -272,14 +268,14 @@ end
 
 function Battle:onVictory()
     self.victory = true
-    for _,battler in ipairs(self.party) do
+    for _, battler in ipairs(self.party) do
         if battler.health_rolling_to <= 0 or battler.chara:getHealth() <= 0 then
             battler:revive()
             battler.health_rolling_to = battler.chara:autoHealAmount()
         end
         battler.chara:setHealth(battler.health_rolling_to)
     end
-	return super.onVictory(self)
+    return super.onVictory(self)
 end
 
 function Battle:onFlee()
@@ -374,7 +370,7 @@ function Battle:onFlee()
     if self.used_violence and Game:getConfig("growStronger") then
         local stronger = "You"
 
-        for _,battler in ipairs(self.party) do
+        for _, battler in ipairs(self.party) do
             Game.level_up_count = Game.level_up_count + 1
             battler.chara:onLevelUp(Game.level_up_count)
 
@@ -399,7 +395,7 @@ function Battle:onFlee()
     }
 
     for _, battler in pairs(Game.battle.party) do
-        for _,text in pairs(battler.chara:getFleeText()) do
+        for _, text in pairs(battler.chara:getFleeText()) do
             table.insert(flee_list, text)
         end
     end

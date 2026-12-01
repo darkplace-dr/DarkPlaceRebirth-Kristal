@@ -13,7 +13,7 @@ function Electrodasher:init()
     self.defense = 0
     self.money = 97
 
-    self.experience = 5
+    self.experience = 0
 
     self.spare_points = 10
 

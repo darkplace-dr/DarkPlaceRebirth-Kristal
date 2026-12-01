@@ -20,7 +20,7 @@ function Shadowguy:init()
 	self.health = 421
 	self.max_health = self.health
 	self.gold = 75
-	self.experience = 15
+	self.experience = 0
 	
     self.text = {
         "* Shadowguy plays the blues, blues, blues.",

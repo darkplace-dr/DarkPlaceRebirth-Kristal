@@ -19,7 +19,7 @@ function LenHood:init()
     -- Enemy reward
     self.money = 8000
 
-    self.experience = 5
+    self.experience = 0
 
     -- Mercy given when sparing this enemy before its spareable (20% for basic enemies)
     self.spare_points = 0

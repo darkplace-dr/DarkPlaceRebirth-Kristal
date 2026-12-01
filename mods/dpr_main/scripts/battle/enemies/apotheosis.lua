@@ -12,7 +12,7 @@ function Apotheosis:init()
     self.defense = 0
     self.money = 500
 
-    self.experience = 200
+    self.experience = 0
 
     self.spare_points = 0
 

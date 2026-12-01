@@ -13,7 +13,7 @@ function OmegaSpamton:init()
     self.attack = 180
     self.defense = 200
     self.money = 5500
-    self.experience = --[[Mod:isInRematchMode() and 0 or]] 1500
+    self.experience = 0
 	self.service_mercy = 0
     self.milestone = true -- good luck getting Miss Pauling in this fight but yeah
 

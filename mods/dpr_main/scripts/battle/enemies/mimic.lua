@@ -12,10 +12,7 @@ function Mimic:init()
     self.attack = 7
     self.defense = 0
     self.money = 500
-    self.experience = 50
-    if Mod:isInRematchMode() then
-        self.experience = 0
-    end
+    self.experience = 0
 
     self.service_mercy = 0
     self.milestone = true

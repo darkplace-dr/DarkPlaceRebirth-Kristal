@@ -14,11 +14,11 @@ function Pebblin:init()
     self.mercyamnt = 0
     self.mercy = 0
     self.originy = 0
-       self.tired_percentage = 0.15
+    self.tired_percentage = 0.15
     self.low_health_percentage = 0.15
-        self.experience = 50
-        self.summons = 1
-        self.boss = 1
+    self.experience = 0
+    self.summons = 1
+    self.boss = 1
 
     self.killable = false
 

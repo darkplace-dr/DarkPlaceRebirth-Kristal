@@ -15,7 +15,7 @@ function raoulias:init()
 
     self.money = 11
 
-    self.experience = 5
+    self.experience = 0
 
     self.spare_points = 10
 

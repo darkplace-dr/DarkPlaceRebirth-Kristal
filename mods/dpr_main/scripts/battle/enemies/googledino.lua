@@ -11,9 +11,9 @@ function GoogleDino:init()
     self.defense = 2
     self.max_health = 980
     self.money = 98
-    self.experience = 5
+    self.experience = 0
 
-    self.spare_points = 10	
+    self.spare_points = 10
     self.tired_percentage = 0.25
 	self.service_mercy = 5
     self.milestone = true
