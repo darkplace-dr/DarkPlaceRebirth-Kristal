@@ -184,21 +184,7 @@ function character:hasAct()
     return self.has_act
 end
 
-function character:onLevelUpLVLib(level)
-    if Game:isDessMode() then
-        self:increaseStat("health", 10)
-        self:increaseStat("attack", 2)
-        self:increaseStat("defense", 1)
-        self:increaseStat("magic", 1)
-    else
-        self:increaseStat("health", 5)
-        self:increaseStat("attack", 1)
-        if level % 2 == 0 then
-            self:increaseStat("defense", 1)
-            self:increaseStat("magic", 1)
-        end
-    end
-
+function character:onFountainLevelUp(level)
     if level == 2 then
         if not Game:getFlag("acj_dess_pacifist") then
             self:addSpell("starstorm")

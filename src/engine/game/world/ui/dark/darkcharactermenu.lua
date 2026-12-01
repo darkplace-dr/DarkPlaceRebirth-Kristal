@@ -3,29 +3,28 @@
 local DarkCharacterMenu, super = Class(Object)
 
 function DarkCharacterMenu:init(selected)
-    super.init(self)
+	super.init(self)
 
-    self.parallax_x = 0
-    self.parallax_y = 0
+	self:setParallax(0)
 
-    self.font = Assets.getFont("main")
+	self.font = Assets.getFont("main")
 
-    self.ui_move = Assets.newSound("ui_move")
-    self.ui_select = Assets.newSound("ui_select")
-    self.ui_cant_select = Assets.newSound("ui_cant_select")
+	self.ui_move = Assets.newSound("ui_move")
+	self.ui_select = Assets.newSound("ui_select")
+	self.ui_cant_select = Assets.newSound("ui_cant_select")
 	self.ui_cancel = Assets.newSound("ui_cancel")
 	self.ui_cancel_small = Assets.newSound("ui_cancel_small")
 
-    self.heart_sprite = Sprite("player/"..Game.party[1]:getSoulFacing().."/heart")
+	self.heart_sprite = Sprite("player/" .. Game.party[1]:getSoulFacing() .. "/heart")
 	self.heart_sprite:setOrigin(0.5, 0.5)
 
-    self.up = Assets.getTexture("ui/page_arrow_up")
-    self.down = Assets.getTexture("ui/page_arrow_down")
+	self.up = Assets.getTexture("ui/page_arrow_up")
+	self.down = Assets.getTexture("ui/page_arrow_down")
 
-    self.bg = UIBox(80, 100, 480, 300)
-    self.bg.layer = -1
+	self.bg = UIBox(80, 100, 480, 300)
+	self.bg.layer = -1
 
-    self:addChild(self.bg)
+	self:addChild(self.bg)
 
 	self.party = Game.party
 
@@ -76,13 +75,12 @@ function DarkCharacterMenu:spawnPartyMemberOnMap(party_member)
 	local x, y, data = Game.world.map:getMarker(party_member.id)
 	if data ~= nil then
 		local actor = party_member:getActor()
-        local properties = Kristal.callEvent(KRISTAL_EVENT.getPartyNPCProperties, Game.world.map, party_member.id) or {}
-        Game.world:spawnNPC(actor, x, y, properties)
+		local properties = Kristal.callEvent(KRISTAL_EVENT.getPartyNPCProperties, Game.world.map, party_member.id) or {}
+		Game.world:spawnNPC(actor, x, y, properties)
 	end
 end
 
 function DarkCharacterMenu:partySprites()
-
 	for i, sprite in ipairs(self.sprites) do
 		self.sprites[sprite] = nil
 		sprite:remove()
@@ -93,9 +91,9 @@ function DarkCharacterMenu:partySprites()
 	for i, party in ipairs(Game.party) do
 		--local sprite = Sprite(party.actor.path .. "/" .. party.actor.default .. "/down")
 
-        local sprite = NPC(party:getActor().id)
-        sprite.world = Game.world
-        sprite:setFacing("down")
+		local sprite = NPC(party:getActor().id)
+		sprite.world = Game.world
+		sprite:setFacing("down")
 
 		local x = self.bg.x + 100 + (i - 1) * 100
 		--sprite:setOrigin(0.5, 0.5)
@@ -111,10 +109,9 @@ function DarkCharacterMenu:partySprites()
 
 		self:addChild(sprite)
 
-        if party.actor.menu_anim then
+		if party.actor.menu_anim then
 			sprite:setSprite(party.actor.menu_anim)
 		end
-
 	end
 end
 
@@ -122,7 +119,7 @@ function DarkCharacterMenu:selection(num, initial)
 	local chr = self.sprites[self.selected]
 
 	if chr then
-	    chr:removeFX("outline")
+		chr:removeFX("outline")
 	end
 
 	self.selected = self.selected + num
@@ -147,14 +144,14 @@ function DarkCharacterMenu:selection(num, initial)
 		chr:getFX("outline"):setColor(chr.party:getColor())
 
 		self.heart_sprite:setColor(chr.party:getSoulColor())
-		self.heart_sprite:setSprite("player/"..chr.party:getSoulFacing().."/heart")
+		self.heart_sprite:setSprite("player/" .. chr.party:getSoulFacing() .. "/heart")
 
 		local text = chr.party:getTitleExtended() or chr.party:getTitle() or "* Placeholder~"
 		self.text:setText(text)
 	else
 		self.text:setText("Empty")
-		self.heart_sprite:setColor({1, 0, 0})
-        self.heart_sprite:setSprite("player/up/heart")
+		self.heart_sprite:setColor({ 1, 0, 0 })
+		self.heart_sprite:setSprite("player/up/heart")
 	end
 
 	self.target_x = self.bg.x + (self.selected) * 100
@@ -163,22 +160,19 @@ end
 function DarkCharacterMenu:update()
 	super.update(self)
 
-    self.heart_sprite.x = self.heart_sprite.x + (self.target_x - self.heart_sprite.x) * 20 * DT
+	self.heart_sprite.x = self.heart_sprite.x + (self.target_x - self.heart_sprite.x) * 20 * DT
 
 	if Input.pressed("left", true) then
 		self:selection(-1)
-
 	elseif Input.pressed("right", true) then
 		self:selection(1)
-
 	elseif Input.pressed("cancel") then
 		self.ui_cancel:stop()
 		self.ui_cancel:play()
 		Game.world:closeMenu()
 		self:remove()
-
 	elseif Input.pressed("confirm") then
-		if self.selected >= (#Game.party+2) then
+		if self.selected >= (#Game.party + 2) then
 			self.ui_cant_select:stop()
 			self.ui_cant_select:play()
 			self.heart_sprite:shake(0, 5)
@@ -188,14 +182,13 @@ function DarkCharacterMenu:update()
 			Input.clear("confirm")
 			Game.world:openMenu(DarkPartyMenu(self.selected))
 		end
-
 	elseif Input.pressed("menu") then
 		self:removeParty()
 	end
 end
 
 function DarkCharacterMenu:draw()
-    super.draw(self)
+	super.draw(self)
 
 	love.graphics.setFont(self.font)
 
@@ -203,7 +196,7 @@ function DarkCharacterMenu:draw()
 	love.graphics.setLineWidth(6)
 	local y = 246
 	love.graphics.line(80, y, 560, y)
-    local x = 320
+	local x = 320
 	love.graphics.line(x, y, x, 420)
 
 	love.graphics.setColor(0, 0, 0)
@@ -214,26 +207,25 @@ function DarkCharacterMenu:draw()
 end
 
 function DarkCharacterMenu:getElement(party) -- added before elements were introduced properly
-    local elements = party:getElements()
-    if elements then
+	local elements = party:getElements()
+	if elements then
 		if #elements == 1 then
 			return elements[1]
 		else
 			local element = ""
 			for i, v in ipairs(elements) do
-				element = element..v
+				element = element .. v
 				if i < #party.element then
-					element = element.."/"
+					element = element .. "/"
 				end
 			end
 			return element
 		end
 	end
-    return "???"
+	return "???"
 end
 
 function DarkCharacterMenu:drawStats()
-
 	local party = Game:getPartyMember(Game.party[self.selected].id)
 
 	love.graphics.setColor(1, 1, 1)
@@ -244,28 +236,26 @@ function DarkCharacterMenu:drawStats()
 		--party:CharacterMenuDraw()
 	else
 		local x = 330
-    	--278, 246
-		local elem_width = self.font:getWidth(self:getElement(party)) <= 120 and 1 or 120/self.font:getWidth(self:getElement(party))
+		--278, 246
+		local elem_width = self.font:getWidth(self:getElement(party)) <= 120 and 1 or 120 / self.font:getWidth(self:getElement(party))
 		love.graphics.print("ELEMENT: ", x, 374)
 		love.graphics.print(self:getElement(party), x + 112, 374, 0, elem_width, 1)
-        love.graphics.print("LEVEL: "..party.level, x, 294)
-		love.graphics.print("KILLS: "..party.kills, x, 326)
-        -- we gotta figure out what else to put here. Maybe guts?
+		love.graphics.print("LEVEL: " .. party.level, x, 294)
+		love.graphics.print("KILLS: " .. party:getKills(), x, 326)
+		-- we gotta figure out what else to put here. Maybe guts?
 
 		x = 438
 
-		love.graphics.print("HP: "..party.health.."/"..party.stats["health"], x, 246)
-
+		love.graphics.print("HP: " .. party.health .. "/" .. party.stats["health"], x, 246)
 
 		x = 464
-		love.graphics.print("ATK: "..party.stats["attack"], x, 278)
-		love.graphics.print("DEF: "..party.stats["defense"], x, 310)
-		love.graphics.print("MAG: "..party.stats["magic"], x, 342) --374 --342
+		love.graphics.print("ATK: " .. party:getBaseStat("attack"), x, 278)
+		love.graphics.print("DEF: " .. party:getBaseStat("defense"), x, 310)
+		love.graphics.print("MAG: " .. party:getBaseStat("magic"), x, 342) --374 --342
 
-
-        Draw.draw(Assets.getTexture("ui/menu/icon/sword"), x - 24, 278 + 6, 0, 2, 2)
-        Draw.draw(Assets.getTexture("ui/menu/icon/armor"), x - 24, 310 + 6, 0, 2, 2)
-        Draw.draw(Assets.getTexture("ui/menu/icon/magic"), x - 24, 342 + 6, 0, 2, 2)
+		Draw.draw(Assets.getTexture("ui/menu/icon/sword"), x - 24, 278 + 6, 0, 2, 2)
+		Draw.draw(Assets.getTexture("ui/menu/icon/armor"), x - 24, 310 + 6, 0, 2, 2)
+		Draw.draw(Assets.getTexture("ui/menu/icon/magic"), x - 24, 342 + 6, 0, 2, 2)
 	end
 end
 

@@ -160,10 +160,7 @@ function Mod:postInit(new_file)
 
     if new_file then
         local no_cutscene = false
-        Game:setFlag("library_love", 1)
-        Game:setFlag("library_experience", 0)
-        Game:setFlag("library_kills", 0)
-        
+
         if Game:isSpecialMode "SUPER" then
             Game.inventory:addItem("chaos_emeralds")
         end
@@ -451,25 +448,6 @@ function Mod:unload()
     end
 end
 
-function Mod:addGlobalEXP(exp)
-    Game:setFlag("library_experience", Utils.clamp(Game:getFlag("library_experience", 0) + exp, 0, 99999))
-
-    local max_love = #Kristal.getLibConfig("library_main", "global_xp_requirements")
-    local leveled_up = false
-    while
-        Game:getFlag("library_experience") >= Kristal.callEvent("getGlobalNextLvRequiredEXP")
-        and Game:getFlag("library_love", 1) < max_love
-    do
-        leveled_up = true
-        Game:addFlag("library_love", 1)
-        for _,party in ipairs(Game.party) do
-            party:onLevelUpLVLib(Game:getFlag("library_love"))
-        end
-    end
-
-    return leveled_up
-end
-
 function Mod:setMusicPitches()
 
     MUSIC_PITCHES["deltarune/cybercity"] = 0.97
@@ -480,14 +458,6 @@ function Mod:setMusicPitches()
     -- the two below are from Gamer Time and just loud
     MUSIC_VOLUMES["yiik"] = 0.5
     MUSIC_VOLUMES["cemetary"] = 0.5
-end
-
-function Mod:getGlobalNextLvRequiredEXP()
-    return Kristal.getLibConfig("library_main", "global_xp_requirements")[Game:getFlag("library_love") + 1] or 0
-end
-
-function Mod:getGlobalNextLv()
-    return Utils.clamp(Kristal.callEvent("getGlobalNextLvRequiredEXP") - Game:getFlag("library_experience"), 0, 99999)
 end
 
 function Mod:onMapMusic(map, music)
@@ -735,63 +705,6 @@ function Mod:makeSpellsMissAgainstJackenstein()
         end)
 
 
-
-        return false
-    end)
-    local spell = Registry.getSpell("gammabeam")
-    HookSystem.hook(spell, "onCast", function (orig, self, user, target) 
-        local damage = math.floor(((user.chara:getStat("attack") * 150) / 50 + (user.chara:getStat("magic") * 100) / 50) -
-            (target.defense * 3))
-        local targetX, targetY = target:getRelativePos(target.width / 2, target.height / 2, Game.battle)
-        local userX, userY = user:getRelativePos(user.width, user.height / 2, Game.battle)
-        local angle = Utils.angle(userX, userY, targetX, targetY)
-        if Game.battle.encounter.is_jackenstein then
-            target_y = target_y - 60
-        end
-        
-        local beam_start = Sprite("effects/spells/brenda/gammabeam_start", userX + 32, userY)
-        beam_start:setOrigin(0, 0.5)
-        beam_start:setScale(2)
-        beam_start.rotation = angle
-        Assets.playSound("rainbowbeam")
-        Game.battle:addChild(beam_start)
-        Game.battle.timer:after(0.6, function()
-            beam_start:fadeOutAndRemove(0.5)
-        end)
-
-        local newX = beam_start.x + 60
-        local newY = beam_start.y + angle * 60
-        Game.battle.timer:every(1 / 20, function()
-            local beam_section = Sprite("effects/spells/brenda/gammabeam_section", newX, newY)
-            beam_section:setOrigin(0, 0.5)
-            beam_section:setScale(2)
-            beam_section.rotation = angle
-            Game.battle:addChild(beam_section)
-            newX = beam_section.x + 60
-            newY = beam_section.y + angle * 60
-            Game.battle.timer:after(0.6, function()
-                beam_section:fadeOutAndRemove(0.5)
-            end)
-        end)
-
-        Game.battle.timer:after(0.3, function()
-            Game.battle.timer:script(function(wait)
-                if Game.battle.encounter.is_jackenstein then
-                    target:hurt(0, user)
-                else
-                    for _ = 1, 5 do
-                        if target.health > 0 then
-                            Assets.stopAndPlaySound("damage")
-                            target:hurt(damage, user)
-                            target:shake(6, 0, 0.5)
-                        end
-                        wait(0.1)
-                        if target.health <= 0 then break end
-                    end
-                    Game.battle:finishActionBy(user)
-                end
-            end)
-        end)
 
         return false
     end)

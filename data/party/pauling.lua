@@ -126,19 +126,6 @@ function character:getStat(name, default, light)
     return dmg
 end
 
-function character:addExp(amount)
-    -- Miss Pauling is a milestone-based character. Meaning if the encounter is a milestone encounter,
-    --   that's when she levels up; not based on EXP.
-    local leveled_up = false
-    if Game.battle.encounter.milestone and amount > 0 and self.love < 20 then
-        leveled_up = true
-        self.love = self.love + 1
-        self:onLevelUpLVLib(self.love)
-    end
-
-    return leveled_up
-end
-
 function character:onLightLevelUp()
     -- Miss Pauling is a milestone-based character. Meaning if the encounter is a milestone encounter,
     --   that's when she levels up; not based on EXP.
@@ -156,12 +143,6 @@ function character:lightLVStats()
         defense = 10 + self.lw_lv,
         magic = 0
     }
-end
-
-function character:onLevelUpLVLib(level)
-    self:increaseStat("health", 12)
-    self:increaseStat("attack", 2)
-    self:increaseStat("defense", 1)
 end
 
 function character:onLevelUp(level)

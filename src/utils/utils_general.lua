@@ -33,17 +33,6 @@ function GeneralUtils:getLeader(kind)
     return leader --[[ if kind == "partymember" or kind == "party" ]]
 end
 
--- Get the average LOVE for the whole party \
--- Note that the result absolutely can be a double. Round if necessary.
---- @return number love # The LOVE of the party
-function GeneralUtils:getPartyLove()
-    local sum_love = 0
-    for _,char in ipairs(Game.party) do
-        sum_love = sum_love + char:getLOVE()
-    end
-    return sum_love/#Game.party
-end
-
 -- Open a file in the AppData/Home folder and return the handle.
 -- IMPORTANT: DON'T FORGET TO CLOSE THE FILE HANDLE RETURNED AFTER USE
 -- IF YOU DON'T NEED THE HANDLE, USE THE SAFE VERSION

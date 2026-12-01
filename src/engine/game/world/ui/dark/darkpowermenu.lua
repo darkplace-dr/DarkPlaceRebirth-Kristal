@@ -69,11 +69,10 @@ function DarkPowerMenu:init()
 
     self.data_shown = "spells"
 
-    self.caption_sprites["experience"] = Assets.getTexture("ui/menu/caption_exp")
     self.caption_sprites["combos"] = Assets.getTexture("ui/menu/caption_combo")
     self.caption_sprites["arrow_l"] = Assets.getTexture("ui/flat_arrow_left_opaque")
     self.caption_sprites["arrow_r"] = Assets.getTexture("ui/flat_arrow_right_opaque")
-    
+
     self.mp_sprite = Game:getConfig("oldUIPositions") and Assets.getTexture("ui/menu/caption_mp_old") or Assets.getTexture("ui/menu/caption_mp")
     self.hp_sprite = Game:getConfig("oldUIPositions") and Assets.getTexture("ui/menu/caption_mp_old") or Assets.getTexture("ui/menu/caption_hp")
 end
@@ -144,16 +143,14 @@ function DarkPowerMenu:update()
             self.ui_move:stop()
             self.ui_move:play()
 
-            if self.data_shown == "spells" then self.data_shown = "experience"
-            elseif self.data_shown == "experience" then self.data_shown = "combos"
+            if self.data_shown == "spells" then self.data_shown = "combos"
             elseif self.data_shown == "combos" then self.data_shown = "spells" end
         elseif Input.pressed("left") then
             self.ui_move:stop()
             self.ui_move:play()
 
             if self.data_shown == "spells" then self.data_shown = "combos"
-            elseif self.data_shown == "combos" then self.data_shown = "experience"
-            elseif self.data_shown == "experience" then self.data_shown = "spells" end
+            elseif self.data_shown == "combos" then self.data_shown = "spells" end
         elseif Input.pressed("confirm") then
             if self.data_shown == "spells" then
                 self.ui_select:stop()
@@ -259,12 +256,12 @@ function DarkPowerMenu:update()
         if Input.pressed("down", true) then
             self.selected_spell = self.selected_spell + 1
         end
-        self.selected_spell = Utils.clamp(self.selected_spell, 1, #spells)
+        self.selected_spell = MathUtils.clamp(self.selected_spell, 1, #spells)
         if self.selected_spell ~= old_selected then
             local spell_limit = self:getSpellLimit()
             local min_scroll = math.max(1, self.selected_spell - (spell_limit - 1))
             local max_scroll = math.min(math.max(1, #spells - (spell_limit - 1)), self.selected_spell)
-            self.scroll_y = Utils.clamp(self.scroll_y, min_scroll, max_scroll)
+            self.scroll_y = MathUtils.clamp(self.scroll_y, min_scroll, max_scroll)
 
             self.ui_move:stop()
             self.ui_move:play()
@@ -331,10 +328,6 @@ function DarkPowerMenu:draw()
         x = 298
         y = 98
         offset = 91+28
-    elseif self.data_shown == "experience" then
-        x = 265
-        y = 218-14
-        offset = 91+95
     else
         x = 298
         y = 98
@@ -343,7 +336,7 @@ function DarkPowerMenu:draw()
 
     local arrow_weave = 0
     if self.state == "CHOOSETAB" then
-        arrow_weave = Utils.round(math.sin(Kristal.getTime() * 5)) * 2
+        arrow_weave = MathUtils.round(math.sin(Kristal.getTime() * 5)) * 2
         Draw.setColor(1, 1, 0, 1)
     end
     Draw.draw(self.caption_sprites["arrow_l"], x-19-arrow_weave, 95, 0, 2, 2)
@@ -358,8 +351,6 @@ function DarkPowerMenu:draw()
     self:drawStats()
     if self.data_shown == "spells" then
         self:drawSpells()
-    elseif self.data_shown == "experience" then
-        self:drawExperience()
     else
         self:drawCombos()
     end
@@ -483,44 +474,6 @@ function DarkPowerMenu:drawSpells()
             love.graphics.rectangle("fill", 473, name_y + 30 + math.floor(percent * (scrollbar_height-6)), 6, 6)
         end
     end
-end
-
-function DarkPowerMenu:getExp()
-    return self.leveling_use_global_values
-        and Game:getFlag("library_experience")
-        or self.party:getSelected():getExp()
-end
-
-function DarkPowerMenu:getNextLv()
-    return self.leveling_use_global_values
-        and Kristal.callEvent("getGlobalNextLv")
-        or self.party:getSelected():getNextLv()
-end
-
-function DarkPowerMenu:getLOVE()
-    return self.leveling_use_global_values
-        and Game:getFlag("library_love")
-        or self.party:getSelected():getLOVE()
-end
-
-function DarkPowerMenu:drawExperience() -- Leveling is based on fountains now
-    Draw.setColor(1, 1, 1, 1)
-    if self.party:getSelected().id == "pauling" then
-        love.graphics.print("KILLS:",   242-6,  122)
-        -- love.graphics.print("HIRED:",   242-6,  156)                         -- Reserved for HIRED
-
-        love.graphics.print(              self:getKills(),  	242+76, 122)
-        -- love.graphics.print(          self:getNextLv(),  	242+76, 156)    -- Reserved for HIRED
-    else
-        love.graphics.print("KILLS:",   242-6,  122)
-
-        love.graphics.print(              self:getKills(),  	242+76, 122)
-    end
-end
-
-function DarkPowerMenu:getKills()
-    local party = self.party:getSelected()
-    return party.kills
 end
 
 function DarkPowerMenu:drawCombos()

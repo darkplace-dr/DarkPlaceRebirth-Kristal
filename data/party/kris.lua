@@ -12,8 +12,7 @@ function character:init()
     self:setDarkTransitionActor("kris_dark_transition")
 
     -- Display level (saved to the save file)
-    self.love = 1
-    self.level = self.love
+    self.level = 1
     -- Default title / class (saved to the save file)
     if Game.chapter == 1 then
         self.title = "Leader\nCommands the party\nwith various ACTs."
@@ -251,14 +250,6 @@ end
 function character:onLevelUp(level)
     self:increaseStat("health", 2)
     if level % 10 == 0 then
-        self:increaseStat("attack", 1)
-    end
-end
-
-function character:onLevelUpLVLib(level)
-    self:increaseStat("health", 5)
-    self:increaseStat("defense", 1)
-    if level % 2 == 0 then
         self:increaseStat("attack", 1)
     end
 end

@@ -192,10 +192,6 @@ function character:getLevel()
     return -1
 end
 
-function character:getLOVE()
-    return -1
-end
-
 function character:PainStat(y)
     local i = y
 

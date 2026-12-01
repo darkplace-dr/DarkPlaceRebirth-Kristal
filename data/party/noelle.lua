@@ -12,8 +12,7 @@ function character:init()
     self:setDarkTransitionActor("noelle_dark_transition")
 
     -- Display level (saved to the save file)
-    self.love = 1
-    self.level = self.love
+    self.level = 1
     -- Default title / class (saved to the save file)
     if Game.chapter <= 4 then
         self.title = "Snowcaster\nMight be able to\nuse some cool moves."
@@ -180,16 +179,6 @@ function character:drawPowerStat(index, x, y, menu)
         Draw.draw(icon, x - 26, y + 6, 0, 2, 2)
         love.graphics.print("Guts:", x, y)
         return true
-    end
-end
-
-function character:onLevelUpLVLib(level)
-    self:increaseStat("health", 5)
-    self:increaseStat("magic", 1)
-    if level % 2 == 0 then
-        self:increaseStat("defense", 1)
-        self:increaseStat("magic", 1)
-        self:increaseStat("attack", 1)
     end
 end
 

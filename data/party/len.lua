@@ -12,9 +12,8 @@ function character:init()
     self:setDarkTransitionActor("len_dark_transition")
 
     -- Display level (saved to the save file)
-    self.love = -1
     self.level = 1
-    
+
     -- Default title / class (saved to the save file)
     -- self.title = "Dark-King\nAssists the party\nas best as possible."
     -- self.title = "King\nAssists the party\nwith might. rarely."

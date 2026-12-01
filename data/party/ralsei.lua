@@ -12,8 +12,7 @@ function character:init()
     self:setActor("ralsei")
 
     -- Display level (saved to the save file)
-    self.love = 1
-    self.level = self.love
+    self.level = 1
     -- Default title / class (saved to the save file)
     if Game.chapter == 1 then
         self.title = "Lonely Prince\nDark-World being.\nHas no subjects."
@@ -335,15 +334,6 @@ function character:drawPowerStat(index, x, y, menu)
             Draw.draw(icon, x + 90, y + 6, 0, 2, 2)
         end
         return true
-    end
-end
-
-function character:onLevelUpLVLib(level)
-    self:increaseStat("health", 5)
-    self:increaseStat("magic", 1)
-    if level % 2 == 0 then
-        self:increaseStat("defense", 1)
-        self:increaseStat("attack", 1)
     end
 end
 

@@ -3,29 +3,28 @@
 local DarkPartyMenu, super = Class(Object)
 
 function DarkPartyMenu:init(selected)
-    super.init(self)
+	super.init(self)
 
-    self.parallax_x = 0
-    self.parallax_y = 0
+	self:setParallax(0)
 
-    self.font = Assets.getFont("main")
+	self.font = Assets.getFont("main")
 
-    self.ui_move = Assets.newSound("ui_move")
-    self.ui_select = Assets.newSound("ui_select")
-    self.ui_cant_select = Assets.newSound("ui_cant_select")
+	self.ui_move = Assets.newSound("ui_move")
+	self.ui_select = Assets.newSound("ui_select")
+	self.ui_cant_select = Assets.newSound("ui_cant_select")
 	self.ui_cancel = Assets.newSound("ui_cancel")
 	self.ui_cancel_small = Assets.newSound("ui_cancel_small")
 
-    self.heart_sprite = Sprite("player/heart")
+	self.heart_sprite = Sprite("player/heart")
 	self.heart_sprite:setOrigin(0.5, 0.5)
 
-    self.up = Assets.getTexture("ui/page_arrow_up")
-    self.down = Assets.getTexture("ui/page_arrow_down")
+	self.up = Assets.getTexture("ui/page_arrow_up")
+	self.down = Assets.getTexture("ui/page_arrow_down")
 
-    self.bg = UIBox(100, 100, 440, 300)
-    self.bg.layer = -1
+	self.bg = UIBox(100, 100, 440, 300)
+	self.bg.layer = -1
 
-    self:addChild(self.bg)
+	self:addChild(self.bg)
 
 	self.slot_selected = selected or 1
 
@@ -35,13 +34,13 @@ function DarkPartyMenu:init(selected)
 
 	--these are the pages, for organization
 
-	self.deltarune = {"kris", "susie", "ralsei", "noelle", "berdly", "ostarwalker"}
+	self.deltarune = { "kris", "susie", "ralsei", "noelle", "berdly", "ostarwalker" }
 
-	self.dark_place = {"hero", "dess", "brenda", "jamm", "bor", "apm"}
+	self.dark_place = { "hero", "dess", "brenda", "jamm", "bor", "apm" }
 
-	self.fangames = {"ceroba", "pauling"}
+	self.fangames = { "ceroba", "pauling" }
 
-	self.misc = {"mario"}
+	self.misc = { "mario" }
 
 	self.character_menus = {
 		["DELTARUNE"] = self.deltarune,
@@ -88,7 +87,6 @@ end
 
 function DarkPartyMenu:selection(num)
 	if self.state == "menu_select" then --this basically loads a new page
-
 		-- this removes all sprites when a new page is made
 		for i, sprite in ipairs(self.character_index) do
 			sprite:remove()
@@ -103,7 +101,7 @@ function DarkPartyMenu:selection(num)
 		for k in pairs(self.character_menus) do
 			table.insert(menus, k)
 		end
-		local noeltitle = "[shake:1]"..(" "):rep(26)
+		local noeltitle = "[shake:1]" .. (" "):rep(26)
 		if Noel:loadNoel() and self.slot_selected > 1 then --SECRET MENU!
 			table.insert(menus, noeltitle)
 		end
@@ -123,14 +121,13 @@ function DarkPartyMenu:selection(num)
 		local table
 
 		if menu_name == noeltitle then
-			table = {"noel"} --SECRET TABLE DO NOT POST IN #SPAMROOM
+			table = { "noel" } --SECRET TABLE DO NOT POST IN #SPAMROOM
 		else
 			table = self.character_menus[menu_name]
 		end
 
 		-- this adds all the party icon sprites, if you want to add data to sprites do it here
 		for i, party in ipairs(table) do
-
 			local unlocked = false
 
 			for _, key in ipairs(self.unlocked) do
@@ -141,11 +138,11 @@ function DarkPartyMenu:selection(num)
 			end
 
 			local path = "ui/menu/party/"
-			local sprite = Sprite(path.."unknown")
+			local sprite = Sprite(path .. "unknown")
 
 			local icon = unlocked and party or "unknown" --just learned about this
-			sprite:setSprite(path..icon)
-			sprite.icon_path = path..icon --you can use this like: sprite:setSprite(sprite.icon_path.."_h")
+			sprite:setSprite(path .. icon)
+			sprite.icon_path = path .. icon     --you can use this like: sprite:setSprite(sprite.icon_path.."_h")
 
 			local offset = 40
 			local x = 270 - offset + (i * offset)
@@ -157,7 +154,7 @@ function DarkPartyMenu:selection(num)
 			sprite:setOrigin(0.5, 0.5)
 
 			if unlocked then
-			    sprite.char = Game:getPartyMember(party)
+				sprite.char = Game:getPartyMember(party)
 
 				if sprite.char.id == "noel" then
 					sprite.x, sprite.y = 390, 250
@@ -183,8 +180,8 @@ function DarkPartyMenu:spawnPartyMemberOnMap(party_member)
 	local x, y, data = Game.world.map:getMarker(party_member.id)
 	if data ~= nil then
 		local actor = party_member:getActor()
-        local properties = Kristal.callEvent(KRISTAL_EVENT.getPartyNPCProperties, Game.world.map, party_member.id) or {}
-        Game.world:spawnNPC(actor, x, y, properties)
+		local properties = Kristal.callEvent(KRISTAL_EVENT.getPartyNPCProperties, Game.world.map, party_member.id) or {}
+		Game.world:spawnNPC(actor, x, y, properties)
 	end
 end
 
@@ -292,7 +289,6 @@ function DarkPartyMenu:update()
 end
 
 function DarkPartyMenu:iconSelect(number, playsound)
-
 	if playsound == false then
 	else
 		self.ui_move:stop()
@@ -309,11 +305,11 @@ function DarkPartyMenu:iconSelect(number, playsound)
 		self.party_selected = 1
 	elseif self.party_selected <= 0 then
 		self.party_selected = #self.character_index
-    end
+	end
 
-    self.selected = self.character_index[self.party_selected]
+	self.selected = self.character_index[self.party_selected]
 
-    self.selected:setSprite(self.selected.icon_path.."_h")
+	self.selected:setSprite(self.selected.icon_path .. "_h")
 
 	if self.selected_sprite then
 		self.selected_sprite:remove()
@@ -322,9 +318,9 @@ function DarkPartyMenu:iconSelect(number, playsound)
 	if self.selected.char then
 		local party = self.selected.char
 
-        local sprite = NPC(party:getActor().id)
-        sprite.world = Game.world
-        sprite:setFacing("down")
+		local sprite = NPC(party:getActor().id)
+		sprite.world = Game.world
+		sprite:setFacing("down")
 		self.selected_sprite = sprite
 
 		local x = 154
@@ -352,12 +348,12 @@ function DarkPartyMenu:unused()
 end
 
 function DarkPartyMenu:draw()
-    super.draw(self)
+	super.draw(self)
 
 	love.graphics.setFont(self.font)
 	love.graphics.setColor(1, 1, 1)
 	love.graphics.setLineWidth(6)
-    local x = 230
+	local x = 230
 	love.graphics.line(x, 80, x, 420)
 	love.graphics.line(self.bg.x - 20, 220, self.bg.x + (230 - self.bg.x), 220)
 
@@ -365,18 +361,17 @@ function DarkPartyMenu:draw()
 		local party = self.selected.char
 		x = self.bg.x - 10
 		love.graphics.print(party:getName(), x, 220)
-		love.graphics.print("HP "..party.health.."/"..party.stats["health"], x, 245)
-		love.graphics.print("ATK "..party.stats["attack"], x, 270)
+		love.graphics.print("HP " .. party:getHealth() .. "/" .. party:getStat("health"), x, 245)
+		love.graphics.print("ATK " .. party:getBaseStat("attack"), x, 270)
 
 		if party.id == "noel" and self.state == "party_select" then
 			love.graphics.print("PAIN x10", x, 295)
 		else
-			love.graphics.print("DEF "..party.stats["defense"], x, 295)
+			love.graphics.print("DEF " .. party:getBaseStat("defense"), x, 295)
 		end
 
-		love.graphics.print("MAG "..party.stats["magic"], x, 320)
-		-- love.graphics.print("LOVE "..party.love, x, 345)
-		love.graphics.print("KILLS "..party.kills, x, 345)
+		love.graphics.print("MAG " .. party:getBaseStat("magic"), x, 320)
+		love.graphics.print("KILLS " .. party:getKills(), x, 345)
 	elseif self.state ~= "menu_select" then
 		x = self.bg.x - 10
 		love.graphics.print("???", x, 220)

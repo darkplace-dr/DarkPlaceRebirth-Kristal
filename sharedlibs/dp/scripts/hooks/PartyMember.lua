@@ -10,35 +10,7 @@ function PartyMember:init()
     -- Combos
     self.combos = {}
 
-    self.love = 1
-    self.exp = 0
-    self.max_exp = 99999
     self.kills = 0
-
-    -- Party member specific EXP requirements
-    -- The size of this table is the max LV
-    self.exp_needed = {
-        [ 1] = 0,
-        [ 2] = 10,
-        [ 3] = 30,
-        [ 4] = 70,
-        [ 5] = 120,
-        [ 6] = 200,
-        [ 7] = 300,
-        [ 8] = 500,
-        [ 9] = 800,
-        [10] = 1200,
-        [11] = 1700,
-        [12] = 2500,
-        [13] = 3500,
-        [14] = 5000,
-        [15] = 7000,
-        [16] = 10000,
-        [17] = 15000,
-        [18] = 25000,
-        [19] = 50000,
-        [20] = 99999
-    }
 
     self.future_heals = {}
 
@@ -59,7 +31,7 @@ function PartyMember:init()
 
     -- Extended title for party selection menu for the dev diner.
     self.title_extended = nil
-    
+
     -- Party member's elements
     self.element = {}
 end
@@ -89,7 +61,7 @@ function PartyMember:onTurnStart(battler)
     if turnHealing > 0 and Game.battle.turn_count > 1 then
         battler:heal(turnHealing)
     end
-    
+
     if self.blackheart_charge then
         local user = self.id
         local user_index = Game.battle:getPartyIndex(user)
@@ -276,18 +248,16 @@ function PartyMember:drawEquipStat(menu) end
 function PartyMember:onSave(data)
     data.opinions = self.opinions
 
-    data.exp = self.exp
-    data.love = self.love
-       
+    data.kills = self.kills
+
     data.combos = self:saveCombos()
 end
 
 function PartyMember:onLoad(data)
     self.opinions = data.opinions or self.opinions
 
-    self.exp = data.exp or self.exp
-    self.love = data.love or self.love
-       
+    self.kills = data.kills or self.kills
+
     self:loadCombos(data.combos or {})
 end
 
@@ -602,7 +572,7 @@ function PartyMember:getStat(name, default, light)
     local stat = super.getStat(self, name, default, light)
     if name == "attack" then
         local success, amount = self:checkArmor("master_medallion")
-        stat = stat * (2^amount)
+        stat = stat * (2 ^ amount)
     end
     return stat
 end
@@ -611,39 +581,12 @@ function PartyMember:getLevel()
     return self.level
 end
 
-function PartyMember:getLOVE()
-    return self.love
+function PartyMember:onFountainLevelUp(level)
+    -- for special cases like Dess
 end
 
-function PartyMember:addExp(amount)
-    self.exp = MathUtils.clamp(self.exp + amount, 0, self.max_exp)
-
-    local leveled_up = false
-    while self.exp >= self:getNextLvRequiredEXP() and self.love < #self.exp_needed do
-        leveled_up = true
-        self.love = self.love + 1
-        self:onLevelUpLVLib(self.love)
-    end
-
-    return leveled_up
-end
-
-function PartyMember:onLevelUpLVLib(level)
-    self:increaseStat("health", 10)
-    self:increaseStat("attack", 2)
-    self:increaseStat("defense", 2)
-end
-
-function PartyMember:getExp()
-    return self.exp
-end
-
-function PartyMember:getNextLvRequiredEXP()
-    return self.exp_needed[self.love + 1] or 0
-end
-
-function PartyMember:getNextLv()
-    return MathUtils.clamp(self:getNextLvRequiredEXP() - self.exp, 0, self.max_exp)
+function PartyMember:getKills()
+    return self.kills
 end
 
 function PartyMember:getCommandOptions()
@@ -659,12 +602,12 @@ function PartyMember:applyHealBonus(amount, item)
     if item.block_heal_bonus then
         return amount
     end
-    
+
     -- Doesn't apply bonuses if the original heal amount is 0 or less, unless the config overrides this behaviour.
     if amount <= 0 and not Kristal.getLibConfig("pie", "alwaysApplyHealBonus", true) then
         return amount
     end
-    
+
     local equipment = self:getEquipment()
     local final_amount = amount
     local multiplier = 1

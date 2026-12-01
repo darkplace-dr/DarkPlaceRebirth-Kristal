@@ -9,8 +9,7 @@ function character:init()
     self:setLightActor("kris_lw") -- Placeholder
     self:setDarkTransitionActor("kris_dark_transition") -- Placeholder
 
-    self.love = 1
-    self.level = self.love
+    self.level = 1
     self.title = "Dark Mage\nHas unnatural\nmagical abilities."
 
     self.soul_priority = 1
@@ -78,15 +77,6 @@ function character:onLevelUp(level)
     self:increaseStat("health", 2)
     if level % 10 == 0 then
         self:increaseStat("attack", 1)
-    end
-end
-
-function character:onLevelUpLVLib(level)
-    self:increaseStat("health", 5)
-    self:increaseStat("magic", 1)
-    if level % 2 == 0 then
-        self:increaseStat("attack", 1)
-        self:increaseStat("defense", 1)
     end
 end
 

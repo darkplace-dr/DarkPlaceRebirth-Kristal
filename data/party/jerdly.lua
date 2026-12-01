@@ -121,19 +121,8 @@ function character:onLevelUp(level)
     end
 end
 
-function character:onLevelUpLVLib(level)
-    self:increaseStat("health", 5)
-    self:increaseStat("defense", 1)
-    if level % 2 == 0 then
-        self:increaseStat("health", 5)
-        self:increaseStat("attack", 1)
-	    self:increaseStat("magic", 1)
-    end
-end
-
 function character:drawPowerStat(index, x, y, menu)
     if index == 1 then
-        
         local icon = Assets.getTexture("ui/menu/icon/gamer")
         love.graphics.draw(icon, x-26, y+6, 0, 2, 2)
 
@@ -141,9 +130,7 @@ function character:drawPowerStat(index, x, y, menu)
         love.graphics.print("Yes", x+130, y)
 
         return true
-		
     elseif index == 2 then
-        
         local icon = Assets.getTexture("ui/menu/icon/bird")
         love.graphics.draw(icon, x-26, y+6, 0, 2, 2)
 

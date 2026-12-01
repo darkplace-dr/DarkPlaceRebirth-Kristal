@@ -8,8 +8,7 @@ function character:init()
     self:setActor("pink")
     self:setDarkTransitionActor("susie_dark_transition") -- Placeholder
 
-    self.love = 1
-    self.level = self.love
+    self.level = 1
     self.title = "Magical Girl\nFights off evil\nwith anime powers."
 
     self.soul_priority = 2
@@ -86,14 +85,6 @@ end
 function character:onLevelUp(level)
     self:increaseStat("health", 2)
     if level % 10 == 0 then
-        self:increaseStat("attack", 1)
-    end
-end
-
-function character:onLevelUpLVLib(level)
-    self:increaseStat("health", 5)
-    self:increaseStat("defense", 1)
-    if level % 2 == 0 then
         self:increaseStat("attack", 1)
     end
 end

@@ -14,8 +14,7 @@ function character:init()
     self.lw_portrait = "face/susie/smile"
 
     -- Display level (saved to the save file)
-    self.love = 1
-    self.level = self.love
+    self.level = 1
     -- Default title / class (saved to the save file)
     if Game.chapter <= 3 then
         self.title = "Dark Knight\nDoes damage using\ndark energy."
@@ -424,16 +423,6 @@ function character:lightLVStats()
         defense = 9 + math.ceil(self:getLightLV() / 4),
         magic = math.ceil(self:getLightLV() / 4)
     }
-end
-
-function character:onLevelUpLVLib(level)
-    self:increaseStat("health", 5)
-    self:increaseStat("attack", 1)
-    if level % 2 == 0 then
-        self:increaseStat("health", 5)
-        self:increaseStat("magic", 1)
-        self:increaseStat("defense", 1)
-    end
 end
 
 return character

@@ -90,7 +90,7 @@ function item:convertToLight(inventory)
 end
 
 function item:getBuyPrice()
-    return (self.buy_price or self:getPrice())*Mod:getPartyLove()
+    return (self.buy_price or self:getPrice()) * Game.fountain_level
 end
 
 return item

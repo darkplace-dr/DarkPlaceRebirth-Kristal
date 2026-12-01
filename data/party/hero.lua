@@ -9,8 +9,7 @@ function character:init()
     self:setLightActor("hero_lw")
     self:setDarkTransitionActor("kris_dark_transition") -- Placeholder
 
-    self.love = 1
-    self.level = self.love
+    self.level = 1
     self.title = "Protagonist\nLeads in battle\nusing many ACTs."
 
     self.soul_priority = 2
@@ -116,14 +115,6 @@ end
 function character:onLevelUp(level)
     self:increaseStat("health", 2)
     if level % 10 == 0 then
-        self:increaseStat("attack", 1)
-    end
-end
-
-function character:onLevelUpLVLib(level)
-    self:increaseStat("health", 5)
-    self:increaseStat("defense", 1)
-    if level % 2 == 0 then
         self:increaseStat("attack", 1)
     end
 end

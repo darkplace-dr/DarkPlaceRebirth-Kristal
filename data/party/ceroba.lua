@@ -120,15 +120,6 @@ function character:onLevelUp(level)
     end
 end
 
-function character:onLevelUpLVLib(level)
-    self:increaseStat("health", 5)
-    self:increaseStat("magic", 1)
-    if level % 2 == 0 then
-        self:increaseStat("attack", 1)
-        self:increaseStat("defense", 1)
-    end
-end
-
 function character:lightLVStats()
     return {
         health = self:getLightLV() <= 20 and math.min(35 + self:getLightLV() * 5) or 25 + self:getLightLV() * 5,

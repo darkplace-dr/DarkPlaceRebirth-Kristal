@@ -11,8 +11,7 @@ function character:init()
     self:setActor("apm")
 
     -- Display level (saved to the save file)
-    self.love = 1
-    self.level = self.love
+    self.level = 1
     -- Default title / class (saved to the save file)
     self.title = "Robot\nFollows its\nprogramming."
 

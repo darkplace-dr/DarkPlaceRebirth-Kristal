@@ -871,9 +871,6 @@ function Battle:onVictory()
     self.money = math.floor(math.max(self.money, 0))
 
     self.money = self.encounter:getVictoryMoney(self.money) or self.money
-    if not self.killed then
-        self.xp = 0
-    end
     self.xp = self.encounter:getVictoryXP(self.xp) or self.xp
 
     -- if (in_dojo) then
@@ -914,22 +911,6 @@ function Battle:onVictory()
 
         win_text = string.format("* You won!\n* Got %s %s.\n* %s became stronger.", self.money, Game:getConfig("darkCurrencyShort"), stronger)
         Assets.playSound("dtrans_lw", 0.7, 2)
-    end
-
-    if self.killed then
-        local levelup = false
-        for i, v in ipairs(self.party) do
-            local love = v.chara.love
-            v.chara:addExp(self.xp)
-            if v.chara.love > love then
-                levelup = true
-            end
-        end
-        if levelup then
-            win_text = string.format("* You won!\n* Got %s EXP and %s %s.\n* Your LOVE increased!", self.xp, self.money, Game:getConfig("darkCurrencyShort"))
-
-            Assets.playSound("levelup", 1, 1)
-        end
     end
 
     win_text = self.encounter:getVictoryText(win_text, self.money, self.xp) or win_text

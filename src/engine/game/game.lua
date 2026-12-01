@@ -443,7 +443,7 @@ function Game:save(x, y)
         pp = self.pp,
 
         sp = self.sp,
-        
+
         fountain_level = self.fountain_level,
         fountain_xp = self.fountain_xp
     }
@@ -595,7 +595,7 @@ function Game:load(data, index, fade)
     self.pp = data.pp or 0
 
     self.sp = data.sp or 0
-    
+
     self.fountain_level = data.fountain_level or 1
     self.fountain_xp = data.fountain_xp or 0
 

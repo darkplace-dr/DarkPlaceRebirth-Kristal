@@ -9,8 +9,7 @@ function character:init()
     self:setLightActor("ddelta_lw")
     self:setDarkTransitionActor("kris_dark_transition") -- Placeholder
 
-    self.love = 1
-    self.level = self.love
+    self.level = 1
     self.title = "Psychic Jewel\nCapable of using PSI.\nA true \"jewel-head.\""
 
     self.soul_priority = 1
