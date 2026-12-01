@@ -30,13 +30,6 @@ function lib:setMusicPitches()
 end
 
 function lib:checkSaveStatus()
-    local brenda = Game:getPartyMember("brenda")
-    if not brenda:hasSpell("multiflare") then
-        brenda:removeSpell("gammabeam")
-        brenda:addSpell("multiflare")
-        brenda:addSpell("powderkeg")
-        print("[DP Lib] WARNING: Brenda does not have MultiFlare. Giving starting spells and removing GammaBeam. Save is likely from before her new spells were added.")
-    end
 end
 
 function lib:onRegistered()
@@ -207,43 +200,6 @@ end
 local function handleRetroSave(data)
     local data_changed, diff_data = handleDeprecatedItems(data)
 
-    -- Magical Glass update replaced "custom/<id>" with "mg/<id>"
-    for id, party_data in pairs(data.party_data) do
-        for flag, value in pairs(party_data.flags) do
-            if type(value) == "string" then
-                local old_custom, item_id = StringUtils.startsWith(value, "custom/")
-                if old_custom and Registry.getItem("mg/" .. item_id) then
-                    Kristal.Console:log("Old Magical Glass Item ID detected. Replacing \"custom/" .. item_id .. "\" with \"mg/" .. item_id .. "\"!")
-                    data.party_data[id].flags[flag] = "mg/" .. item_id
-                    table.insert(diff_data, {
-                        value = "mg/" .. item_id,
-                        path = {"party_data", id, "flags", flag}
-                    })
-                    data_changed = true
-                end
-            end
-        end
-    end
-
-    -- Jamm's SuperSling spell id was changed to HealSling
-    local jamm_data = data.party_data.jamm
-    if TableUtils.contains(jamm_data.spells, "supersling") then
-        local sling_index = 1
-        -- This is probably redundant with TableUtils.contains() just above but eh whatever
-        for i, v in ipairs(jamm_data.spells) do
-            if v == "supersling" then
-                sling_index = i
-                jamm_data.spells[sling_index] = "healsling"
-                break
-            end
-        end
-        table.insert(diff_data, {
-            value = "healsling",
-            path = {"party_data", "jamm", "spells", sling_index}
-        })
-        data_changed = true
-    end
-
     -- Chapter change
     if data.chapter < 5 then
         table.insert(diff_data, {
@@ -286,7 +242,7 @@ end
 
 function lib:postLoad()
     if self.data_changed then
-        Kristal.Console:log("Save data was changed for retrocompatibility. Creating backup and saving!")
+        Logging.info("Save data was changed for retrocompatibility. Creating backup and saving!")
         local time = os.date("*t")
         -- This level of details is useless, yes. But I like wasting computer ressources
         local time_id =
@@ -526,7 +482,7 @@ end
 function lib:rollShiny(id, force)
     if (not Game:getFlag("SHINY") or Game:getFlag("SHINY")[id] == nil) or force then
         local roller = love.math.random(1, 100)
-        -- Kristal.Console:log(id .. ": " .. roller)
+        -- Logging.info(id .. ": " .. roller)
         if not Game:getFlag("SHINY") then
             Game:setFlag("SHINY", {})
         end
@@ -582,15 +538,15 @@ function lib:loadHooks()
         HookSystem.hook(LightEnemyBattler, "registerMarcyAct", function(orig, self, name, description, party, tp, highlight, icons)
             local info = debug.getinfo(2, "Sln")
             love.timer.sleep(1)
-            Kristal.Console:warn("Deprecated LightEnemyBattler:registerMarcyAct used!")
-            Kristal.Console:warn(info.source .. ":" .. info.currentline)
+            Logging.warn("Deprecated LightEnemyBattler:registerMarcyAct used!")
+            Logging.warn(info.source .. ":" .. info.currentline)
             self:registerAssistAct("jamm", "marcy", name, description, party, tp, highlight, icons)
         end)
         HookSystem.hook(LightEnemyBattler, "registerShortMarcyAct", function(orig, self, name, description, party, tp, highlight, icons)
             local info = debug.getinfo(2, "Sln")
             love.timer.sleep(1)
-            Kristal.Console:warn("Deprecated LightEnemyBattler:registerMarcyAct used!")
-            Kristal.Console:warn(info.source .. ":" .. info.currentline)
+            Logging.warn("Deprecated LightEnemyBattler:registerMarcyAct used!")
+            Logging.warn(info.source .. ":" .. info.currentline)
             self:registerShortAssistAct("jamm", "marcy", name, description, party, tp, highlight, icons)
         end)
         HookSystem.hook(LightEnemyBattler, "onService", function(orig, self, spell) end)

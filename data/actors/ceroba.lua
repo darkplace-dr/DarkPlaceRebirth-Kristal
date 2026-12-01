@@ -120,9 +120,14 @@ function actor:init()
 
         ["pose"] = { -1, 1 },
 
-        ["shock"] = { -10, 6 },
-        ["shock_angry"] = { -10, 6 },
-        ["shock_closed"] = { -10, 6 },
+        ["shock_left"] = { 0, -9 },
+        ["shock_left_alt"] = { 0, -9 },
+        ["shock_right"] = { -25, -9 },
+        ["shock_right_alt"] = { -25, -9 },
+
+        ["surprised"] = { -10, 6 },
+        ["surprised_angry"] = { -10, 6 },
+        ["surprised_closed"] = { -10, 6 },
 
         ["the_roba"] = { -1, -1 },
     }
