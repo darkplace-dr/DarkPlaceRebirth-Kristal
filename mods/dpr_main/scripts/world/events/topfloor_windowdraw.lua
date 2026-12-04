@@ -39,6 +39,7 @@ function TopFloorWindowDrawer:draw()
 	super.draw(self)
     local bg = Game.world.map.topfloorbg
 	local canvas = Draw.pushCanvas(SCREEN_WIDTH, SCREEN_HEIGHT)
+	love.graphics.clear()
 	if bg then
 		self.siner = self.siner + DTMULT
 		local bg_brightness = bg.bg_brightness

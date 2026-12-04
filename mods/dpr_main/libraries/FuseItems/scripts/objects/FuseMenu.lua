@@ -311,6 +311,14 @@ function FuseMenu:draw()
 
 	love.graphics.print(result.name, 110, 190)
 
+	if self.can_fuse[1] then
+		love.graphics.setColor(1, 1, 1)
+	else
+		love.graphics.setColor(0.5, 0.5, 0.5)
+	end
+
+	love.graphics.print(result.fusion_description or "", 110, 230)
+	
 	if hasItems[1] then
 		love.graphics.setColor(1, 1, 1)
 	else
@@ -373,6 +381,14 @@ function FuseMenu:draw()
 		end
 
 		love.graphics.print(result.name, 110, 303)
+		
+		if self.can_fuse[2] then
+			love.graphics.setColor(1, 1, 1)
+		else
+			love.graphics.setColor(0.5, 0.5, 0.5)
+		end
+
+		love.graphics.print(result.fusion_description or "", 110, 343)
 
 		if hasItems[1] then
 			love.graphics.setColor(1, 1, 1)

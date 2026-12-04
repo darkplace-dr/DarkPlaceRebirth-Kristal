@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "For those whose dreams are nightmares."
+	-- Fusion description
+	self.fusion_description = "Fun"
 
     -- Default shop price (sell price is halved)
     self.price = 800
@@ -50,7 +52,7 @@ function item:init()
     -- Character reactions
     self.reactions = {
         noel = "I have no dreams.",
-        len = "Personally, i like dreams and nightmares equally... altough i prefer dreams.",
+        len = "Personally, I like dreams and nightmares equally... altough I prefer dreams.",
     }
 end
 

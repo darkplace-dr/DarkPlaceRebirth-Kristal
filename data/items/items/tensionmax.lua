@@ -19,6 +19,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "Raises TP to full in battle."
+	-- Fusion description
+	self.fusion_description = "Heal 100% TP"
 
     -- Amount of TP this item gives (TensionItem variable)
     self.tp_amount = 100

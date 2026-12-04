@@ -23,7 +23,22 @@ function Character:alert(duration, options)
         icon:play(1 / 15, false)
         return icon
     else
-        return super.alert(self, duration, options)
+        local icon = super.alert(self, duration, options)
+		if options["animated"] then
+			icon:play(options["anim_speed"] or 0, options["anim_loop"] or false, options["anim_callback"] or nil)
+		end
+		if options["bounce"] then
+			icon.physics.speed_y = options["bounce_speed"] or -3
+			icon.physics.gravity = options["bounce_grav"] or 0.7
+			icon.y_start = icon.y
+			HookSystem.hook(icon, "update", function(orig, self, ...)
+				orig(self)
+				if self.y >= self.y_start then
+					self.y = self.y_start
+				end
+			end)
+		end
+        return icon
     end
 end
 

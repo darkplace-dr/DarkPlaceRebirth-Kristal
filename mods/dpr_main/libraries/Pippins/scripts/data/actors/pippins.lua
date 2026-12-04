@@ -15,7 +15,7 @@ function actor:init()
 
     self.flip = nil
 
-    self.path = "npcs/" .. id
+    self.path = "world/npcs/pippins"
     self.default = "idle"
 
     self.talk_sprites = {

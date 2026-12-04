@@ -17,7 +17,9 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "The genuine tie worn by a forgotten TV star.\nDefends against the Puppet&Cat element."
-
+	-- Fusion description
+	self.fusion_description = "Defend vs Cat"
+	
     -- Default shop price (sell price is halved)
     self.price = 1000
     -- Whether the item can be sold

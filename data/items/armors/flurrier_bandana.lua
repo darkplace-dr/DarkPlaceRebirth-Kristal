@@ -4,7 +4,7 @@ function item:init()
     super.init(self)
 
     -- Display name
-    self.name = "Flurrier Bandana"
+    self.name = "FlurrierBandana"
 
     -- Item type (item, key, weapon, armor)
     self.type = "armor"
@@ -16,7 +16,10 @@ function item:init()
     -- Shop description
     self.shop = "Reclaimed\nscarf"
     -- Menu description
-    self.description = "A bandana made of dark fluff. It's surface its as fluff\nas it can be, targets the weak points of shop keepers\nhalving prices by 50%."
+    --self.description = "A bandana made of dark fluff. It's surface its as fluff\nas it can be, targets the weak points of shop keepers\nhalving prices by 50%."
+	self.description = "A bandana made of extremely dark fluff.\nLowers all shop prices by 50%"
+	-- Fusion description
+	self.fusion_description = "Shop Prices -50%"
 
     -- Default shop price (sell price is halved)
     self.price = 1200
@@ -47,10 +50,10 @@ function item:init()
 
     -- Character reactions
     self.reactions = {
-        susie = "Yeah! free stuff",
-        ralsei = "Too comfortable to say no",
+        susie = "Won't be chilly anymore.",
+        ralsei = "Too comfortable to say no!",
         noelle = "This fluff feels illegal...",
-        dess = "Even better",
+        dess = "shopkeepers fear me lol",
         len = "...",
         jamm = "Too comfortable...",
         calypso = "It can cover me own.",

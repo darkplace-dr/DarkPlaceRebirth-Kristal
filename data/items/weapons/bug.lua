@@ -26,9 +26,11 @@ function item:init()
     -- Shop description
     self.shop = "Useless"
     -- Menu description
-    self.description = "Bug, Deals NaN damage. useless"
+    self.description = "If you're reading this, I screwed up somehow.\nIts attack power is not a number."
     -- Light world check text
-    self.check = "It's useless"
+    self.check = "Weapon NaN AT\n* If you're reading this, I screwed up somehow."
+	-- Fusion description
+	self.fusion_description = "Useless"
 
     -- Default shop price (sell price is halved)
     self.price = 0
@@ -47,6 +49,9 @@ function item:init()
 
     -- Character reactions
     self.reactions = {
+		hero = "What am I looking at?",
+		susie = "Doesn't really look like one.",
+		ralsei = "...",
         len = "(Oh my mew...)",
         jamm = "Not a good idea.",
         calypso = "What even be this..."

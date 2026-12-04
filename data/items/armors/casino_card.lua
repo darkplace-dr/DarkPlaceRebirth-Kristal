@@ -17,6 +17,8 @@ function item:init()
     self.shop = "Gamble\nafter battle"
     -- Menu description
     self.description = "A unique casino-styled card.\nTurns every battle into a gamble."
+	-- Fusion description
+	self.fusion_description = "$ Gained +/-???%"
 
     -- Default shop price (sell price is halved)
     self.price = 100

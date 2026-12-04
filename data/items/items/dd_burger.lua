@@ -19,6 +19,8 @@ function item:init()
     self.shop = "Double\ndarkburger\n60HP 2x"
     -- Menu description
     self.description = "It's the Double-Dark-Burger.\nIt'll take two bites to finish!"
+	-- Fusion description
+	self.fusion_description = "Heal 60 HPx2"
 
     -- Amount healed (HealItem variable)
     self.heal_amount = 60

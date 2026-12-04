@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "A mantle made from purple fire.\nHuge magic increase and reflects damage."
+	-- Fusion description
+	self.fusion_description = "Counter +60%"
 
     -- Default shop price (sell price is halved)
     self.price = 0

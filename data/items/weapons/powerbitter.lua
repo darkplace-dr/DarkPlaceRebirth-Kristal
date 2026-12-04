@@ -16,7 +16,9 @@ function item:init()
     -- Shop description
     self.shop = ""
     -- Menu description
-    self.description = "A plastic scythe with flickering green and yellow colors. Heals you each time you FIGHT!"
+    self.description = "A plastic scythe flickering green and yellow.\nRecovers 15% max HP after attacking an enemy."
+	-- Fusion description
+	self.fusion_description = "Attack Heal+"
 
     -- Default shop price (sell price is halved)
     self.price = 1000
@@ -39,7 +41,7 @@ function item:init()
     }
     -- Bonus name and icon (displayed in equip menu)
     self.bonus_name = "AttackHeal"
-    self.bonus_icon = "ui/menu/icon/up"
+    self.bonus_icon = "ui/menu/icon/sword"
 
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {

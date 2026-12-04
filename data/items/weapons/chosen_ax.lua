@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "Axe of the novice hero.\nEquippable by both sword and axe wielders."
+	-- Fusion description
+	self.fusion_description = "Sword/Axe"
 
     -- Default shop price (sell price is halved)
     self.price = nil

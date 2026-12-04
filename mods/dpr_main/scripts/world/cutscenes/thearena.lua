@@ -32,7 +32,6 @@ return {
         cutscene:text("* I'm Battle's Master. Ask me about Battles.")
 		cutscene:hideNametag()
         local choices = { "Grazing", "Hitbox", "Hole", "Nothing" }
-        table.insert(choices, "Bye")
         local c = cutscene:choicer(choices)
         if c == 1 then
             Game.world:addChild(GrazeTutorial())
