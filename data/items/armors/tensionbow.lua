@@ -16,7 +16,9 @@ function item:init()
     -- Shop description
     self.shop = ""
     -- Menu description
-    self.description = "Brings back it's lost defensive value.\nGain 10% more tension from grazing bullets"
+    self.description = "Brings back its lost defensive value.\nGain 10% more tension from grazing bullets"
+	-- Fusion description
+	self.fusion_description = "Graze TP+"
 
     -- Default shop price (sell price is halved)
     self.price = 400

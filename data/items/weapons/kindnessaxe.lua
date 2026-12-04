@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "With that, the KINDNESS must be freed."
+	-- Fusion description
+	self.fusion_description = "Kindness"
 
     -- Default shop price (sell price is halved)
     self.price = 0

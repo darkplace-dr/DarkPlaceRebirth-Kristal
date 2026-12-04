@@ -16,7 +16,7 @@ function item:init()
     -- Shop description
     self.shop = "Abandoned\nscarf"
     -- Menu description
-    self.description = "A bandana made of fluff"
+    self.description = "A bandana made of comfortable fluff."
 
     -- Default shop price (sell price is halved)
     self.price = 300
@@ -45,14 +45,14 @@ function item:init()
 
     -- Character reactions
     self.reactions = {
-        susie = "Its red, nice.",
-        ralsei = "Do i look good on red?",
+        susie = "Pretty comfy, I guess.",
+        ralsei = "Do I look good on red?",
         noelle = "It's like a comfy bed!",
         dess = "Yummy red",
-        jamm = "How do i even put this on?",
+        jamm = "How do I even put this on?",
         calypso = "It be very fluffy...",
         brenda = "Its soo red!",
-        mario = "Lets a go!",
+        mario = "Lets-a-go!",
         noel = "This isn't stolen ... right?",
         ceroba = "Red's nice...",
         len = "Fluffy, and somehow comforting.",

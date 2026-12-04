@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "A black wristband covered in spikes.\nHas the tendency to get stuck to itself."
+	-- Fusion description
+	self.fusion_description = "Attack+"
 
     -- Default shop price (sell price is halved)
     self.price = 300

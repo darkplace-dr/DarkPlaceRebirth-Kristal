@@ -17,6 +17,8 @@ function item:init()
     self.shop = "Even non-TVs\ncan eat it\nHP+100"
     -- Menu description
     self.description = "A TV-shaped premade meal."
+	-- Fusion description
+	self.fusion_description = "Heal 100 HP"
     -- Description varies per save file slot
     self.description_variants = {
         [1] = "A TV-shaped premade meal. The TV's pointy\nnose is used as a cone for the ice cream.",

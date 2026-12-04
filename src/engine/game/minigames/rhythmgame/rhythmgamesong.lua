@@ -655,7 +655,6 @@ function RhythmGameSong:drawBackground()
 		self.red_glow = 0
 	end
 	love.graphics.stencil(function()
-		love.graphics.clear()
 		Draw.pushShader("Mask")
 		Draw.draw(bg_overlay_tex[2], 0, 100)
 		Draw.popShader()

@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "A bowl of sick elixir that packs an\nalmost physical punch. +200HP to all."
+	-- Fusion description
+	self.fusion_description = "Heals all 200HP"
 
     -- Amount healed (HealItem variable)
     self.heal_amount = 200

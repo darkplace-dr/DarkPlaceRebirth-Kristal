@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "Two ribbons branded after a certain\ncold drink."
+	-- Fusion description
+	self.fusion_description = "Heal+"
 
     -- Default shop price (sell price is halved)
     self.price = 400

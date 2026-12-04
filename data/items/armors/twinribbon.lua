@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "Two ribbons. You'll have to put\nyour hair into pigtails."
+	-- Fusion description
+	self.fusion_description = "Graze Area+"
 
     -- Default shop price (sell price is halved)
     self.price = 400

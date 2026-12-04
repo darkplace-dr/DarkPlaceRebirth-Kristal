@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "A brooch in the shape of a golden pooch.\nYou lose almost all money after battle."
+	-- Fusion description
+	self.fusion_description = "Lose Money"
 
     -- Default shop price (sell price is halved)
     self.price = 6000

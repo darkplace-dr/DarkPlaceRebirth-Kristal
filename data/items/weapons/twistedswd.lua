@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "A strange blade"
+	-- Fusion description
+	self.fusion_description = "Trance"
 
     -- Default shop price (sell price is halved)
     self.price = 1

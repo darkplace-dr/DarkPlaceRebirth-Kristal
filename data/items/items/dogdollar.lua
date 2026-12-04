@@ -18,10 +18,11 @@ function item:init()
     -- Shop description
     self.shop = ""
     -- Menu description
-    self.description = "A dollar with a certain dog on it.\nIts value decreases each Chapter."
+    self.description = "A dollar with a certain dog on it.\nIts value decreases every time you level up."
 
     -- Default shop price (sell price is halved)
-    self.price = math.floor(200 / Game.chapter)
+    self.price = 200
+	self.residue_price = TableUtils.pick({6, 4, 8, 2, 8, 6})
     -- Whether the item can be sold
     self.can_sell = true
 
@@ -49,9 +50,56 @@ function item:init()
     }
 end
 
+function item:getPrice()
+	return Game.fountain_level and Game.fountain_level > 0 and (math.floor(200 / Game.fountain_level) <= 0 and self.residue_price or math.floor(200 / Game.fountain_level)) or 200
+end
+
+function item:getName()
+	if Game.fountain_level and Game.fountain_level > 0 and math.floor(200 / Game.fountain_level) <= 0 then
+		return "DogResidue"
+	end
+	return self.name
+end
+
+function item:getDescription()
+	if Game.fountain_level and Game.fountain_level > 0 and math.floor(200 / Game.fountain_level) <= 0 then
+		return "Through dedication, the worthless DogDollar\nhas become something else."
+	end
+	return self.description
+end
+
+function item:getBattleDescription()
+	if Game.fountain_level and Game.fountain_level > 0 and math.floor(200 / Game.fountain_level) <= 0 then
+		return "Dog-\nlike\neffect"
+	end
+	return self.effect
+end
+
 function item:onWorldUse(target)
-    ---- Unused text
-    -- Game.world:showText("* (Where'd this come from?)")
+	if Game.fountain_level and Game.fountain_level > 0 and math.floor(200 / Game.fountain_level) <= 0 then
+		Game.world.timer:script(function(wait)
+			Assets.stopAndPlaySound("item")
+			wait(0.4)
+			Assets.stopAndPlaySound("dogresidue")
+		end)
+		if #Game.inventory:getStorage("items") + 1 < Game.inventory:getStorage("items").max then
+			Game.world:showText("* You used the Dog Residue.[wait:5]\n* The rest of the inventory fills with Dog Residue.")
+		else
+			Game.world:showText("* You used the Dog Residue.[wait:5]\n* An uneasy atmosphere fills the room.")
+		end
+		while #Game.inventory:getStorage("items") < Game.inventory:getStorage("items").max do
+			local items = {
+				"dogsalad",
+				"dogdollar",
+				"dogdollar",
+				"dogdollar",
+				"dogdollar",
+				"dogdollar",
+				"dogdollar",
+			}
+			Game.inventory:addItem(TableUtils.pick(items))
+		end
+	end
     return false
 end
 
@@ -60,7 +108,32 @@ function item:onBattleSelect(user, target)
     return false
 end
 
+function item:onBattleUse(user, target)
+	if Game.fountain_level and Game.fountain_level > 0 and math.floor(200 / Game.fountain_level) <= 0 then
+		Assets.playSound("dogresidue")
+		while #Game.inventory:getStorage("items") < Game.inventory:getStorage("items").max do
+			local items = {
+				"dogsalad",
+				"dogdollar",
+				"dogdollar",
+				"dogdollar",
+				"dogdollar",
+				"dogdollar",
+				"dogdollar",
+			}
+			Game.inventory:addItem(TableUtils.pick(items))
+		end
+	end
+end
+
 function item:getBattleText(user, target)
+	if Game.fountain_level and Game.fountain_level > 0 and math.floor(200 / Game.fountain_level) <= 0 then
+		if #Game.inventory:getStorage("items") + 1 < Game.inventory:getStorage("items").max then
+			 return "* "..user.chara:getName().." used the "..self:getUseName().."!\n* The rest of the inventory fills with "..self:getUseName().."."
+		else
+			return "* "..user.chara:getName().." used the "..self:getUseName().."!\n* An uneasy atmosphere fills the battle."
+		end
+	end
     return "* "..user.chara:getName().." admired "..self:getUseName().."!"
 end
 
