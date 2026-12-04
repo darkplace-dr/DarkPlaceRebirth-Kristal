@@ -16,5 +16,12 @@ return {
         cutscene:text("* (Do you like videogames? Visit \"[color:19FF85]GAMETIME[color:reset]\" to play the best game you've ever seen!)")
 
         cutscene:text("* It looks like until someone posts another ad,[wait:10] that's all there is here.")
+        if Game:getFlag("missingvesselreport_unlock", false) then
+            cutscene:text("* There is a blank page with a fold you never noticed before.")
+            cutscene:text("* You turn the page around and it in a sloppy handwriting reads...")
+            cutscene:text("* (P-Please help I don't have much time)")
+            cutscene:text("* You can't make out the rest... but what you can says [color:yellow]VESSELPLACE[color:reset]")
+        else
+        end
     end,
 }

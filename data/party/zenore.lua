@@ -155,6 +155,10 @@ function character:init()
     self.attack_box_color = {1, 0, 0}
     -- X-Action color (for the color of X-Action menu items) (defaults to the main color)
     self.xact_color = {0.5, 1, 1}
+	-- highlight color A
+    self.highlight_color = ColorUtils.hexToRGB("FFE80000")
+	-- highlight color B
+    self.highlight_color_alt = ColorUtils.hexToRGB("FFCD5252")
 
     -- Head icon in the equip / power menu
     self.menu_icon = "party/zenore/head"
@@ -176,10 +180,71 @@ function character:init()
     self.head_icon_offset = nil
     -- Menu icon position offset (optional)
     self.menu_icon_offset = nil
+	-- Rhythm icon position offset (optional)
 	self.rhythm_icon_offset = 30
+	-- Note colors (optional)
+	self.note_colors = {
+		ColorUtils.hexToRGB("AB0000"),
+		ColorUtils.hexToRGB("FF0000"),
+		ColorUtils.hexToRGB("FF4B4B"),
+		ColorUtils.hexToRGB("AB0000"),
+		ColorUtils.hexToRGB("EA5E01")
+    }
+	-- Rhythm Game instrument
+	self.rhythm_instrument = "vocals"
 
     -- Message shown on gameover (optional)
     self.gameover_message = nil
+    self.element = {
+        "BLADE",
+        "FLAME"
+    }
+end
+
+function character:getFountainLevelStats(level)
+    if level == 1 then
+        return {
+            health = 100,
+            attack = 8,
+            defense = 2,
+            magic = 5,
+        }
+    elseif level == 2 then
+        return {
+            health = 130,
+            attack = 10,
+            defense = 2,
+            magic = 7
+        }
+    elseif level == 3 then
+        return {    
+            health = 180,
+            attack = 12,
+            defense = 2,
+            magic = 9
+        }
+    elseif level == 4 then
+        return {
+            health = 250,
+            attack = 14,
+            defense = 2,
+            magic = 12
+        }
+    elseif level == 5 then
+        return {
+            health = 300,
+            attack = 15,
+            defense = 2,
+            magic = 15
+        }
+    else
+        return {
+            health = 40 + (60 * level),
+            attack = 10 + (level),
+            defense = 2,
+            magic = 5 + (level*2)
+        }
+    end
 end
 
 function character:onLevelUp(level)

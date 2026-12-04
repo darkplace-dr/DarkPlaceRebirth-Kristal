@@ -1,7 +1,7 @@
 return {
-  version = "1.11",
+  version = "1.10",
   luaversion = "5.1",
-  tiledversion = "1.11.2",
+  tiledversion = "1.12.1",
   name = "apartment_doors",
   class = "",
   tilewidth = 192,
@@ -23,7 +23,7 @@ return {
   },
   properties = {},
   wangsets = {},
-  tilecount = 8,
+  tilecount = 9,
   tiles = {
     {
       id = 0,
@@ -72,6 +72,12 @@ return {
       image = "../../../assets/sprites/world/apartment_doors/ken.png",
       width = 120,
       height = 160
+    },
+    {
+      id = 18,
+      image = "../../../assets/sprites/world/apartment_doors/zenore.png",
+      width = 165,
+      height = 162
     }
   }
 }

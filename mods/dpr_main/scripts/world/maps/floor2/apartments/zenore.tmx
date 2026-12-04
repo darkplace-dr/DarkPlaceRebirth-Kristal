@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="16" height="12" tilewidth="40" tileheight="40" infinite="0" nextlayerid="6" nextobjectid="14">
+ <editorsettings>
+  <export target="zenore.lua" format="lua"/>
+ </editorsettings>
+ <properties>
+  <property name="music" value="deltarune/castletown"/>
+ </properties>
+ <layer id="1" name="Tile Layer 1" width="16" height="12">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <imagelayer id="2" name="room">
+  <image source="../../../../../assets/sprites/world/maps/apartments/zenore.png" width="640" height="480"/>
+ </imagelayer>
+ <objectgroup color="#0000ff" id="4" name="collision">
+  <object id="3" x="368" y="408" width="272" height="72"/>
+  <object id="4" x="500" y="0" width="140" height="408"/>
+  <object id="5" x="118" y="0" width="382" height="172"/>
+  <object id="6" x="0" y="0" width="118" height="408"/>
+  <object id="7" x="0" y="408" width="294" height="72"/>
+ </objectgroup>
+ <objectgroup color="#ff00ff" id="3" name="objects">
+  <object id="8" name="transition" x="294" y="480" width="74" height="40">
+   <properties>
+    <property name="map" value="floor2/apartments_right"/>
+    <property name="marker" value="zenore"/>
+   </properties>
+  </object>
+  <object id="10" name="interactable" x="266" y="160" width="92" height="124">
+   <properties>
+    <property name="cutscene" value="apartments/zenore.bed"/>
+    <property name="solid" type="bool" value="true"/>
+    <property name="text" value="* (Its a well made bed with a plushy of a ghost on it.)"/>
+   </properties>
+  </object>
+  <object id="11" name="interactable" x="174" y="140" width="86" height="66">
+   <properties>
+    <property name="cutscene" value="apartments/zenore.table"/>
+    <property name="solid" type="bool" value="true"/>
+   </properties>
+  </object>
+  <object id="13" name="npc" x="440" y="240">
+   <properties>
+    <property name="actor" value="zenore"/>
+    <property name="cutscene" value="apartments/zenore.room"/>
+    <property name="facing" value="down"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup color="#7f00ff" id="5" name="markers">
+  <object id="9" name="spawn" x="330" y="470">
+   <point/>
+  </object>
+ </objectgroup>
+</map>
