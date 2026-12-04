@@ -18,18 +18,10 @@ function item:init()
     -- Shop description
     self.shop = ""
     -- Menu description
-    if Game.chapter == 1 then
-        self.description = "A shimmering shard.\nIts use is unknown."
-    else
-        self.description = "A shimmering shard.\nIts value increases each Chapter."
-    end
+    self.description = "A shimmering shard.\nIts value increases every time you level up."
 
     -- Default shop price (sell price is halved)
-    if Game.chapter == 1 then
-        self.price = 200
-    else
-        self.price = 200 + (Game.chapter * 100)
-    end
+    self.price = 200
     -- Whether the item can be sold
     self.can_sell = true
 
@@ -55,6 +47,10 @@ function item:init()
     self.reactions = {
         len = "Ack! watch where you use that at!",
     }
+end
+
+function item:getPrice()
+	return Game.fountain_level > 1 and 200 + (Game.fountain_level * 100) or 200
 end
 
 function item:onWorldUse(target)

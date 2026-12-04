@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "A phantasm given form in a sharp vessel.\nSometimes visible, sometimes not."
+	-- Fusion description
+	self.fusion_description = "Corrupted"
 
     -- Default shop price (sell price is halved)
     self.price = 1555

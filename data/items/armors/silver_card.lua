@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "A square charm that increases\ndropped money by 5%"
+	-- Fusion description
+	self.fusion_description = "$ Gained +5%"
 
     -- Default shop price (sell price is halved)
     self.price = 200

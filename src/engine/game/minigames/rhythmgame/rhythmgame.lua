@@ -1255,7 +1255,6 @@ function RhythmGame:draw()
 		end
 		
 		love.graphics.stencil(function()
-			love.graphics.clear()
 			if (_len2 > 0) then
 				if (_current_note < self.line_switch) then
 					fill_rectangle_points(_progress, _texty - 48, _textx + 320, _texty)
@@ -1276,7 +1275,6 @@ function RhythmGame:draw()
 		Draw.setColor(COLORS.white)
 		Draw.draw(self.lyric_canvas[1], _textx, _texty, 0, 1, 1, 320, 50)
 		love.graphics.stencil(function()
-			love.graphics.clear()
 			if (_len2 > 0) then
 				if (_current_note < self.line_switch) then
 					fill_rectangle_points(_textx - 320, _texty - 48, _progress, _texty)

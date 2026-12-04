@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "Four ribbons of multiple colors.\nFor true ribbon lovers."
+	-- Fusion description
+	self.fusion_description = "Graze & Heal+"
 
     -- Default shop price (sell price is halved)
     self.price = 2000
@@ -40,7 +42,7 @@ function item:init()
         graze_size = 0.25,
     }
     -- Bonus name and icon (displayed in equip menu)
-    self.bonus_name = "GrArea&Heal+"
+    self.bonus_name = "Graze&Heal"
     self.bonus_icon = "ui/menu/icon/up"
 
     -- Equippable characters (default true for armors, false for weapons)

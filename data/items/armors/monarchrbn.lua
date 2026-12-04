@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "A ribbon like the wings of a butterfly.\nIncreases healing ability when equipped."
+	-- Fusion description
+	self.fusion_description = "Heal+"
 
     -- Default shop price (sell price is halved)
     self.price = 4000

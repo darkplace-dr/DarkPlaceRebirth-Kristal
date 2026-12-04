@@ -16,7 +16,10 @@ function item:init()
     -- Shop description
     self.shop = "Remaden scarf"
     -- Menu description
-    self.description = "A bandana made of code. It's surface its full of\n1s and 0s, targets the weak points of shop keepers\nhalving prices by 25%."
+    --self.description = "A bandana made of code. It's surface its full of\n1s and 0s, targets the weak points of shop keepers\nhalving prices by 25%."
+    self.description = "A bandana made of pure binary.\nLowers all shop prices by 25%"
+	-- Fusion description
+	self.fusion_description = "Shop Prices -25%"
 
     -- Default shop price (sell price is halved)
     self.price = 600
@@ -48,9 +51,9 @@ function item:init()
     -- Character reactions
     self.reactions = {
         susie = "Think we could use it on enemies?",
-        ralsei = "This... doesn't feel very stable",
-        noelle = "W-Why it's half transparent?",
-        dess = "Now, this is what a real armor looks like",
+        ralsei = "This... doesn't feel very stable.",
+        noelle = "W-Why is it half transparent?",
+        dess = "Must've been a pibby glitch",
         jamm = "Very buggy indeed...",
         calypso = "It can cover me own...",
         len = "...",
