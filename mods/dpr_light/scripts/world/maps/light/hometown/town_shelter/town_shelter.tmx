@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="16" height="62" tilewidth="40" tileheight="40" infinite="0" nextlayerid="30" nextobjectid="492">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="16" height="62" tilewidth="40" tileheight="40" infinite="0" nextlayerid="30" nextobjectid="499">
  <editorsettings>
   <export target="data.lua" format="lua"/>
  </editorsettings>
@@ -11,7 +11,7 @@
  <tileset firstgid="1" source="../../../../tilesets/hometown.tsx"/>
  <tileset firstgid="287" source="../../../../tilesets/hometownshadows.tsx"/>
  <tileset firstgid="315" source="../../../../tilesets/hometownshadowsobjects.tsx"/>
- <tileset firstgid="395" source="../../../../tilesets/hometowneveningtreeobjects.tsx"/>
+ <tileset firstgid="397" source="../../../../tilesets/hometowneveningtreeobjects.tsx"/>
  <group id="6" name="main">
   <layer id="1" name="tile" width="16" height="62">
    <data encoding="csv">
@@ -282,7 +282,7 @@
   </layer>
  </group>
  <objectgroup id="29" name="objects_evening_tree" visible="0">
-  <object id="488" gid="434" x="0" y="2418" width="640" height="2418">
+  <object id="488" gid="436" x="0" y="2418" width="640" height="2418">
    <properties>
     <property name="overcast_fade" type="bool" value="true"/>
     <property name="sunset" type="int" value="1"/>
@@ -324,12 +324,23 @@
     <property name="once" type="bool" value="false"/>
    </properties>
   </object>
+  <object id="492" name="script" x="280" y="2320" width="80" height="40">
+   <properties>
+    <property name="cutscene" value="dusk.intro"/>
+   </properties>
+  </object>
+  <object id="493" x="320" y="1560">
+   <point/>
+  </object>
  </objectgroup>
  <objectgroup color="#ff00ff" id="10" name="markers">
   <object id="20" name="entrynorth" x="320" y="40">
    <point/>
   </object>
   <object id="43" name="spawn" x="320" y="2350">
+   <point/>
+  </object>
+  <object id="498" name="camto_first_fountain" x="320" y="1680">
    <point/>
   </object>
  </objectgroup>
@@ -400,7 +411,7 @@
 </data>
  </layer>
  <objectgroup id="28" name="objects_evening_treeup" visible="0">
-  <object id="490" gid="435" x="0" y="2480" width="640" height="78">
+  <object id="490" gid="437" x="0" y="2480" width="640" height="78">
    <properties>
     <property name="overcast_fade" type="bool" value="true"/>
     <property name="sunset" type="int" value="1"/>
