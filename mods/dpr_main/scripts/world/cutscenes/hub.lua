@@ -792,7 +792,6 @@ local hub = {
 	end,
 	
     nazrin_fusion = function(cutscene, event)
-		local times = Game:getFlag("fusionTimes", 1)
 		local item1type = Game:getFlag("fuse_items_data")["item1"].type or "item"
 		local item2type = Game:getFlag("fuse_items_data")["item2"].type or "item"
 		local resulttype = Game:getFlag("fuse_items_data")["result"].type or "item"
