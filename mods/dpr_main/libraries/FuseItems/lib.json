@@ -9,9 +9,9 @@
     ],
 
     "config": {
-        "cutscene": "fusing.placeholder",
+        "cutscene": "hub.malius_fusion",
         "autofuse": true,
         "print_list_console": false,
-        "one_page_hide": ""
+        "one_page_hide": "all"
     }
 }

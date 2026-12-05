@@ -23,7 +23,7 @@ return {
   },
   properties = {},
   wangsets = {},
-  tilecount = 15,
+  tilecount = 16,
   tiles = {
     {
       id = 0,
@@ -164,6 +164,12 @@ return {
       image = "../../../assets/sprites/world/maps/hub/warphub_door_edge.png",
       width = 80,
       height = 60
+    },
+    {
+      id = 18,
+      image = "../../../assets/sprites/world/maps/hub/maliusworkbench.png",
+      width = 39,
+      height = 27
     }
   }
 }
