@@ -14,11 +14,13 @@ function item:init()
     self.icon = nil
 
     -- Battle description
-    self.effect = "Heals\n60HP 2x"
+    self.effect = "Heals\n60HP 4x"
     -- Shop description
-    self.shop = "Double the\nnut.\n60HP 2x"
+    self.shop = "Double the\nnut.\n60HP 4x"
     -- Menu description
-    self.description = "An overly large Qadnut\nwith four Nuts inside. +60HP. Maximum crunch!"
+    self.description = "An overly large Quadnut\nwith four Nuts inside. +60HP. Maximum crunch!"
+	-- Fusion description
+	self.fusion_description = "Heal 60 HPx4"
 
     -- Amount healed (HealItem variable)
     self.heal_amount = 60

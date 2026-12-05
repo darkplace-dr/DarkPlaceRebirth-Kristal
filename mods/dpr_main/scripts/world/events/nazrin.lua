@@ -15,12 +15,14 @@ function Nazrin:onInteract()
         {
             result = "peanut",
             item1 = "nut",
-            item2 = "nut"
+            item2 = "nut",
+			cutscene = "hub.nazrin_fusion"
         },
         {
             result = "quadnut",
             item1 = "peanut",
-            item2 = "peanut"
+            item2 = "peanut",
+			cutscene = "hub.nazrin_fusion"
         },
     }
     Kristal.callEvent("setItemsList", items_list)

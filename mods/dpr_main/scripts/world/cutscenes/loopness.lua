@@ -120,9 +120,9 @@ cutscene:setSpeaker(gumbler)
         cutscene:text("* TEST FUCKING DIALOGUE")
     else
     cutscene:text("* Oh, you can FUSE?")
-    cutscene:text("* Well Go FUSE Me SOME NEW F%%%ING DIALOGUE!")
+    cutscene:text("* Well Go FUSE Me SOME NEW $$$$ING DIALOGUE!")
     if Game:getFlag("Fusequest", 0) == 2 then
-        cutscene:text("* (Apply the new dialogue?)")
+        cutscene:text("* (Give the new dialogue?)")
         local choicer = cutscene:choicer({
         "Yes",
         "No"
@@ -131,7 +131,7 @@ cutscene:setSpeaker(gumbler)
             cutscene:text("* TEST FUCKING DIALOGUE")
             Game:setFlag("Fusequest", 3)
         else
-            cutscene:text("* (You don't apply the new dialogue)")
+            cutscene:text("* (You didn't give the new dialogue.)")
         end
     else
     Game:setFlag("Fusequest", 1)

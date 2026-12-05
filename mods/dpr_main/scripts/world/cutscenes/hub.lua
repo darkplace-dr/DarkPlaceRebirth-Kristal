@@ -419,258 +419,461 @@ local hub = {
     end,
 
     malius = function(cutscene, event)
+        cutscene:showNametag("Malius")
         cutscene:text("* Well, [wait:5]well. [wait:5]Welcome to the FUSING ROOM.")
         cutscene:text("* I am this room's smith, [wait:5]MALIUS.")
-        cutscene:text("* Using my skills, [wait:5]I can FUSE items to create NEW ONES.")
+        cutscene:text("* Using my skills, [wait:5]I can SYNTHESIZE items to create NEW ONES.")
         cutscene:text("* Or I can REPAIR whatever broken items you possess.")
+		cutscene:hideNametag()
+		local choice
         if Game:getFlag("Fusequest", 0) == 1 then
-            cutscene:text("* ...What's that? You need me to fuse some... 'new f%%%ing dialogue' ?")
-            cutscene:text("* [wait:3].[wait:3].[wait:3].[wait:3]I guess,[wait:3] just a little couldn't hurt.")
-            Game.world.music:pause()
-            local malius = cutscene:getCharacter("malius")
-            Assets.playSound("noise")
-            malius:setAnimation("powerup")
-            cutscene:wait(1.5)
-                malius:setAnimation("hit")
-                Assets.playSound("squeaky")
-                cutscene:wait(9/15)
-                malius:setAnimation("hit")
-                Assets.playSound("squeaky")
-                cutscene:wait(9/15)
-                malius:setAnimation("hit")
-                Assets.playSound("squeaky")
-                cutscene:wait(9/15)
+			choice = cutscene:choicer({"Fuse new\n$$$$ing\ndialogue", "Synthesize\nitems", "Fix Us", "Leave"})
+		else
+			choice = cutscene:choicer({"Repair\nitems", "Synthesize\nitems", "Fix Us", "Leave"})
+		end
+        if choice == 1 then
+			if Game:getFlag("Fusequest", 0) == 1 then
+				cutscene:showNametag("Malius")
+				cutscene:text("* ... What's that?[wait:5] You need me to fuse some...[wait:5] 'new $$$$ing dialogue'?")
+				cutscene:text("* [wait:3].[wait:3].[wait:3].[wait:3] I guess,[wait:5] just a little couldn't hurt.")
+				cutscene:hideNametag()
+				Game.world.music:pause()
+				local malius = cutscene:getCharacter("malius")
+				Assets.playSound("noise")
+				malius:setAnimation("powerup")
+				cutscene:wait(1)
+				Game.world.timer:script(function(wait)
+					for i = 1, 4 do
+						malius:setAnimation("hit")
+						malius.sprite:setFrame(1)
+						while malius.sprite.frame < 5 do
+							wait()
+						end
+						Assets.playSound("squeaky")
+						while malius.sprite.playing do
+							wait()
+						end
+					end
+				end)
+				cutscene:wait(50/30)
                 malius:resetSprite()
                 Game.world.music:resume()
-                cutscene:wait(0.5)
                 Game:setFlag("Fusequest", 2)
-                cutscene:text("* Done! Now you just need to apply it!")
-        end
-
-        local choice = cutscene:choicer({"Fix Item", "Fuse", "Fix Us", "Leave"})
-        if choice == 2 then
-
-    local items_list = {
-        {
-            result = "dd_burger",
-            item1 = "darkburger",
-            item2 = "darkburger"
-        },
-        {
-            result = "silver_card",
-            item1 = "amber_card",
-            item2 = "amber_card"
-        },
-        {
-            result = "twinribbon",
-            item1 = "pink_ribbon",
-            item2 = "white_ribbon"
-        },
-        {
-            result = "twinribbon2",
-            item1 = "blueribbon",
-            item2 = "redribbon"     -- I noticed how these two items are inconsistent with white and pink, that's why I did this :P
-        },
-        {
-            result = "spikeband",
-            item1 = "glowwrist",
-            item2 = "ironshackle"
-        },
-        {
-            result = "tensionbow",
-            item1 = "frayedbowtie",
-            item2 = "tensionbit"
-        },
-        {
-            result = "twistedswd",
-            item1 = "thornring",
-            item2 = "purecrystal"
-        },
-        {
-            result = "monarchrbn",
-            item1 = "scarfmark",
-            item2 = "princessrbn"
-        },
-        {
-            result = "truetie",
-            item1 = "tennatie",
-            item2 = "frayedbowtie"
-        },
-        {
-            result = "tvdinner",
-            item1 = "tvslop",
-            item2 = "tvslop"
-        },
-        {
-            result = "deluxedinner",
-            item1 = "tvdinner",
-            item2 = "tvdinner"
-        },
-        {
-            result = "punchbowl",
-            item1 = "scarlixir",
-            item2 = "powerband"
-        },
-        {
-            result = "tensionmax",
-            item1 = "scarlixir",
-            item2 = "mysticband"
-        },
-        {
-            result = "dogwidow",
-            item1 = "goldwidow",
-            item2 = "dogdollar"
-        },
-        {
-            result = "tensiontie",
-            item1 = "tennatie",
-            item2 = "tentaser"
-        },
-        {
-            result = "quadribbon",
-            item1 = "twinribbon",
-            item2 = "twinribbon2",
-        },
-        {
-            result = "royalpin",
-            item1 = "mousetoken",
-            item2 = "silver_card",
-        },
-        {
-            result = "casino_card",
-            item1 = "rottentea",
-            item2 = "amber_card",
-        },
-        {
-            result = "gold_card",
-            item1 = "leadmaker",
-            item2 = "silver_card",
-        },
-        {
-            result = "chosen_ax",
-            item1 = "chosen_blade",
-            item2 = "mane_ax"
-        },
-        {
-            result = "powerbitter",
-            item1 = "powerring",
-            item2 = "harvester"
-        },
-		{
-			result = "nullsword",
-			item1 = "glitchswd",
-			item2 = "bin_weapon"
-		},
-		{
-			result = "memory_guts",
-			item1 = "the_mushroom_hat_that_increases_the_rate_at_which_you_gain_nightmares",
-			item2 = "mind_guts"
-		},
-        {
-            result = "soulmantle",
-            item1 = "flarewings",
-            item2 = "shadowmantle"
-        },
-        {
-            result = "kindnessaxe",
-            item1 = "friend_buster",
-            item2 = "justiceaxe"
-        },
-        {
-            result = "bug",
-            item1 = "paper_hat",
-            item2 = "glitchswd"
-        },
-        {
-            result = "broken_bandana",
-            item1 = "bug",
-            item2 = "fluffy_bandana"
-        },
-        {
-            result = "flurrier_bandana",
-            item1 = "bin_weapon",
-            item2 = "broken_bandana"
-        },
-    }
-    Kristal.callEvent("setItemsList", items_list)
+				Assets.playSound("item")
+                cutscene:text("* (The dialogue was newly $$$$ing fused.)")
+			else
+			end
+        elseif choice == 2 then
+			local items_list = {
+				{
+					result = "dd_burger",
+					item1 = "darkburger",
+					item2 = "darkburger"
+				},
+				{
+					result = "silver_card",
+					item1 = "amber_card",
+					item2 = "amber_card"
+				},
+				{
+					result = "twinribbon",
+					item1 = "pink_ribbon",
+					item2 = "white_ribbon"
+				},
+				{
+					result = "twinribbon2",
+					item1 = "blueribbon",
+					item2 = "redribbon"     -- I noticed how these two items are inconsistent with white and pink, that's why I did this :P
+				},
+				{
+					result = "spikeband",
+					item1 = "glowwrist",
+					item2 = "ironshackle"
+				},
+				{
+					result = "tensionbow",
+					item1 = "frayedbowtie",
+					item2 = "tensionbit"
+				},
+				{
+					result = "twistedswd",
+					item1 = "thornring",
+					item2 = "purecrystal"
+				},
+				{
+					result = "monarchrbn",
+					item1 = "scarfmark",
+					item2 = "princessrbn"
+				},
+				{
+					result = "truetie",
+					item1 = "tennatie",
+					item2 = "frayedbowtie"
+				},
+				{
+					result = "tvdinner",
+					item1 = "tvslop",
+					item2 = "tvslop"
+				},
+				{
+					result = "deluxedinner",
+					item1 = "tvdinner",
+					item2 = "tvdinner"
+				},
+				{
+					result = "punchbowl",
+					item1 = "scarlixir",
+					item2 = "powerband"
+				},
+				{
+					result = "tensionmax",
+					item1 = "scarlixir",
+					item2 = "mysticband"
+				},
+				{
+					result = "dogwidow",
+					item1 = "goldwidow",
+					item2 = "dogdollar"
+				},
+				{
+					result = "tensiontie",
+					item1 = "tennatie",
+					item2 = "tentaser"
+				},
+				{
+					result = "quadribbon",
+					item1 = "twinribbon",
+					item2 = "twinribbon2",
+				},
+				{
+					result = "royalpin",
+					item1 = "mousetoken",
+					item2 = "silver_card",
+				},
+				{
+					result = "casino_card",
+					item1 = "rottentea",
+					item2 = "amber_card",
+				},
+				{
+					result = "gold_card",
+					item1 = "leadmaker",
+					item2 = "silver_card",
+				},
+				{
+					result = "chosen_ax",
+					item1 = "chosen_blade",
+					item2 = "mane_ax"
+				},
+				{
+					result = "powerbitter",
+					item1 = "powerring",
+					item2 = "harvester"
+				},
+				{
+					result = "nullsword",
+					item1 = "glitchswd",
+					item2 = "bin_weapon"
+				},
+				{
+					result = "memory_guts",
+					item1 = "the_mushroom_hat_that_increases_the_rate_at_which_you_gain_nightmares",
+					item2 = "mind_guts"
+				},
+				{
+					result = "soulmantle",
+					item1 = "flarewings",
+					item2 = "shadowmantle"
+				},
+				{
+					result = "kindnessaxe",
+					item1 = "friend_buster",
+					item2 = "justiceaxe"
+				},
+				{
+					result = "bug",
+					item1 = "paper_hat",
+					item2 = "glitchswd"
+				},
+				{
+					result = "broken_bandana",
+					item1 = "bug",
+					item2 = "fluffy_bandana"
+				},
+				{
+					result = "flurrier_bandana",
+					item1 = "bin_weapon",
+					item2 = "broken_bandana"
+				},
+			}
+			Kristal.callEvent("setItemsList", items_list)
 
             cutscene:after(function()
                 Game.world:openMenu(FuseMenu())
             end)
         elseif choice == 3 then
-            local malius = cutscene:getCharacter("malius")
-            cutscene:detachCamera()
-            cutscene:detachFollowers()
-            cutscene:text("* Your body is a weapon,[wait:5]too. [wait:5]You must take care of it from time to time.")
-            cutscene:text("* Huh-hah![wait:5] Let's feel my technique.")
+			local malius = cutscene:getCharacter("malius")
+			cutscene:detachCamera()
+			cutscene:detachFollowers()
+			cutscene:showNametag("Malius")
+			cutscene:text("* Your body is a weapon,[wait:5] too.[wait:5] You must take care of it from time to time.")
+			cutscene:text("* Huh-hah![wait:5] Let's feel my technique.")
+			cutscene:hideNametag()
 
-            Game.world.music:pause()
-            Assets.playSound("noise")
-            malius:setAnimation("powerup")
-            cutscene:wait(1.5)
+			Game.world.music:pause()
+			Assets.playSound("noise")
+			malius:setAnimation("powerup")
+			cutscene:wait(1)
 
-            local order = {}
+			local order = {}
 
-            for i = #Game.party, 1, -1 do
-                table.insert(order, Game.party[i])
-            end
+			for i = #Game.party, 1, -1 do
+				table.insert(order, Game.party[i])
+			end
 
-            for i, party in pairs(order) do
-                local id = party.actor.id
+			for i, party in pairs(order) do
+				local id = party.actor.id
 
-                local char = cutscene:getCharacter(id)
-                local x, y = char.x, char.y
-                local facing = char.facing
+				local char = cutscene:getCharacter(id)
+				local x, y = char.x, char.y
+				local facing = char.facing
+				local layer = char.layer
 
-                char.layer = 0.39
-                char.x, char.y = 460, 348
-                char:setFacing("down")
+				char.layer = malius.layer - 0.01
+				char.x, char.y = 450, 330
+				char:setFacing("down")
 
-                if id == "susie" then
-                    char:setSprite("shock_left")
-                elseif id == "dess" then
-                    char:setSprite("beatbox")
-                elseif id == "ceroba" then
-                    char.x = char.x - 10
-                    char.y = char.y + 15
-                    char:setSprite("fall")
-                elseif id == "mario" then
-                    char.x = char.x - 30
-                    char:setSprite("slide")
-                elseif id == "noelle" then
-                    char:setSprite("shocked")
-                end
+				if id == "susie" then
+					char:setSprite("shock_left")
+				elseif id == "dess" then
+					char:setSprite("beatbox")
+				elseif id == "ceroba" then
+					char.x = char.x - 10
+					char.y = char.y + 15
+					char:setSprite("fall")
+				elseif id == "mario" then
+					char.x = char.x - 30
+					char:setSprite("slide")
+				elseif id == "noelle" then
+					char:setSprite("shocked")
+				end
 
-                malius:setAnimation("hit")
-                Assets.playSound("squeaky")
-                cutscene:wait(9/15)
-                malius:setAnimation("hit")
-                Assets.playSound("squeaky")
-                cutscene:wait(9/15)
+				Game.world.timer:script(function(wait)
+					for i = 1, 3 do
+						malius:setAnimation("hit")
+						malius.sprite:setFrame(1)
+						while malius.sprite.frame < 5 do
+							wait()
+						end
+						Assets.playSound("squeaky")
+						while malius.sprite.playing do
+							wait()
+						end
+					end
+				end)
+				cutscene:wait(36/30)
+				
+				char:resetSprite()
 
-                char:resetSprite()
+				char.x, char.y = x, y
+				char.layer = layer
+				char:setFacing(facing)
+			end
 
-                char.x, char.y = x, y
-                char.layer = 0.4
-                char:setFacing(facing)
-            end
+			malius:resetSprite()
 
-            malius:resetSprite()
+			Game.world.music:resume()
+			Assets.playSound("power")
+			for _,chara in ipairs(Game.party) do
+				chara:heal(math.huge, false)
+			end
+			cutscene:text("* (Somehow,[wait:5] everyone's HP was restored.)")
+			cutscene:showNametag("Malius")
+			cutscene:text("* Well,[wait:5] well![wait:5] Don't you feel better after a nice massage?[wait:5] Huh-Hah!!")
+			cutscene:hideNametag()
+			cutscene:interpolateFollowers()
+			cutscene:attachFollowers()
+			cutscene:attachCamera()
 
-            Game.world.music:resume()
-            Assets.playSound("power")
-            for _,chara in ipairs(Game.party) do
-                chara:heal(math.huge, false)
-            end
-            cutscene:text("* (Somehow, [wait:5]everyone's HP was restored.)")
-            cutscene:interpolateFollowers()
-            cutscene:attachFollowers()
-            cutscene:attachCamera()
-
-            DP:completeAchievement("malius_fix")
+			DP:completeAchievement("malius_fix")
         end
     end,
 
+    malius_fusion = function(cutscene, event)
+		local malius = cutscene:getCharacter("malius")
+		local times = Game:getFlag("fusionTimes", 1)
+		local item1type = Game:getFlag("fuse_items_data")["item1"].type or "item"
+		local item2type = Game:getFlag("fuse_items_data")["item2"].type or "item"
+		local resulttype = Game:getFlag("fuse_items_data")["result"].type or "item"
+		
+        local itemx, itemy = Game.world.map:getMarker("item1")
+		local item1spr = Sprite("world/npcs/malius/item_bag/"..item1type, itemx, itemy)
+		item1spr:setScale(2)
+		item1spr:setOrigin(0.5, 1)
+		item1spr.layer = malius.layer - 0.01
+		Game.world:addChild(item1spr)
+        itemx, itemy = Game.world.map:getMarker("item2")
+		local item2spr = Sprite("world/npcs/malius/item_bag/"..item2type, itemx, itemy)
+		item2spr:setScale(2)
+		item2spr:setOrigin(0.5, 1)
+		item2spr.layer = malius.layer - 0.01
+		Game.world:addChild(item2spr)
+        itemx, itemy = Game.world.map:getMarker("result")
+		local resultspr = Sprite("world/npcs/malius/item_bag/"..resulttype, itemx, itemy)
+		resultspr:setScale(2)
+		resultspr:setOrigin(0.5, 1)
+		resultspr.layer = malius.layer - 0.01
+		resultspr.visible = false
+		Game.world:addChild(resultspr)
+		cutscene:showNametag("Malius")
+		if times == 1 then
+			cutscene:text("* Huh-hah![wait:5] Let's feel my technique!")
+			cutscene:hideNametag()
+			Game.world.timer:script(function(wait)
+				wait(8/30)
+				item1spr:setSprite("world/npcs/malius/item_bag/hit_1")
+				item2spr:setSprite("world/npcs/malius/item_bag/hit_1")
+				wait(19/30)
+				item1spr:setSprite("world/npcs/malius/item_bag/hit_2")
+				item2spr:setSprite("world/npcs/malius/item_bag/hit_2")
+				wait(18/30)
+				item1spr:setSprite("world/npcs/malius/item_bag/hit_3")
+				item2spr:setSprite("world/npcs/malius/item_bag/hit_3")
+				wait(2/30)
+				item1spr.visible = false
+				item2spr.visible = false
+				resultspr.visible = true
+			end)
+			Game.world.timer:script(function(wait)
+				for i = 1, 4 do
+					malius:setAnimation("hit")
+					malius.sprite:setFrame(1)
+					while malius.sprite.frame < 5 do
+						wait()
+					end
+					Assets.playSound("squeaky")
+					while malius.sprite.playing do
+						wait()
+					end
+				end
+			end)
+			cutscene:wait(50/30)
+		elseif times >= 2 then
+			cutscene:text("* Let's pick up the pace.")
+			cutscene:hideNametag() 
+			Game.world.timer:script(function(wait)
+				wait(8/30)
+				item1spr:setSprite("world/npcs/malius/item_bag/hit_1")
+				item2spr:setSprite("world/npcs/malius/item_bag/hit_1")
+			end)
+			Game.world.timer:script(function(wait)
+				malius:setAnimation("hit")
+				malius.sprite:setFrame(1)
+				while malius.sprite.frame < 5 do
+					wait()
+				end
+				Assets.playSound("squeaky")
+				while malius.sprite.playing do
+					wait()
+				end
+			end)
+			cutscene:wait(18/30)
+		end
+		item1spr.visible = false
+		item2spr.visible = false
+		resultspr.visible = true
+		malius:resetSprite()
+		Assets.playSound("item")
+		cutscene:text("* (You got "..Game:getFlag("fuse_items_data")["result"].name.."!)")
+		item1spr:remove()
+		item2spr:remove()
+		resultspr:remove()
+        Game:setFlag("fusionTimes", Game:getFlag("fusionTimes", 1) + 1)
+	end,
+	
+    nazrin_fusion = function(cutscene, event)
+		local item1type = Game:getFlag("fuse_items_data")["item1"].type or "item"
+		local item2type = Game:getFlag("fuse_items_data")["item2"].type or "item"
+		local resulttype = Game:getFlag("fuse_items_data")["result"].type or "item"
+		
+        local itemx, itemy = Game.world.map:getMarker("item1")
+		local item1spr = Sprite("world/npcs/nazrin/item_bag/"..item1type, itemx, itemy)
+		item1spr:setScale(2)
+		item1spr:setOrigin(0.5)
+		item1spr.layer = Game.world.player.layer + 0.01
+		Game.world:addChild(item1spr)
+        itemx, itemy = Game.world.map:getMarker("item2")
+		local item2spr = Sprite("world/npcs/nazrin/item_bag/"..item2type, itemx, itemy)
+		item2spr:setScale(2)
+		item2spr:setOrigin(0.5)
+		item2spr.layer = Game.world.player.layer + 0.01
+		Game.world:addChild(item2spr)
+        itemx, itemy = Game.world.map:getMarker("result")
+		local resultspr = Sprite("world/npcs/nazrin/item_bag/"..resulttype, itemx, itemy)
+		resultspr:setScale(2)
+		resultspr:setOrigin(0.5)
+		resultspr.layer = Game.world.player.layer + 0.01
+		resultspr.visible = false
+		Game.world:addChild(resultspr)
+		Assets.playSound("coin", 1, 1.5)
+		item1spr:flash()
+		item2spr:flash()
+		cutscene:wait(15/30)
+		Game.world.timer:tween(14 / 30, item1spr, { x = itemx, y = itemy }, "in-back")
+		Game.world.timer:tween(14 / 30, item2spr, { x = itemx, y = itemy }, "in-back")
+		Assets.playSound("ceroba_swoosh")
+		Assets.playSound("bell_bounce_short", 0.7, 1.5)
+		local waittime = 0
+		cutscene:wait(function()
+			waittime = waittime + DTMULT
+			if math.floor(waittime) % 2 == 0 then
+				local afterimage1 = SpriteAfterImage(item1spr.texture_path)
+				local afterimage2 = SpriteAfterImage(item2spr.texture_path)
+				afterimage1:setScale(item1spr.scale_x, item1spr.scale_y)
+				afterimage2:setScale(item2spr.scale_x, item2spr.scale_y)
+				afterimage1:setPosition(item1spr:getPosition())
+				afterimage2:setPosition(item2spr:getPosition())
+				afterimage1:setOrigin(0.5)
+				afterimage2:setOrigin(0.5)
+				afterimage1:setLayer(item1spr.layer - 0.01)
+				afterimage2:setLayer(item2spr.layer - 0.01)
+				afterimage1:fadeOutSpeedAndRemove(0.08)
+				afterimage2:fadeOutSpeedAndRemove(0.08)
+				afterimage1.debug_select = false
+				afterimage2.debug_select = false
+				item1spr.parent:addChild(afterimage1)
+				item2spr.parent:addChild(afterimage2)
+			end
+			if waittime >= 14 then
+				return true
+			end
+			return false
+		end)
+		Assets.playSound("closet_impact", 0.7, 1.5)
+		Assets.playSound("great_shine", 1, 1.5)
+		Assets.playSound("back_attack", 0.5, 1.1)
+		item1spr.visible = false
+		item2spr.visible = false
+		resultspr.visible = true
+		local afterimage3 = SpriteAfterImage(resultspr.texture_path)
+		afterimage3:setScale(resultspr.scale_x, resultspr.scale_y)
+		afterimage3:setPosition(resultspr:getPosition())
+		afterimage3:setOrigin(0.5)
+		afterimage3:setLayer(resultspr.layer - 0.01)
+		afterimage3:fadeOutSpeedAndRemove(0.08)
+		afterimage3.graphics.grow_x = 0.2
+		afterimage3.graphics.grow_y = 0.2
+		afterimage3.debug_select = false
+		resultspr.parent:addChild(afterimage3)
+		resultspr:flash()
+		cutscene:wait(18/30)
+		Assets.playSound("item")
+		cutscene:text("* (You got "..Game:getFlag("fuse_items_data")["result"].name.."!)")
+		item1spr:remove()
+		item2spr:remove()
+		resultspr:remove()
+	end,
+	
     fun_fax = function(cutscene, event)
         Assets.playSound("bell")
         cutscene:wait(0.25)
