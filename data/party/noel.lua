@@ -293,6 +293,19 @@ function character:save()
     return data
 end
 
+function character:getEquipment()
+    local result = {}
+    if self.equipped.weapon then
+        table.insert(result, self.equipped.weapon)
+    end
+    for i = 1, 3 do
+        if self.equipped.armor[i] then
+            table.insert(result, self.equipped.armor[i])
+        end
+    end
+    return result
+end
+
 function character:getReaction(item, user)
     local menu = Game.world.menu
     if not menu then return "" end
@@ -304,6 +317,17 @@ function character:getReaction(item, user)
     elseif not self:getArmor(selected - 1) then
         return "You want me to swap nothing with nothing?"
     end
+end
+
+function character:checkArmor(id)
+    local result, count = false, 0
+    for i = 1, 3 do
+        if self:getArmor(i) and self:getArmor(i).id == id then
+            result = true
+            count = count + 1
+        end
+    end
+    return result, count
 end
 
 function character:load(data)
@@ -374,6 +398,70 @@ function character:load(data)
 
     if self:hasSpell("sirens_serenade") then
         self:removeSpell("sirens_serenade")
+    end
+end
+
+function character:saveEquipment()
+    local result = { weapon = nil, armor = {} }
+    if self.equipped.weapon then
+        result.weapon = self.equipped.weapon:save()
+    end
+    for i = 1, 3 do
+        if self.equipped.armor[i] then
+            result.armor[tostring(i)] = self.equipped.armor[i]:save()
+        end
+    end
+    return result
+end
+
+function character:loadEquipment(data)
+    self:setWeapon(nil)
+    if data.weapon then
+        if type(data.weapon) == "table" then
+            if Registry.getItem(data.weapon.id) then
+                local weapon = Registry.createItem(data.weapon.id)
+                if weapon then
+                    weapon:load(data.weapon)
+                    self:setWeapon(weapon)
+                else
+                    Logging.errorNotify("Could not load weapon \"" .. data.weapon.id .. "\"")
+                end
+            else
+                Logging.errorNotify("Could not load weapon \"" .. data.weapon.id .. "\"")
+            end
+        else
+            if Registry.getItem(data.weapon) then
+                self:setWeapon(data.weapon)
+            else
+                Logging.errorNotify("Could not load weapon \"" .. (data.weapon or "nil") .. "\"")
+            end
+        end
+    end
+    for i = 1, 3 do
+        self:setArmor(i, nil)
+    end
+    if data.armor then
+        for k, v in pairs(data.armor) do
+            if type(v) == "table" then
+                if Registry.getItem(v.id) then
+                    local armor = Registry.createItem(v.id)
+                    if armor then
+                        armor:load(v)
+                        self:setArmor(tonumber(k), armor)
+                    else
+                        Logging.errorNotify("Could not load armor \"" .. v.id .. "\"")
+                    end
+                else
+                    Logging.errorNotify("Could not load armor \"" .. v.id .. "\"")
+                end
+            else
+                if Registry.getItem(v) then
+                    self:setArmor(tonumber(k), v)
+                else
+                    Logging.errorNotify("Could not load armor \"" .. (v or "nil") .. "\"")
+                end
+            end
+        end
     end
 end
 

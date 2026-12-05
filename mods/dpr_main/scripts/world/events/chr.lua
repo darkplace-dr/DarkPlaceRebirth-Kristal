@@ -52,7 +52,7 @@ function chr:update()
             self.timer = 0
         end
         if self.hit:collidesWith(Game.world.player) and self.chr.frame >= 7 then
-
+            Game.world.player:setAnimation("battle/swooned")
             self.end_game = true
         end
     end
@@ -66,9 +66,10 @@ function chr:update()
            self.timer = self.timer + DTMULT
            self.chr.alpha = ((30*3) - self.timer)/(30*3)
        end
+        self.layer = Game.world.player.layer - 0.05
     end
 
-    if self.chr.frame >= 7 then
+    if self.chr.frame >= 6 and not (self.played and self.chr.frame == 10) then
         self.slam_box.solid = true
 
         if self.chr.frame == 7 then
@@ -83,9 +84,13 @@ function chr:update()
             Assets.playSound("impact", 1, 0.8)
         end
     else
-        self.layer = Game.world.player.layer - 0.01
-        self.slam_box.solid = false
+        self.layer = Game.world.player.layer - 0.05
+        self.slam_box.solid = true
         self.sound = nil
+    end
+
+    if self.chr.frame <= 6 then
+        self.slam_box.solid = false
     end
 
 end
