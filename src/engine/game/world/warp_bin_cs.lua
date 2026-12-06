@@ -118,7 +118,11 @@ return function(cutscene, event)
             cutscene:text("* But no connection could be formed.")
             cutscene:text(string.format("* (Are you missing the %q DLC?)", mod))
             return
-        end
+        end	
+		if Assets.isLoading() then
+			cutscene:text("* (It's probably best if you wait for reality to finish loading first.)")
+			return
+		end
         cutscene:text("* Your "
             .. (has_dess and "desstination" or "destination")
             .." is "

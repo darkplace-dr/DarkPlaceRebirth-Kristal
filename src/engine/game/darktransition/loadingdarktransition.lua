@@ -12,10 +12,13 @@ function LoadingDarkTransition:init(final_y, options)
     self:setScale(2, 2)
     self:setParallax(0, 0)
 
-    self.loading_callback = nil
+    self.loading_start_callback = nil
+    self.loading_end_callback = nil
+	self.loading_end_data = nil
     self.land_callback = nil
     self.end_callback = nil
     self.dronesfx = Assets.newSound("dtrans_drone")
+	self.dronesfx:setLooping(true)
 
     Kristal.hideBorder(1)
 
@@ -49,9 +52,6 @@ function LoadingDarkTransition:init(final_y, options)
         local movement = (options["movement_table"] or {1, -1})[i] or 0
         local sprite_holder = self:addChild(Object(x, y))
         local actor = character.actor
-        if options["resuming"] then
-            actor = character:getPartyMember().dark_transition_actor
-        end
         local data = {
             x = resume_prop(x, "x"),
             y = resume_prop(y, "y"),
@@ -136,42 +136,17 @@ function LoadingDarkTransition:init(final_y, options)
     self.do_once11 = false
     self.do_once12 = false
     self.do_once13 = false
+    self.do_once14 = false
 
-    if options["resuming"] then
-        self.resuming = true
-        self.con=33
-        self.do_once=true
-        self.do_once2=true
-        self.do_once3=true
-        self.do_once4=true
-        
-        self.megablack=true
-        self.timer=42.25
-        self.velocity=13
-        for i, data in ipairs(self.character_data) do
-            data.x = DTRANS[i].x
-            data.y = DTRANS[i].y - 230
-
-            if data.party.name == "Noel" then
-            else
-                data.sprite_1:set("ball") -- or data.sprite_1:set("jump_ball")
-                data.sprite_2:set("ball") -- or data.sprite_2:set("jump_ball")
-                data.sprite_3:set("ball") -- or data.sprite_3:set("jump_ball")
-
-                data.sprite_1.visible = true
-                data.sprite_2.visible = true
-                data.sprite_3.visible = true
-            end
-
-            data.sprite_2.alpha = 0.5
-            data.sprite_3.alpha = 0.25
-        end
-    end
     self.drone_get_louder = false
     self.dronesfx_volume = 0
 
     self.black_fade = 1
     self.particle_timer = 1
+	self.noel_brella = false
+	self.prev_velocity = 0
+	self.loading_buffer = 0
+	self.disallow_quit = true
 end
 
 function LoadingDarkTransition:onAddToStage(stage)
@@ -489,16 +464,38 @@ function LoadingDarkTransition:draw()
         self.timer = self.timer + 1 * DTMULT
         self.threshold = 80
         if (self.quick_mode) then
-            self.threshold = 30
+            self.threshold = 40
         end
         if (self.timer >= self.threshold) then
             self.timer = 0
-            self.con = 17
             self.sprite_index = 0
+            if not self.do_once14 then
+                self.do_once14 = true
+				self.prev_velocity = self.velocity
+				self.velocity = 0
+				self.loading_buffer = 5
+				self.con = 17
+				self.disallow_quit = true
+				Kristal.Overlay.setLoadBarVisibility(false)
+                if self.loading_start_callback then
+                    self:setParent(Kristal.Stage)
+                    self.loading_start_callback(self)
+                end
+            end
         end
     end
     if (self.con == 17) then
         self.draw_rect = 0
+		if self.loading_buffer > 0 then
+			self.loading_buffer = self.loading_buffer - DTMULT
+			if Kristal.Overlay.loading then
+				self.loading_buffer = 5
+			end
+			super.draw(self)
+			return
+		end
+		Kristal.Overlay.setLoadBarVisibility("tralse")
+		self.velocity = self.prev_velocity
         self.linecon = true
 
         for _, data in ipairs(self.character_data) do
@@ -627,12 +624,22 @@ function LoadingDarkTransition:draw()
                     data.sprite_2.visible = true
                     data.sprite_3.visible = true
                 end
+				data.start_y = data.y
             end
+			self.prev_velocity = self.velocity
+			self.velocity = 0
+			Assets.getBucket("project").state = AssetBucket.State.LOADING
         end
     end
     if (self.con == 31) then
         self.timer = self.timer + 1 * DTMULT
+		local bucket = Assets.getBucket("project")
+		local loaded, total = bucket.assets_loaded, bucket.assets_total
         for _,data in ipairs(self.character_data) do
+			if Assets.isLoading() then
+				local final_y = math.min(data.start_y + (self.prev_velocity * (self.quick_mode and 40 or 130)), self.final_y / 2)
+				data.y = MathUtils.lerp(data.start_y, final_y, loaded / total)
+			end
             data.sprite_1:setFrame(math.floor(self.index / 4) + 1)
             data.sprite_2:setFrame(math.floor(self.index / 4) + 1)
             data.sprite_3:setFrame(math.floor(self.index / 4) + 1)
@@ -646,7 +653,10 @@ function LoadingDarkTransition:draw()
             data.sprite_2.cutout_bottom = data.sprite_3.height - data.top - 1
             data.sprite_3.cutout_top = data.top + 1
         end
-
+		if not Assets.isLoading() and self.prev_velocity ~= -1 then
+			self.velocity = self.prev_velocity
+			self.prev_velocity = -1
+		end		
         if ((math.floor(self.timer) >= 15) and not self.do_once13) then
             self.do_once13 = true
             if self.has_head_object then
@@ -676,14 +686,10 @@ function LoadingDarkTransition:draw()
                 if data.party.name == "Noel" then 
 
                 else
-                    if data.top > 2 then
-                        data.top = data.top - 0.5 * DTMULT
-                        if (self.quick_mode) then
-                            data.top = data.top - 1.5 * DTMULT
-                        end
-                    else
-                        data.top = 0
-                    end
+					data.top = MathUtils.lerp(data.sprite_3.texture:getHeight(), 0, loaded / total)
+					if data.top <= 2 then
+						data.top = 0
+					end
 
                     if data.top >= 2 then
                         local x = ((data.x + 3) + math.random((data.sprite_1.width - 6)))
@@ -700,7 +706,7 @@ function LoadingDarkTransition:draw()
         if (self.quick_mode) then
             self.threshold = 40
         end
-        if (self.timer >= self.threshold) then
+        if self.timer >= self.threshold and not Assets.isLoading() then
             if (self.quick_mode) then
                 self.linecon = false
             end
@@ -710,38 +716,35 @@ function LoadingDarkTransition:draw()
             self.con      = 32
 
             for _, data in ipairs(self.character_data) do
+				if data.party.name == "Noel" then
+					data.x = MathUtils.round(data.x)
+					--data.y = MathUtils.round(data.y)
+					Assets.playSound("wing")
+					data.sprite_1:set("brella")
+					data.sprite_2:set("brella")
+					data.sprite_3:set("brella")
+					
+					data.sprite_2.visible = false
+					data.sprite_3.visible = false
 
+					data.sprite_1:setCutout()
+					data.sprite_2:setCutout()
+					data.sprite_3:setCutout()
+					self.noel_brella = true
+				else
+					data.x = MathUtils.round(data.x)
+					data.y = MathUtils.round(data.y)
 
-                if data.party.name == "Noel" then
-                    data.x = Utils.round(data.x)
-                    --data.y = Utils.round(data.y)
-                    Assets.playSound("wing")
-                    data.sprite_1:set("brella")
-                    data.sprite_2:set("brella")
-                    data.sprite_3:set("brella")
+					data.sprite_1:set("smear")
+					data.sprite_1:setFrame(1)
 
-                    data.sprite_2.visible = false
-                    data.sprite_3.visible = false
+					data.sprite_2.visible = false
+					data.sprite_3.visible = false
 
-                    data.sprite_1:setCutout()
-                    data.sprite_2:setCutout()
-                    data.sprite_3:setCutout()
-                    self.noel_brella = true
-
-                else
-                    data.x = Utils.round(data.x)
-                    data.y = Utils.round(data.y)
-    
-                    data.sprite_1:set("smear")
-                    data.sprite_1:setFrame(1)
-    
-                    data.sprite_2.visible = false
-                    data.sprite_3.visible = false
-    
-                    data.sprite_1:setCutout()
-                    data.sprite_2:setCutout()
-                    data.sprite_3:setCutout()
-                end
+					data.sprite_1:setCutout()
+					data.sprite_2:setCutout()
+					data.sprite_3:setCutout()
+				end
             end
         end
     end
@@ -834,11 +837,14 @@ function LoadingDarkTransition:draw()
             self.do_once4 = true
             self.linecon = false
         end
+		
         if (math.floor(self.timer) >= 48) and not self.do_once5 then
-            if self.loading_callback then
-                self.loading_callback(self)
-            end
             self.do_once5 = true
+			Kristal.Overlay.setLoadBarVisibility(false)
+			if self.loading_end_callback and self.loading_end_data then
+				self.loading_end_callback(self.loading_end_data)
+			end
+			self.disallow_quit = false
             for i, data in ipairs(self.character_data) do
                 if data.party.name == "Noel" then
                 else
@@ -919,6 +925,13 @@ function LoadingDarkTransition:draw()
         end
         if ((math.floor(self.timer) >= 27) and not self.do_once9) then
             self.do_once9 = true
+			if self.quick_mode then
+				Kristal.Overlay.setLoadBarVisibility(false)
+				if self.loading_end_callback and self.loading_end_data then
+					self.loading_end_callback(self.loading_end_data)
+				end
+				self.disallow_quit = false
+			end
             Assets.playSound("him_quick")
             Kristal.showBorder(1)
             --with (obj_mainchara) then
@@ -955,6 +968,7 @@ function LoadingDarkTransition:draw()
         if ((math.floor(self.timer) >= 55) and not self.do_once12) then
             self.do_once12 = true
             -- We're done!
+            self:setParent(Game.world)
             if self.end_callback then
                 self.end_callback(self, self.character_data)
             end
@@ -994,8 +1008,8 @@ function LoadingDarkTransition:draw()
         if self.use_sprite_index then
             data.sprite_1:setFrame(math.floor(self.sprite_index) + 1)
         end
-        data.sprite_holder.x = data.x + self.fake_shakeamount
-        data.sprite_holder.y = data.y
+		data.sprite_holder.x = data.x + self.fake_shakeamount
+		data.sprite_holder.y = data.y
 
         if data.party.name == "Noel" and self.noel_brella then
             data.y = data.y - DT*500
