@@ -56,11 +56,13 @@ end
 
 ---@param paths string[]?
 ---@param after function?
-function AssetBucket:startLoading(paths, after)
+function AssetBucket:startLoading(paths, after, delayed)
     assert(self.state == AssetBucket.State.UNLOADED, "Can't load a bucket that's already loaded")
     local started_at = love.timer.getTime()
     self.generation = self.generation + 1
-    self.state = AssetBucket.State.LOADING
+	if not delayed then
+		self.state = AssetBucket.State.LOADING
+	end
     self.paths = paths or self.paths
     self.loaded_assets = {}
     self.texture_ids = {}

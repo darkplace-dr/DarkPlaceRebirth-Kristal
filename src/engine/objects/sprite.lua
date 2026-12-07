@@ -192,24 +192,41 @@ function Sprite:setTextureExact(texture)
     else
         self.texture = texture
     end
-    if (not self.texture) and (texture ~= nil) then
-        Logging.warnNotify("Texture not found: " .. TableUtils.dump(texture))
-    end
-    self.texture_path = Assets.getTextureID(texture) or (type(texture_in) == "string" and texture_in)
-    if self.use_texture_size then
-        if self.texture then
-            self.width = self.texture:getWidth()
-            self.height = self.texture:getHeight()
-        else
+    if (not self.texture) then
+		if (texture ~= nil) then
+			Logging.warnNotify("Texture not found: " .. TableUtils.dump(texture))
+			self.texture = Assets.getTexture("ui/missing_texture")
+			self.texture_path = self.texture_path or Assets.getTextureID(self.texture)
+			if self.width > 0 and self.height > 0 then
+				local resized_texture_canvas = Draw.pushCanvas(self.width, self.height)
+				Draw.draw(self.texture, 0, 0, 0, self.width/self.texture:getWidth(), self.height/self.texture:getHeight())
+				Draw.popCanvas()
+				self.texture = love.graphics.newImage(resized_texture_canvas:newImageData())
+			else
+				self.width = self.texture:getWidth()
+				self.height = self.texture:getHeight()
+			end
+        elseif self.use_texture_size then
             self.width = 0
             self.height = 0
         end
     else
-        if self.use_texture_size then
-            self.width = self.texture:getWidth()
-            self.height = self.texture:getHeight()
-        end
-    end
+		self.texture_path = Assets.getTextureID(texture) or (type(texture_in) == "string" and texture_in)
+		if self.use_texture_size then
+			if self.texture then
+				self.width = self.texture:getWidth()
+				self.height = self.texture:getHeight()
+			else
+				self.width = 0
+				self.height = 0
+			end
+		else
+			if self.use_texture_size then
+				self.width = self.texture:getWidth()
+				self.height = self.texture:getHeight()
+			end
+		end
+	end
 
     -- HACK
     if not self.texture_path then

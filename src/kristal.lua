@@ -468,6 +468,7 @@ function love.update(dt)
                     Kristal.Loader.message = ""
 
                     if Kristal.Loader.waiting == 0 then
+						Kristal.Overlay.setLoadBarProgress(1, true)
                         Kristal.Overlay.setLoading(false)
                     end
 
@@ -1355,6 +1356,7 @@ function Kristal.returnToMenu()
     -- Clear the project
     Kristal.clearModState()
 
+	Kristal.Overlay.setLoadBarVisibility(false)
 	Kristal.loadAssets("", "plugins", "")
 
     -- Quit the game if the menu is disabled
@@ -1493,6 +1495,7 @@ end
 ---@param after? function     The function to call when done.
 function Kristal.loadAssets(dir, loader, paths, after)
     Kristal.Loader.message = ""
+	Kristal.Overlay.setLoadBarProgress(0, true)
     Kristal.Overlay.setLoading(true)
     Kristal.Loader.waiting = Kristal.Loader.waiting + 1
 
@@ -1527,6 +1530,8 @@ function Kristal.loadMod(id, save_id, save_name, after)
     -- No project found; nothing to load
     if not mod then return false end
 
+    Kristal.Overlay.setLoadBarVisibility(false)
+	
     -- Create the Mod table, which is a global table that
     -- can contain a project's custom variables and functions
     -- with Mod.info referencing the project data (from the .json)
@@ -1623,22 +1628,38 @@ function Kristal.loadModAssets(id, asset_type, asset_paths, after)
         table.insert(paths4real, plugin.path .. "/assets")
         Kristal.loadAssets(plugin.path, asset_type or "all", asset_paths or "", finishLoadStep)
     end
-    Assets.getBucket("project"):startLoading(paths4real)
-    if Kristal.Config["projectLoadingMode"] == LoadingMode.FULL then
-        local current_state = Kristal.getState()
-        if current_state == Kristal.States["LameFadeout"] then
-            ---@cast current_state LameFadeout
-            current_state:setFinishCallback(function()
-                Kristal.setState("ProjectLoading", after)
-            end)
-        else
-            Kristal.setState("ProjectLoading", after)
-        end
-    else
-        MOD_LOADING = false
-        after()
-    end
-    Kristal.loadAssets(mod.path, asset_type or "all", asset_paths or "", finishLoadStep)
+    local transition = Kristal.Stage:getObjects(LoadingDarkTransition)[1]
+	if transition then
+		Assets.getBucket("project"):startLoading(paths4real, nil, true)
+		transition.loading_end_data = {paths4real = paths4real, mod = mod, asset_type = asset_type, asset_paths = asset_paths, finishLoadStep = finishLoadStep or nil, after = after}
+		transition.loading_end_callback = function(data)
+			Kristal.loadAssets(data.mod.path, data.asset_type or "all", data.asset_paths or "", data.finishLoadStep)
+			MOD_LOADING = false
+			if data.after then
+				data.after()
+			end
+		end
+	else
+		Assets.getBucket("project"):startLoading(paths4real)
+		if Kristal.Config["projectLoadingMode"] == LoadingMode.FULL then
+			local current_state = Kristal.getState()
+			if current_state == Kristal.States["LameFadeout"] then
+				---@cast current_state LameFadeout
+				current_state:setFinishCallback(function()
+					Kristal.setState("ProjectLoading", after)
+				end)
+			else
+				Kristal.setState("ProjectLoading", after)
+			end
+		else
+			if not transition and Kristal.Config["projectLoadingMode"] ~= LoadingMode.FULL then
+				Kristal.Overlay.setLoadBarVisibility(true)
+			end
+			MOD_LOADING = false
+			after()
+		end
+		Kristal.loadAssets(mod.path, asset_type or "all", asset_paths or "", finishLoadStep)
+	end
 end
 
 function Kristal.startGameDPR(save_id, save_name, after)
@@ -1699,6 +1720,7 @@ function Kristal.swapIntoMod(id, use_lame_fadeout, ...)
         Kristal.setState("LameFadeout", use_lame_fadeout)
     end
 
+    Kristal.Overlay.setLoadBarVisibility(false)
     Kristal.loadAssets("", "mods", "", function()
         Kristal.loadMod(id, nil, nil, function()
             if Kristal.preInitMod(id) then
