@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="24" height="12" tilewidth="40" tileheight="40" infinite="0" nextlayerid="8" nextobjectid="13">
+<map version="1.11" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="24" height="12" tilewidth="40" tileheight="40" infinite="0" nextlayerid="9" nextobjectid="19">
  <editorsettings>
   <export target="fuseroom.lua" format="lua"/>
  </editorsettings>
@@ -8,6 +8,7 @@
   <property name="music" value="mainhub"/>
  </properties>
  <tileset firstgid="1" source="../../tilesets/main_area.tsx"/>
+ <tileset firstgid="209" source="../../tilesets/hub_objects.tsx"/>
  <layer id="1" name="Tile Layer 1" width="24" height="12">
   <data encoding="csv">
 0,0,53,54,54,54,54,54,54,54,54,54,54,54,54,55,66,67,67,67,67,67,67,67,
@@ -62,8 +63,12 @@
   <object id="3" x="0" y="120" width="640" height="200"/>
   <object id="4" name="remove" x="40" y="320" width="40" height="120"/>
   <object id="5" x="0" y="440" width="760" height="40"/>
+  <object id="14" x="409" y="312" width="78" height="54"/>
  </objectgroup>
- <objectgroup color="#ff00ff" id="4" name="objects">
+ <objectgroup id="8" name="objects_below">
+  <object id="13" gid="227" x="409" y="366" width="78" height="54"/>
+ </objectgroup>
+ <objectgroup color="#ff00ff" id="4" name="objects_party">
   <object id="6" name="transition" x="960" y="120" width="40" height="80">
    <properties>
     <property name="map" value="floor1/main"/>
@@ -96,6 +101,15 @@
    <point/>
   </object>
   <object id="8" name="spawn" x="700" y="160">
+   <point/>
+  </object>
+  <object id="16" name="item1" x="430" y="336">
+   <point/>
+  </object>
+  <object id="17" name="item2" x="465" y="336">
+   <point/>
+  </object>
+  <object id="18" name="result" x="448" y="336">
    <point/>
   </object>
  </objectgroup>

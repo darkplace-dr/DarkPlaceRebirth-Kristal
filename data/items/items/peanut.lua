@@ -19,6 +19,8 @@ function item:init()
     self.shop = "Double the\nnut.\n60HP 2x"
     -- Menu description
     self.description = "An overly large Peanut\nwith two Nuts inside. +60HP. Double the crunch!"
+	-- Fusion description
+	self.fusion_description = "Heal 60 HPx2"
 
     -- Amount healed (HealItem variable)
     self.heal_amount = 60

@@ -1,7 +1,7 @@
 return {
-  version = "1.11",
+  version = "1.10",
   luaversion = "5.1",
-  tiledversion = "1.12.1",
+  tiledversion = "1.12.2",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 30,
-  nextobjectid = 492,
+  nextobjectid = 499,
   properties = {
     ["border"] = "leaves",
     ["light"] = true,
@@ -37,7 +37,7 @@ return {
     },
     {
       name = "hometowneveningtreeobjects",
-      firstgid = 395,
+      firstgid = 397,
       filename = "../../../../tilesets/hometowneveningtreeobjects.tsx",
       exportfilename = "../../../../tilesets/hometowneveningtreeobjects.lua"
     }
@@ -427,7 +427,7 @@ return {
           height = 2418,
           rotation = 0,
           opacity = 1,
-          gid = 434,
+          gid = 436,
           visible = true,
           properties = {
             ["overcast_fade"] = true,
@@ -549,6 +549,36 @@ return {
             ["flagcheck"] = "!digi_complete",
             ["once"] = false
           }
+        },
+        {
+          id = 492,
+          name = "script",
+          type = "",
+          shape = "rectangle",
+          x = 280,
+          y = 2320,
+          width = 80,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["cutscene"] = "dusk.intro"
+          }
+        },
+        {
+          id = 493,
+          name = "",
+          type = "",
+          shape = "point",
+          x = 320,
+          y = 1560,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
         }
       }
     },
@@ -587,6 +617,20 @@ return {
           shape = "point",
           x = 320,
           y = 2350,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 498,
+          name = "camto_first_fountain",
+          type = "",
+          shape = "point",
+          x = 320,
+          y = 1680,
           width = 0,
           height = 0,
           rotation = 0,
@@ -703,7 +747,7 @@ return {
           height = 78,
           rotation = 0,
           opacity = 1,
-          gid = 435,
+          gid = 437,
           visible = true,
           properties = {
             ["overcast_fade"] = true,
