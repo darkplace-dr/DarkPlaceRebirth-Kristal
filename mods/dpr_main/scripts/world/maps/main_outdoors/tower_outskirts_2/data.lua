@@ -1,7 +1,7 @@
 return {
   version = "1.11",
   luaversion = "5.1",
-  tiledversion = "1.11.0",
+  tiledversion = "1.12.2",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 11,
-  nextobjectid = 85,
+  nextobjectid = 88,
   properties = {
     ["border"] = "tower_outside",
     ["music"] = "mainhub_outside"
@@ -35,7 +35,7 @@ return {
     },
     {
       name = "hub_objects",
-      firstgid = 480,
+      firstgid = 506,
       filename = "../../../tilesets/hub_objects.tsx",
       exportfilename = "../../../tilesets/hub_objects.lua"
     }
@@ -73,14 +73,14 @@ return {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 88, 89, 89, 89, 89, 89, 105, 105, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 104, 105, 105, 105, 105, 105, 105, 105, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 120, 121, 121, 121, 121, 121, 105, 105, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 88, 89, 89, 89, 89, 89, 105, 105, 105, 106, 0, 462, 463, 0, 0, 0, 0, 0, 0, 0, 104, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 104, 105, 105, 105, 105, 105, 105, 105, 105, 106, 0, 474, 475, 0, 0, 0, 0, 0, 0, 0, 104, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 120, 121, 121, 121, 121, 121, 105, 105, 105, 106, 0, 486, 487, 0, 0, 0, 0, 0, 0, 0, 104, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 105, 105, 89, 89, 89, 89, 89, 89, 89, 89, 89, 89, 105, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 105, 105, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 122, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 105, 105, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 121, 122, 0, 462, 463, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 474, 475, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 104, 105, 105, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 486, 487, 0, 0, 0, 0, 0
       }
     },
     {
@@ -112,9 +112,9 @@ return {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 140, 136, 142, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 142, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 136, 139, 140, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 140, 139, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 138, 136, 139, 140, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 138, 141, 139, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 140, 142, 140, 136, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 142, 137, 146, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 138, 115, 138, 139, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 139, 136, 139, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 136, 138, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 141, 141, 138, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 462, 463, 0, 140, 142, 140, 136, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 142, 137, 146, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 474, 475, 0, 138, 115, 138, 139, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 139, 136, 139, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 486, 487, 0, 0, 136, 138, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 141, 141, 138, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 139, 137, 138, 137, 142, 139, 140, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 137, 140, 142, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 136, 138, 146, 113, 137, 141, 142, 142, 137, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 140, 137, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 137, 137, 136, 0, 0, 136, 140, 137, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 141, 136, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -233,6 +233,7 @@ return {
           width = 40,
           height = 680,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -246,6 +247,7 @@ return {
           width = 40,
           height = 560,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -259,6 +261,7 @@ return {
           width = 200,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -272,6 +275,7 @@ return {
           width = 40,
           height = 120,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -285,6 +289,7 @@ return {
           width = 240,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -298,6 +303,7 @@ return {
           width = 40,
           height = 160,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -311,6 +317,7 @@ return {
           width = 40,
           height = 80,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -324,6 +331,7 @@ return {
           width = 480,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -337,6 +345,7 @@ return {
           width = 40,
           height = 480,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -350,6 +359,7 @@ return {
           width = 120,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -363,6 +373,7 @@ return {
           width = 40,
           height = 360,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -376,6 +387,7 @@ return {
           width = 320,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -389,6 +401,7 @@ return {
           width = 40,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -402,6 +415,7 @@ return {
           width = 40,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -431,6 +445,7 @@ return {
           width = 160,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["map"] = "main_outdoors/tower_outskirts_1",
@@ -447,7 +462,8 @@ return {
           width = 41,
           height = 49,
           rotation = 0,
-          gid = 487,
+          opacity = 1,
+          gid = 513,
           visible = true,
           properties = {
             ["dlc"] = "dlc_trials"
@@ -463,6 +479,7 @@ return {
           width = 40,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["cond"] = "Game:hasPartyMember(\"hero\") and Game:hasPartyMember(\"susie\") and Game:hasPartyMember(\"noel\")",
@@ -481,6 +498,7 @@ return {
           width = 40,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["cond"] = "(not Game:hasPartyMember(\"hero\") or not Game:hasPartyMember(\"susie\") or not Game:hasPartyMember(\"noel\"))",
@@ -488,6 +506,34 @@ return {
             ["dlc"] = "dlc_trials",
             ["solid"] = true
           }
+        },
+        {
+          id = 86,
+          name = "tower_outside",
+          type = "",
+          shape = "rectangle",
+          x = 240,
+          y = 120,
+          width = 40,
+          height = 40,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 87,
+          name = "pinktree",
+          type = "",
+          shape = "point",
+          x = 680,
+          y = 560,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
         }
       }
     },
@@ -515,6 +561,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -528,6 +575,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -541,6 +589,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -554,6 +603,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -567,6 +617,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -580,6 +631,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -609,7 +661,8 @@ return {
           width = 32,
           height = 32,
           rotation = 0,
-          gid = 490,
+          opacity = 1,
+          gid = 516,
           visible = true,
           properties = {
             ["cond"] = "Game:hasPartyMember(\"hero\") and Game:hasPartyMember(\"susie\") and Game:hasPartyMember(\"noel\")",
@@ -626,7 +679,8 @@ return {
           width = 120,
           height = 120,
           rotation = 0,
-          gid = 494,
+          opacity = 1,
+          gid = 520,
           visible = true,
           properties = {}
         },
@@ -640,7 +694,8 @@ return {
           width = 120,
           height = 120,
           rotation = 0,
-          gid = 494,
+          opacity = 1,
+          gid = 520,
           visible = true,
           properties = {}
         }

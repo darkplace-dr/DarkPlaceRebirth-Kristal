@@ -137,5 +137,124 @@ return {
                     cutscene:text("* (You received an Egg.)")
                     Game:setFlag("egg_h", true)
             end
-    end
+    end,
+    tower_intro = function(cutscene, event)
+        local p = Game.world.player
+        p.noclip = true
+        p:setState("SLIDE")
+        --Game.world.player.slide_state.slide_sound:stop()
+        cutscene:wait(function () return (p.y >= 676) end)
+        p:setState("SLIDE_FREE")
+        local sound = Game.world.player.slide_free_state.slide_sound
+        Game.lock_movement = false
+
+        Game.world.timer:tween(2, sound, {set_volume = 0}, "out-cubic")
+        p.noclip = false
+
+        local floor = Game.world.map:getTileLayer("fake_slide")
+        floor.x = 0
+        floor.physics.speed_y = -12
+
+        local fountain = cutscene:getEvent("fountain_bg")
+
+        fountain.fake_floor_intro = floor
+        fountain.fountain.physics.speed_y = -(3/2)
+        fountain.layer = Game.world.player.layer - 1.5
+        fountain.floored = 680
+
+        
+        Game.world.timer:tween(18.5, fountain, {spacing = 12}, "in-cubic")
+
+        cutscene:wait(function ()
+            sound:internal_updateSource()
+            return (sound.set_volume <= 0.2)
+        end)
+        Game.world.music:play("infinite_sanctuary")
+        cutscene:wait(1)
+        sound:stop()
+
+        cutscene:wait(function () return (Game.world.music:tell() >= 17) end)
+
+        local cloud = Rectangle(0, 880, SCREEN_WIDTH, SCREEN_HEIGHT*1.5)
+        Game.world:addChild(cloud)
+        cloud:slideTo(0, 160, 0.5)
+        cloud.layer = Game.world.player.layer - 1
+        cloud:setColor(1, 1, 1)
+
+
+
+        cutscene:wait(function () return (Game.world.music:tell() >= 19) end)
+
+        fountain:spawnTower(1, true)
+        
+        
+        fountain.spacing = 0.75
+        Game.world.timer:tween(4.5, fountain, {spacing = 12}, "in-cubic")
+
+        cloud:slideTo(0, -SCREEN_HEIGHT, 0.5)
+
+
+        cutscene:wait(function () return (Game.world.music:tell() >= 20) end)
+        cloud.y = 880
+        cutscene:wait(function () return (Game.world.music:tell() >= 21.5) end)
+        cloud:slideTo(0, 160, 0.5)
+        
+
+        cutscene:wait(function () return (Game.world.music:tell() >= 23.8) end)
+
+        
+        fountain:removeTower(1, true)
+        fountain:spawnTower(2, true)
+
+        
+        fountain.spacing = 0.75
+        Game.world.timer:tween(4, fountain, {spacing = 12}, "in-cubic")
+
+        cloud:slideTo(0, -SCREEN_HEIGHT, 0.5)
+
+
+        cutscene:wait(function () return (Game.world.music:tell() >= 24.5) end)
+        cloud.y = 880
+        cutscene:wait(function () return (Game.world.music:tell() >= 26) end)
+        cloud:slideTo(0, 160, 0.5)
+
+
+        cutscene:wait(function () return (Game.world.music:tell() >= 28.5) end)
+
+        fountain:removeTower(2, true)
+        fountain:spawnTower(3, true)
+
+        fountain.spacing = 0.75
+        Game.world.timer:tween(4, fountain, {spacing = 12}, "in-cubic")
+
+
+        cloud:slideTo(0, -SCREEN_HEIGHT, 0.5)
+
+
+        
+        cutscene:wait(function () return (Game.world.music:tell() >= 30) end)
+        cloud.y = 880
+        cutscene:wait(function () return (Game.world.music:tell() >= 31) end)
+        cloud:slideTo(0, 160, 0.5)
+
+
+        cutscene:wait(function () return (Game.world.music:tell() >= 33.5) end)
+
+        fountain:removeTower(3, true)
+        fountain:spawnTower(4, true)
+
+        fountain.spacing = 0.75
+        Game.world.timer:tween(4, fountain, {spacing = 16}, "in-cubic")
+
+
+        cloud:slideTo(0, -SCREEN_HEIGHT, 0.5)
+
+
+        cutscene:wait(function () return (Game.world.music:tell() >= 36.8) end)
+        cutscene:fadeOut(1, {color = {1, 1, 1}})
+
+        cutscene:wait(1)
+        Game.world:loadMap("main_outdoors/section_1_landing", "spawn")
+        cutscene:fadeIn(0.5, {color = {1, 1, 1}})
+    end,
 }
