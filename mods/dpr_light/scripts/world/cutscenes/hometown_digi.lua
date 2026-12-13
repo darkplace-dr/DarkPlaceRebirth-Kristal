@@ -140,7 +140,7 @@ return {
         cutscene:text("* You've always been special, Marcy.", "side_smile", "jamm")
         cutscene:text("* I guess this just makes you even more special,[wait:5] haha!", "happy", "jamm")
         cutscene:showNametag("Ceroba", {top = false})
-        cutscene:text("* ...", "dissapproving_1", "ceroba", {top = false})
+        cutscene:text("* ...", "disapproving_1", "ceroba", {top = false})
         cutscene:text("* So,[wait:5] I suppose that makes all eight of us here?", "neutral", "ceroba", {top = false})
         cutscene:showNametag("Hero")
         cutscene:text("* Looks like it.", "neutral_closed", "hero")
@@ -196,7 +196,7 @@ return {
 
     ceroba = function(cutscene, event)
         cutscene:showNametag("Ceroba")
-        cutscene:text("* I'm worried that this could be a trap.", "dissapproving", "ceroba")
+        cutscene:text("* I'm worried that this could be a trap.", "disapproving", "ceroba")
         cutscene:showNametag("Susie")
         cutscene:text("* Nah,[wait:5] I don't think there's anyone in town that'd do that.", "neutral_side", "susie")
         cutscene:text("* If anything,[wait:5] it's gonna be a surprise party!", "smile", "susie")

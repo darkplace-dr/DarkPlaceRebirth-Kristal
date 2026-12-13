@@ -39,11 +39,11 @@ return function(cutscene)
                 cutscene:text("* ...", "alt", ceroba)
                 cutscene:text("* Wait,[wait:5] \"Ms. Toriel\"?", "surprised", ceroba)
                 cutscene:text("* THE Toriel?[wait:10] Toriel Dreemurr?", "nervous", ceroba)
-                cutscene:text("* (No,[wait:5] this is probably just a coincidence...)", "dissapproving", ceroba)
+                cutscene:text("* (No,[wait:5] this is probably just a coincidence...)", "disapproving", ceroba)
                 Game.world.map.ceroba_talk = 1
             else
                 cutscene:text("* ...", "alt", ceroba)
-                cutscene:text("* (Kanako would love it here...)", "dissapproving", ceroba)
+                cutscene:text("* (Kanako would love it here...)", "disapproving", ceroba)
             end
         else
             cutscene:text("* But the surroundings absorbed the words without an answer.")
