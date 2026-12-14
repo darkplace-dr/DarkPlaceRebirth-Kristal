@@ -9,11 +9,9 @@ function character:init()
     self:setLightActor("jamm_lw")
     self:setDarkTransitionActor("jamm_dark_transition")
 
-    if Game:getFlag("marcy_joined") then
-        self:setActor("jammarcy")
-        self:setLightActor("jammarcy_light")
-        self:setDarkTransitionActor("jammarcy_dark_transition")
-    end
+    self.actor_jammarcy = Registry.createActor("jammarcy")
+    self.lw_actor_jammarcy = Registry.createActor("jammarcy_light")
+    self.dark_transition_actor_jammarcy = Registry.createActor("jammarcy_dark_transition")
 
     self.level = 1
     self.title = "Slingshotter\nTakes aim, then\nfires"
@@ -78,15 +76,15 @@ function character:init()
     -- Rhythm icon position offset (optional)
     self.rhythm_icon_offset = 21
     -- Note colors (optional)
-	self.note_colors = {
-		COLORS.olive,
-		ColorUtils.hexToRGB("#DB9F11"),
+    self.note_colors = {
+        COLORS.olive,
+        ColorUtils.hexToRGB("#DB9F11"),
         ColorUtils.hexToRGB("#FF9F40"),
         COLORS.olive,
         ColorUtils.hexToRGB("#DB9F11")
     }
-	-- Rhythm Game instrument
-	self.rhythm_instrument = "vocals"
+    -- Rhythm Game instrument
+    self.rhythm_instrument = "vocals"
 
     self.gameover_message = nil
 
@@ -104,16 +102,12 @@ function character:init()
     self.default_spell_resource = "tension"
     self.uses_mana = false
 
-    if Game:getFlag("marcy_joined", false) then
-        self.element = {
-            "ELEC",
-            "FIRE"
-        }
-    else
-        self.element = {
-            "ELEC"
-        }
-    end
+    self.element = {
+        "ELEC"
+    }
+
+    -- Jamm exclusive
+    self.has_marcy = false
 end
 
 function character:getFountainLevelStats(level)
@@ -135,68 +129,107 @@ function character:getFountainLevelStats(level)
     return stats
 end
 
-function character:getStat(name, default, light)
-    local dmg = super.getStat(self, name, default, light)
+function character:getActor(light)
+    if light == nil then
+        light = Game:isLight()
+    end
+    if self:hasMarcy() then
+        if light then
+            return self.lw_actor_jammarcy
+        else
+            return self.actor_jammarcy
+        end
+    end
+    return super.getActor(self, light)
+end
 
-    if (Game.battle and Game.battle.headwind > 0) and name == "attack" then
-        dmg = math.floor(dmg * 1.25)
+function character:getDarkTransitionActor()
+    if self:hasMarcy() then
+        return self.dark_transition_actor_jammarcy
+    end
+    return super.getDarkTransitionActor(self)
+end
+
+function character:getBaseStats(light)
+    local stats = TableUtils.copy(super.getBaseStats(self, light))
+
+    if light or (light == nil and Game:isLight()) then
+        if self:hasMarcy() then
+            stats["attack"] = stats["attack"] - 2
+            stats["defense"] = stats["defense"] - 1
+        end
+        return stats
+    else
+        if self:hasMarcy() then
+            stats["attack"] = stats["attack"] - 8
+            stats["defense"] = stats["defense"] - 5
+        end
+        return stats
+    end
+end
+
+function character:getStat(name, default, light)
+    local stat = super.getStat(self, name, default, light)
+
+    if (Game.battle ~= nil and Game.battle.headwind > 0) and name == "attack" then
+        stat = math.floor(stat * 1.25)
     end
 
-    return dmg
+    return stat
 end
 
 function character:getElements()
-    local e = { "ELEC" }
-    if Game:getFlag("marcy_joined") then
-        table.insert(e, "FIRE")
+    local elements = TableUtils.copy(self.element)
+    if self:hasMarcy() then
+        table.insert(elements, "FIRE")
     end
-    return e
+    return elements
 end
 
 function character:usesMana()
-    if Game:getFlag("jamm_skill_16") then -- for testing purposes
+    if Game:getFlag("jamm_skill_16", false) then -- for testing purposes
         return true
     end
     return false
 end
 
 function character:getDefaultSpellResourceType()
-    if Game:getFlag("jamm_skill_16") then
+    if Game:getFlag("jamm_skill_16", false) then
         return "mana"
     end
     return "tension"
 end
 
 function character:getName()
-    if Game:getFlag("marcy_joined", false) then
+    if self:hasMarcy() then
         return "J&M"
     end
     return self.name
 end
 
 function character:hasAct()
-    if Game:getFlag("jamm_canact", false) then
+    if Game:getFlag("jamm_canact", false) or self:hasMarcy() then
         return true
     end
     return self.has_act
 end
 
 function character:getMenuIcon()
-    if Game:getFlag("marcy_joined", false) then
+    if self:hasMarcy() then
         return "party/jamm/withmarcy/head"
     end
     return self.menu_icon
 end
 
 function character:getHeadIcons()
-    if Game:getFlag("marcy_joined", false) then
+    if self:hasMarcy() then
         return "party/jamm/withmarcy/icon"
     end
     return self.head_icons
 end
 
 function character:getNameSprite()
-    if Game:getFlag("marcy_joined", false) then
+    if self:hasMarcy() then
         return "party/jamm/withmarcy/name"
     end
     return self.name_sprite
@@ -244,9 +277,44 @@ function character:drawPowerStat(index, x, y, menu)
     end
 end
 
+function character:onSave(data)
+    data["has_marcy"] = self.has_marcy
+end
+
+function character:onLoad(data)
+    self.has_marcy = data["has_marcy"] or false
+end
+
+function character:toggleMarcy(bool)
+    if bool == nil then
+        bool = not self.has_marcy
+    end
+    self.has_marcy = bool
+
+    if self:hasMarcy() then
+        if Game.world:getCharacter("jamm") then
+            Game.world:getCharacter("jamm"):setActor("jammarcy")
+        end
+        if Game.world:getCharacter("jamm_lw") then
+            Game.world:getCharacter("jamm_lw"):setActor("jammarcy_light")
+        end
+    else
+        if Game.world:getCharacter("jammarcy") then
+            Game.world:getCharacter("jammarcy"):setActor("jamm")
+        end
+        if Game.world:getCharacter("jammarcy_light") then
+            Game.world:getCharacter("jammarcy_light"):setActor("jamm_lw")
+        end
+    end
+end
+
+function character:hasMarcy()
+    return self.has_marcy
+end
+
 function character:getFleeText()
-    if Game:getFlag("marcy_joined") then
-        if Game:getFlag("marcy_pirate") then
+    if self:hasMarcy() then
+        if Game:getFlag("marcy_pirate", false) then
             return {
                 "[voice:jamm][facec:jamm/nervous]Nope! I'm out!",
                 "[voice:marcy][facec:marcy/frown_open_patch]Marcy thinks we should go!"
@@ -261,14 +329,14 @@ function character:getFleeText()
 end
 
 function character:getAssistID()
-    if Game:getFlag("marcy_joined") then
+    if self:hasMarcy() then
         return "marcy"
     end
     return super.getAssistID(self)
 end
 
 function character:getAssistColor()
-    if Game:getFlag("marcy_joined") then
+    if self:hasMarcy() then
         return ColorUtils.unpackColor({ 0, 1, 1 })
     end
     return super.getAssistColor(self)
@@ -282,12 +350,12 @@ function character:getGameOverMessage(main)
 end
 
 function character:getTVName()
-    if Game:getFlag("marcy_joined") then return "J+M" end
+    if self:hasMarcy() then return "J+M" end
     return "JAM"
 end
 
 function character:canAutohealSwoon()
-    return Game:getFlag("marcy_joined", false)
+    return self:hasMarcy()
 end
 
 function character:autoHealSwoonAmount()
