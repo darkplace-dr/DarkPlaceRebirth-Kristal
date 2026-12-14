@@ -147,11 +147,11 @@ end
 function character:getTitle()
     local karma = self:getFlag("karma")
     if karma <= -100 then
-        return "LV" .. self.level .. " Protagonist\nGets stronger\nat all costs."
+        return "LV" .. Game.fountain_level .. " Protagonist\nGets stronger\nat all costs."
     elseif karma >= 100 then
-        return "LV" .. self.level .. " Protagonist\nSpares their foes\nusing many ACTs."
+        return "LV" .. Game.fountain_level .. " Protagonist\nSpares their foes\nusing many ACTs."
     else
-        return "LV" .. self.level .. " Protagonist\nLeads in battle\nusing many ACTs."
+        return "LV" .. Game.fountain_level .. " Protagonist\nLeads in battle\nusing many ACTs."
     end
 end
 
