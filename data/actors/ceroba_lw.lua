@@ -95,6 +95,13 @@ function actor:init()
     self.animated_alert = true
 end
 
+function actor:getPortraitOffset()
+    if Game.battle ~= nil and Game.battle.light then
+        return -9, -2
+    end
+    return unpack(self.portrait_offset)
+end
+
 function actor:onTextSound()
     Assets.stopAndPlaySound("voice/ceroba")
     return true
