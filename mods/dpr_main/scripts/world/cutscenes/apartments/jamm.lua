@@ -177,7 +177,7 @@ return {
 					cutscene:showNametag("Jamm")
 					cutscene:text("* Aren't you a bit too old to hang out with a bunch of teenagers?", "suspicious", "jamm")
 					cutscene:showNametag("Ceroba")
-					cutscene:text("* I sort of got pulled in the group after a...", "nervous_smile_closed", "ceroba")
+					cutscene:text("* I sort of got pulled in the group after a...", "muttering", "ceroba")
 					cutscene:text("* Certain incident...[wait:5] At my old house...", "nervous_smile", "ceroba")
 					cutscene:showNametag("Jamm")
 					cutscene:text("* Did they break in there!?", "shocked", "jamm")
