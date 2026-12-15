@@ -317,7 +317,11 @@ end
 
 ---@return boolean
 function Music:isPlaying()
-    return self.started
+    -- TODO: figure out why self.started never sets itself to false once the music is done
+    if self.source then
+        return self.source:isPlaying()
+    end
+    return false
 end
 
 ---@return boolean
