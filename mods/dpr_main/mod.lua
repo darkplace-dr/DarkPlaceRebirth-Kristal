@@ -1035,64 +1035,6 @@ function Mod:makeSpellsMissAgainstJackenstein()
             return orig(self, user, target)
         end
     end)
-    local spell = Registry.getSpell("multiflare")
-    HookSystem.hook(spell, "onCast", function (orig, self, user, target)
-        Game.battle:incTemp(12)
-        
-        user:setAnimation("battle/multiflare")
-
-        Game.battle.timer:after(1/4, function()
-            for i = 1, 10, 1 do
-                Game.battle.timer:after((i * 0.15), function()
-                    if #Game.battle:getActiveEnemies() >= 1 then
-                        target = Game.battle:getActiveEnemies()[love.math.random(1,#Game.battle:getActiveEnemies())]
-
-                        if target.id == "darkclone/brenda" then
-                            local skillknow = false
-                            for _, v in ipairs(target.usedskills) do
-                                if v == "multiflare" then
-                                    skillknow = true
-                                end
-                            end
-                            if skillknow == false then
-                                table.insert(target.usedskills, "multiflare")
-                            end
-                            if target.powder then
-                                target.defense = Game:getPartyMember("brenda"):getStat("defense") + Game:getPartyMember("brenda"):getStat("magic") / 2
-                                target.powder_immunity = true
-                            end
-                        end
-
-                        Assets.playSound("noise")
-                        local x, y = user:getRelativePos(user.width, user.height/2 - 4, Game.battle)
-                        local tx, ty = target:getRelativePos(target.width/2, target.height/2, Game.battle)
-                        if Game.battle.encounter.is_jackenstein then
-                            ty = ty - 60
-                        end
-                        local flare = MultiFlareFireball(x, y, tx, ty, function(miss)
-                            if miss    then
-                                target:hurt(0, user)
-                            else
-                                local damage = self:getDamage(user, target)
-                                target:hurt(damage, user)
-                                if target.powder then
-                                    Assets.playSound("bomb")
-                                end
-                            end
-                        end)
-                        flare.layer = BATTLE_LAYERS["above_ui"]
-                        Game.battle:addChild(flare)
-                    end
-                end)
-            end
-        end)
-
-        Game.battle.timer:after(3, function()
-            Game.battle:finishActionBy(user)
-        end)
-
-        return false
-    end)
     local spell = Registry.getSpell("starshot")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         local targetX, targetY = target:getRelativePos(target.width/2, target.height/2, Game.battle)
