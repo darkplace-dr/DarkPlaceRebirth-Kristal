@@ -1,6 +1,6 @@
-local raoulias, super = Class(EnemyBattler)
+local Raoulias, super = Class(EnemyBattler)
 
-function raoulias:init()
+function Raoulias:init()
     super.init(self)
 
     self.name = "Raoulias"
@@ -30,15 +30,16 @@ function raoulias:init()
         "*whistle* *whistle*",
     }
 
-    self.check = "AT 8 DF 0\n* allan please add details."
+    self.check = "This whistling spirit moves with the ever-changing wind."
 
     self.text = {
-        "* Raoulias whistles to it's heart's content.",
-        "* The power of air is\nin the air.",
+        "* Raoulias whistles to its own content.",
+        "* The power of air fills... the air.",
         "* Smells like grass.",
     }
 
-    self.low_health_text = "* The dummy looks like it's\nabout to fall over."
+    self.low_health_text = "* Raoulias is having trouble whistling."
+	self.spareable_text = "* Raoulias flows through the air happily."
 
     -- Register act called "Smile"
     self:registerAct("Smile")
@@ -55,7 +56,7 @@ function raoulias:init()
     }
 end
 
-function raoulias:onAct(battler, name)
+function Raoulias:onAct(battler, name)
     if name == "Smile" then
         -- Give the enemy 100% mercy
         self:addMercy(100)
@@ -96,4 +97,4 @@ function raoulias:onAct(battler, name)
     return super.onAct(self, battler, name)
 end
 
-return raoulias
+return Raoulias

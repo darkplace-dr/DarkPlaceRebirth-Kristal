@@ -20,6 +20,32 @@ function Mod:init()
 
     self:makeSpellsMissAgainstJackenstein()
 	self:doKikkyWorldHooks()
+	self:createEvents()
+end
+
+function Mod:createEvents()
+    --Verlet Rope
+    Game:registerEvent("verlet_rope", function(data)
+        return VerletRope(data)
+    end)
+end
+
+function Mod:preUpdate()
+    if Game.world then
+		for _, obj in ipairs(Game.world.children) do
+			if obj and obj.active and obj.preUpdate then
+				obj:preUpdate()
+			end
+		end
+	end
+end
+
+function Mod:postUpdate()
+	for _, obj in ipairs(Game.world.children) do
+		if obj and obj.active and obj.postUpdate then
+			obj:postUpdate()
+		end
+	end
 end
 
 function Mod:postInit(new_file)
@@ -1322,5 +1348,16 @@ function Mod:getPartyNPCProperties(map, pm_id)
         end
     elseif map.id == "floor2/dev/dance" then
         return { cutscene = "danceroom." .. pm_id, animation = "dance" }
+    end
+end
+
+function Mod:c4lCreateFilterFX(type, properties)
+    local fxtype = (type or "hsv"):lower()
+    if fxtype == "hsv" then
+        return HSVShiftFX()
+    elseif fxtype == "blue_glows" then
+        return ShaderFX("blue_glows")
+    elseif fxtype == "prophecyscroll" then
+        return ProphecyScrollFX()
     end
 end

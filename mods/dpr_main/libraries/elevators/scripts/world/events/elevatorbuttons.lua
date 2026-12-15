@@ -94,6 +94,10 @@ function ElevatorButtons:confirmModSwitch(floor, mod)
         return
     end
 
+	if Assets.isLoading() then
+		cutscene:text("* (It's probably best if you wait for reality to finish loading first.)")
+		return
+	end
 
     local has_dess = cutscene:getCharacter("dess") ~= nil
     cutscene:text("* Your "

@@ -1588,7 +1588,7 @@ local cliffside = {
                 cutscene:text("* (The note is scratched up and hard to read,[wait:5] but you could just barely make it out.)")
                 cutscene:text("* (Warp Bin...[wait:10] enter code...[wait:10] transport to destination...)")
                 cutscene:text("* (There also seems to be a list of codes as well,[wait:5] but all the codes are scratched out.)")
-                cutscene:text("* (Save for \"THETOWER\"...)")
+                cutscene:text("* (Save for \"INFINITY\"...)")
                 cutscene:showNametag("Hero")
                 cutscene:text("* Alright,[wait:5] I think I know how to use this.", "happy", "hero")
                 cutscene:showNametag("Susie")
@@ -1614,7 +1614,7 @@ local cliffside = {
     end
 
     local action_raw = cutscene:getUserText(8, "warpbin")
-    if action_raw == "THETOWER" then
+    if action_raw == "INFINITY" then
         cutscene:wait(0.2)
         Game.world.music:stop()
         -- Hell naw is this the only way to stop all sounds?
@@ -1625,7 +1625,7 @@ local cliffside = {
         cutscene:playSound("impact")
 
         cutscene:wait(1)
-        cutscene:loadMap("main_outdoors/tower_outside")
+        cutscene:loadMap("main_outdoors/tower_outskirts_start")
         cutscene:fadeIn(0.25)
     else
         if not Game:getFlag("warpbin_tutorial_wrongcount") then
@@ -1650,7 +1650,7 @@ local cliffside = {
             cutscene:showNametag("Hero")
             cutscene:text("* ("..Game.save_name..",[wait:5] could you actually put in the right code?)", "suspicious", "hero")
         elseif Game:getFlag("warpbin_tutorial_wrongcount") >= 5 then
-            cutscene:text("* (You recalled that the only visible code was \"THETOWER\"...)")
+            cutscene:text("* (You recalled that the only visible code was \"INFINITY\"...)")
         end
         cutscene:hideNametag()
     end

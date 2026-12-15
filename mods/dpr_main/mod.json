@@ -149,6 +149,7 @@
         "chapter4lib": {},
         "offseteditor": {},
         "lz3d": {},
+        "featherfall": {},
         "kristal": {
             "growStronger": true,
 			"newShopSpaceUI": true,
