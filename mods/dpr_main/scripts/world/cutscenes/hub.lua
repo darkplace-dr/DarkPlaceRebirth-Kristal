@@ -964,11 +964,9 @@ local hub = {
         Assets.playSound("ui_select")
         cutscene:wait(0.1)
 
-        local music_assets = Assets.data.music
-
         local track_names = {}
 
-        for track_name, _ in pairs(music_assets) do
+        for track_name, _ in Assets.iterate("music") do
             if not StringUtils.startsWith(track_name, "voiceover/") then
                 table.insert(track_names, track_name)
             end

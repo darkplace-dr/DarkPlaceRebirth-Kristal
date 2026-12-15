@@ -43,11 +43,11 @@ return {
 				cutscene:text("* Dark World are...[wait:5] Peculiar.", "alt", "ceroba")
 				cutscene:text("* My magic works much easier here,[wait:5] and...", "closed_eyes", "ceroba")
 				cutscene:text("* This new outfit...[wait:5] Dark Fountains...[wait:5] The Prophecy...", "neutral", "ceroba")
-				cutscene:text("* ...[wait:5] the Knight.[wait:5] The Roaring.[wait:5] The world instability.", "dissapproving", "ceroba")
+				cutscene:text("* ...[wait:5] the Knight.[wait:5] The Roaring.[wait:5] The world instability.", "disapproving", "ceroba")
 				cutscene:text("* It truly feels like a different world.", "alt", "ceroba")
 			elseif thoughts == 2 then
 				cutscene:text("* I wonder how Kanako is...", "alt", "ceroba")
-				cutscene:text("* Can't even call her from here,[wait:5] since my phone...", "dissapproving", "ceroba")
+				cutscene:text("* Can't even call her from here,[wait:5] since my phone...", "disapproving", "ceroba")
 				cutscene:text("* Well,[wait:5] doesn't exactly work in this world.", "muttering", "ceroba")
 				cutscene:text("* But I'm sure she's having fun with Star right now...", "smile", "ceroba")
 				cutscene:text("* Hope they don't go making her learn how to shoot or anything.", "suspicious", "ceroba")

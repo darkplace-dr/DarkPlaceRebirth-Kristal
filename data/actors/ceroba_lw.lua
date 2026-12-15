@@ -20,6 +20,8 @@ function actor:init()
     self.voice = "ceroba"
     self.portrait_path = "face/ceroba"
     self.portrait_offset = { -19, -9 }
+    self.portrait_offset_top = { 0, -4 }
+    self.portrait_play_speed = 1 / 6
 
     self.can_blush = false
 
@@ -80,15 +82,24 @@ function actor:init()
         ["unguard"] = { -17, -11 },
     }
 
+    self.default_portrait_size = { 1, 1 }
+    self.reaction_portrait_size = { 0.5, 0.5 }
+
     self.taunt_sprites = { "cool", "the_roba" }
 
     self.shiny_id = "ceroba"
 
     self.running_sprites = true
-
     self.directional_talking = true
 
     self.animated_alert = true
+end
+
+function actor:getPortraitOffset()
+    if Game.battle ~= nil and Game.battle.light then
+        return -9, -2
+    end
+    return unpack(self.portrait_offset)
 end
 
 function actor:onTextSound()

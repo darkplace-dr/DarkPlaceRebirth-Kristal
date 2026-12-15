@@ -191,7 +191,7 @@ return{
                         cutscene:text("* And...[wait:10] to prevent that dark future...", "shaded_neutral", "jamm")
                         cutscene:hideNametag()
                         cutscene:wait(2)
-                        if Game:getFlag("marcy_joined") then
+                        if Game:getPartyMember("jamm"):hasMarcy() then
                             cutscene:showNametag("Marcy")
                             cutscene:text("* ...What do you mean,[wait:5] papa?", "confused", "marcy")
                         else
@@ -202,7 +202,7 @@ return{
                         cutscene:text("* D-don't worry about it...", "speechless_smile", "jamm")
                         cutscene:text("* (Can't tell anyone about that...)", "nervous_left", "jamm")
                         cutscene:text("* It's just...[wait:10] we don't know what the Knight will do,[wait:5] haha...", "nervous_left", "jamm")
-                        if Game:getFlag("marcy_joined") then
+                        if Game:getPartyMember("jamm"):hasMarcy() then
                             cutscene:showNametag("Marcy")
                             cutscene:text("* Marcy gets that...[react:1]", "neutral", "marcy", {reactions={
                                 {"Close one...", 160, 61, "speechless", "jamm"},

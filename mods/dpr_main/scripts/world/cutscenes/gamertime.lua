@@ -37,7 +37,7 @@ return {
                         cutscene:text("* ...", "neutral_side", "susie")
                         cutscene:text("* Anyone other than her?", "annoyed", "susie")
                     end
-			    	if Game:getFlag("marcy_joined") and cutscene:getCharacter("jamm") then
+			    	if Game:getPartyMember("jamm"):hasMarcy() and cutscene:getCharacter("jamm") then
 			    		cutscene:showNametag("Marcy")
 			    		cutscene:text("* Can Marcy play,[wait:5] papa?", "neutral", "marcy")
 
@@ -68,7 +68,7 @@ return {
                         cutscene:showNametag("Dess")
                         cutscene:text("* This is literally George Orwell's 1984", "angry", "dess")
                     end
-			    	if Game:getFlag("marcy_joined") and cutscene:getCharacter("jamm") then
+			    	if Game:getPartyMember("jamm"):hasMarcy() and cutscene:getCharacter("jamm") then
 			    		cutscene:showNametag("Marcy")
 			    		cutscene:text("* Can Marcy play,[wait:5] papa?", "neutral", "marcy")
 

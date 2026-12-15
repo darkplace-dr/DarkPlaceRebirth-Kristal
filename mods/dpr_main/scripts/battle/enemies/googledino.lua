@@ -65,7 +65,7 @@ function GoogleDino:onShortAct(battler, name)
         elseif battler.chara.id == "brenda" then
             return "* Brenda did an epic noscope!"
         elseif battler.chara.id == "jamm" then
-			if Game:getFlag("marcy_joined") then
+			if battler.chara:hasMarcy() then
 				return "* Marcy jumped onto Jamm's head!"
 			end
             return "* Jamm slinged a rock at a cactus!"
@@ -129,7 +129,7 @@ function GoogleDino:onAct(battler, name)
         elseif battler.chara.id == "jamm" then
             --S-Action text
             self:addMercy(5)
-			if Game:getFlag("marcy_joined") then
+			if battler.chara:hasMarcy() then
 				return "* Marcy jumped onto Jamm's head.\n* The Dino is encouraged!"
 			end
             return "* Jamm slinged a rock at a distant cactus.\n* The Dino is grateful!"

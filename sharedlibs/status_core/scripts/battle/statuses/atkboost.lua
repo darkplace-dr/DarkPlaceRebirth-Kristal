@@ -22,4 +22,10 @@ function ATKBoost:applyStatModifier(stat, value)
     return value
 end
 
+function ATKBoost:onMerge(battler, new)
+	if new[1] > self.amplifier then
+		self.amplifier = new[1]
+	end
+end
+
 return ATKBoost

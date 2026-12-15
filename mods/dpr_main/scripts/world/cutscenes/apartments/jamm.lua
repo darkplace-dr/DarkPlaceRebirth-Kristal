@@ -177,7 +177,7 @@ return {
 					cutscene:showNametag("Jamm")
 					cutscene:text("* Aren't you a bit too old to hang out with a bunch of teenagers?", "suspicious", "jamm")
 					cutscene:showNametag("Ceroba")
-					cutscene:text("* I sort of got pulled in the group after a...", "nervous_smile_closed", "ceroba")
+					cutscene:text("* I sort of got pulled in the group after a...", "muttering", "ceroba")
 					cutscene:text("* Certain incident...[wait:5] At my old house...", "nervous_smile", "ceroba")
 					cutscene:showNametag("Jamm")
 					cutscene:text("* Did they break in there!?", "shocked", "jamm")
@@ -302,54 +302,30 @@ return {
 			cutscene:hideNametag()
 		end
 	end,
-	
+
 	marcy_bed = function(cutscene, event)
 		cutscene:text("* Marcy's bed.[wait:10]\n* The mattress is very soft.")
-		if Game:hasPartyMember("jamm") and Game:getFlag("marcy_joined") then
-			cutscene:walkToSpeed(Game.world.player, "moveto_marcy", 4, "up", true)
+		if Game:hasPartyMember("jamm") and Game:getPartyMember("jamm"):hasMarcy() then
+			cutscene:walkToSpeed(Game.world.player, 390, 290, 4, "up", true)
 			cutscene:text("* (Put Marcy down?)")
-			if cutscene:choicer({"Yes", "No"}) == 1 then
-				local marcy = NPC("marcy", 548, 192, {cutscene="apartments/jamm.marcy"})
-				Game.world:spawnObject(marcy)
-				
-				local id = 0
-				for k,v in ipairs(Game.party) do
-					if v.id == "jamm" then
-						id = k
-					end
-				end
-
-				if id == 1 then
-					Game.world.player:setActor("jamm")
-				elseif id >= 0 then
-					Game.world.followers[id-1]:setActor("jamm")
-				end
-				Game:getPartyMember("jamm"):setActor("jamm")
-				Game:getPartyMember("jamm"):setLightActor("jamm_lw")
-				Game:getPartyMember("jamm"):setDarkTransitionActor("jamm_dark_transition")
-				Game:getPartyMember("jamm").menu_icon = "party/jamm/head"
-				Game:getPartyMember("jamm").head_icons = "party/jamm/icon"
-				Game:getPartyMember("jamm").name_sprite = "party/jamm/name"
-				Game:getPartyMember("jamm"):increaseStat("attack", 8)
-				Game:getPartyMember("jamm"):increaseStat("defense", 5)
-				Game:getPartyMember("jamm").has_act = false
-				Game:setFlag("jamm_canact", false)
-				Game:setFlag("marcy_joined", false)
+			if cutscene:choicer({ "Yes", "No" }) == 1 then
+				Game.world:spawnNPC("marcy", 390, 250, { cutscene = "apartments/jamm.marcy" })
+				Game:getPartyMember("jamm"):toggleMarcy(false)
 			end
 		else
 			local susie = cutscene:getCharacter("susie")
-		
+
 			cutscene:showNametag("Marcy")
 			cutscene:text("* Um.[wait:5].[wait:5].[wait:5] Excuse Marcy.[wait:5].[wait:5].", "neutral", "marcy")
 			cutscene:text("* But what are you doing with Marcy's bed?", "neutral", "marcy")
-			
+
 			if susie then
 				cutscene:showNametag("Susie")
 				cutscene:text("* We're raiding it for crumbs.", "smile", "susie")
-				
+
 				cutscene:showNametag("Marcy")
 				cutscene:text("* Wh-what!?", "surprised", "marcy")
-				
+
 				if Game:hasPartyMember("jamm") then
 					cutscene:showNametag("Jamm")
 					cutscene:text("Susie!", "determined", "jamm")
@@ -358,11 +334,11 @@ return {
 			cutscene:hideNametag()
 		end
 	end,
-	
+
 	marcy_desk = function(cutscene, event)
 		cutscene:text("* Marcy's bedside table.[wait:10]\n* She keeps it empty.")
 	end,
-	
+
 	marcy_closet = function(cutscene, event)
 		cutscene:text("* It's Marcy's walk-in closet.")
         if Game:getFlag("jamm_closet_available") and not Game:hasPartyMember("jamm") then
@@ -613,28 +589,7 @@ return {
 						cutscene:text("* (Take Marcy out with you?)")
 						if cutscene:choicer({"Yes", "No"}) == 1 then
 							Game.world:getCharacter("marcy"):remove()
-							local id = 0
-							for k,v in ipairs(Game.party) do
-								if v.id == "jamm" then
-									id = k
-								end
-							end
-							if id == 1 then
-								Game.world.player:setActor("jammarcy")
-							elseif id >= 0 then
-								Game.world.followers[id-1]:setActor("jammarcy")
-							end
-							Game:getPartyMember("jamm"):setActor("jammarcy")
-							Game:getPartyMember("jamm"):setLightActor("jammarcy_light")
-							Game:getPartyMember("jamm"):setDarkTransitionActor("jammarcy_dark_transition")
-							Game:getPartyMember("jamm").menu_icon = "party/jamm/withmarcy/head"
-							Game:getPartyMember("jamm").head_icons = "party/jamm/withmarcy/icon"
-							Game:getPartyMember("jamm").name_sprite = "party/jamm/withmarcy/name"
-							Game:getPartyMember("jamm"):increaseStat("attack", -8)
-							Game:getPartyMember("jamm"):increaseStat("defense", -5)
-							Game:getPartyMember("jamm").has_act = true
-							Game:setFlag("jamm_canact", true)
-							Game:setFlag("marcy_joined", true)
+							Game:getPartyMember("jamm"):toggleMarcy(true)
 						end
 					end
 				end
