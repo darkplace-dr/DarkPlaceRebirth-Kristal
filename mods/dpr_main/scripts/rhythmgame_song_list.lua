@@ -89,5 +89,19 @@ return {
 	composer = "Toby Fox",
 	released = "2025",
 	chart = "DELTARUNE Chapter 3",
+  },
+  {
+    name = "Rude Buster (Vapor)",
+    song = "vaporbuster",
+	preview_song = "rhythm_preview/battle",
+	preview_bpm = 140,
+	preview_sig = 4,
+	locked = false,
+	scores = {14500, 18000, 22000, 25000, 28000},
+	score_flag_name = "VaporBuster",
+	unlock_flag = "",
+	composer = "Toby Fox",
+	released = "2025",
+	chart = "DELTARUNE Chapter 3",
   },]]
 }

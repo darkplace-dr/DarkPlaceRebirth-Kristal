@@ -544,7 +544,7 @@ return {
                 cutscene:textTagged("* Nice try,[wait:5] I'm not falling for that.", "condescending", "dess")
             end
         else
-            cutscene:textTagged("* Oh shit!", "wtf_b")
+            cutscene:textTagged("* Oh shit!", "wtf_b", "dess")
         end
         mimicTwitch(10)
 
@@ -619,11 +619,11 @@ return {
         end
 
         cutscene:textTagged("* Look man.", "condescending", "dess")
-        cutscene:textTagged("* That's no reason to go\nall 'boss-fightey\nstartey' on us.", "eyebrow", "dess")
+        cutscene:textTagged("* That's no reason to go\nall \"boss-fightey\nstartey\" on us.", "eyebrow", "dess")
 
         cutscene:textTagged("* What I'm saying is...", nil, boss, whodis)
-        cutscene:textTagged("* It's exhausting,[wait:6] 'Dess'.[wait:10]\n* I'm just a bossfight,[wait:6] I can't change that.", nil, boss, whodis)
-        cutscene:textTagged("* But what I *can* do is talk.[wait:10]\n* So all I really have to say is...", nil, boss, whodis)
+        cutscene:textTagged("* It's exhausting,[wait:5] \"Dess\".[wait:10]\n* I'm just a bossfight,[wait:4] I can't change that.", nil, boss, whodis)
+        cutscene:textTagged("* But what I CAN do is talk.[wait:10]\n* So all I really have to say is...", nil, boss, whodis)
 
         if Game:isDessMode() then
             cutscene:text("[noskip]* Happy new year,[wait:6] 199-", nil, nil, { auto = true })
