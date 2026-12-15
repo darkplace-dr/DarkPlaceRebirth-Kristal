@@ -19,6 +19,11 @@ function badge:init()
 end
 
 function badge:update(equipped)
+    if equipped and Game.tension >= 1 and not (Game.battle) then
+        Game.tension = Game.tension -1
+        local number = math.random(1, #Game.party)
+        Game.party[number].health = math.min(Game.party[number].health + 1, Game.party[number].stats.health)
+    end
     if equipped and Game.battle and Game.tension >= 1 then
         local state = Game.battle.state
         if state == "DEFENDING" or state == "DEFENDINGBEGIN" or state == "ENEMYDIALOGUE" or state == "DEFENDINGEND" then

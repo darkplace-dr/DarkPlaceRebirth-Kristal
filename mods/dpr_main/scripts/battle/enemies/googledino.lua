@@ -19,6 +19,12 @@ function GoogleDino:init()
     self.milestone = true
 	self.boss = true
 
+    self.resistances = {
+        FIRE = 0.5,
+        ICE = 1.5,
+        STAR = 0.2,
+    }
+
 
     self.waves = {
         "googledino/runner"

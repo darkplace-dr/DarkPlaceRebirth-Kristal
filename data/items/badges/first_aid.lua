@@ -19,11 +19,20 @@ function badge:init()
 end
 
 function badge:update(equipped)
-    if equipped and Game:hasPartyMember("hero") and not Game:getPartyMember("hero"):hasSpell("first_aid") then
-        Game:getPartyMember("hero"):addSpell("first_aid")
+    if equipped and Game:hasPartyMember("hero") then
+        if Game:getBadgeEquipped("persist") then
+            if not Game:getPartyMember("hero"):hasSpell("persist_aid") then
+                Game:getPartyMember("hero"):addSpell("persist_aid")
+            end
+        else
+            if not Game:getPartyMember("hero"):hasSpell("first_aid") then
+                Game:getPartyMember("hero"):addSpell("first_aid")
+            end
+        end
     end
     if not equipped and Game:hasPartyMember("hero") and Game:getPartyMember("hero"):hasSpell("first_aid") then
         Game:getPartyMember("hero"):removeSpell("first_aid")
+        Game:getPartyMember("hero"):removeSpell("persist_aid")
     end
 end
 
