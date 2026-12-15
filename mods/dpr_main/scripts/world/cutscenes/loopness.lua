@@ -96,7 +96,7 @@ aircon1 = function(cutscene,event)
         "No",
         })
         if  choicer == 1 then
-        cutscene:mapTransition("doorsroom", "door3")
+        cutscene:mapTransition("floor1/doorsroom", "door3")
         else
         cutscene:text("* You sigh in relief.")
         end
