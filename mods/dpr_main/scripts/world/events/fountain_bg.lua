@@ -4,11 +4,13 @@ function fountain_bg:init(data)
 
     self.fountain = Sprite("world/bg/fountain_bg")
     self.fountain:play(0.2, true)
+	self.fountain:setScale(2)
     self:addChild(self.fountain)
 
-    self.parallax_y = 0.25/2
+    self.parallax_x = 0
+    self.parallax_y = 0.1
 
-    self.texture_cloud = Assets.getTexture("kristal/options_clouds1")
+    self.texture_cloud = Assets.getTexture("kristal/options_clouds3")
 
 
     self.fountain.wrap_texture_y = true
@@ -18,7 +20,6 @@ function fountain_bg:init(data)
     self.spacing = 0
     
     self.spacing = 0.75
-
 end
 
 
@@ -53,7 +54,8 @@ function fountain_bg:draw()
 
     Draw.setColor(1, 1, 1, 1)
 
-    local floored = self.floored or Game.world.player.y
+    local parallax_x = Game.world.camera.x - SCREEN_WIDTH/2
+    local parallax_y = self.floored or Game.world.camera.y - SCREEN_HEIGHT/2
 
     for i = 1, 12 do
 
@@ -68,7 +70,10 @@ function fountain_bg:draw()
 
         local gex = self.timer*2
         if i % 2 == 0 then gex = 0 end
-        Draw.drawWrapped(self.texture_cloud, true, false, (self.timer - gex) * i , (10*(i/self.spacing)) + 20 + floored/10, 0, scale, scale)
+		love.graphics.push()
+		love.graphics.origin()
+		Draw.drawWrapped(self.texture_cloud, true, false, ((self.timer - gex) - (parallax_x*0.1)) * i, self.y + (10*(i/self.spacing)) + 20 - ((parallax_y*0.0125)*(i*0.1)), 0, scale, scale)
+		love.graphics.pop()
     end
 
 end

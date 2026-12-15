@@ -576,6 +576,10 @@ return {
     end,
 
     brenda = function(cutscene, event)
+		if Assets.isLoading() then
+			cutscene:text("* (It's probably best if you wait for reality to finish loading first.)")
+			return
+		end
         local susie = cutscene:getCharacter("susie_lw")
         local jamm = cutscene:getCharacter("jamm_lw")
         local jammarcy = cutscene:getCharacter("jammarcy_light")

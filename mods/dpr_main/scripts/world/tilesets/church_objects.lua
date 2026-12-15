@@ -1,7 +1,7 @@
 return {
-  version = "1.10",
+  version = "1.11",
   luaversion = "5.1",
-  tiledversion = "1.10.2",
+  tiledversion = "1.12.1",
   name = "church_objects",
   class = "",
   tilewidth = 320,
@@ -23,7 +23,7 @@ return {
   },
   properties = {},
   wangsets = {},
-  tilecount = 8,
+  tilecount = 12,
   tiles = {
     {
       id = 0,
@@ -72,6 +72,48 @@ return {
       image = "../../../assets/sprites/world/maps/church/piano.png",
       width = 45,
       height = 33
+    },
+    {
+      id = 8,
+      image = "../../../assets/sprites/world/events/churchcandle/lit_1.png",
+      width = 13,
+      height = 18,
+      animation = {
+        {
+          tileid = 8,
+          duration = 125
+        },
+        {
+          tileid = 9,
+          duration = 125
+        },
+        {
+          tileid = 10,
+          duration = 125
+        },
+        {
+          tileid = 11,
+          duration = 125
+        }
+      }
+    },
+    {
+      id = 9,
+      image = "../../../assets/sprites/world/events/churchcandle/lit_2.png",
+      width = 13,
+      height = 18
+    },
+    {
+      id = 10,
+      image = "../../../assets/sprites/world/events/churchcandle/lit_3.png",
+      width = 13,
+      height = 18
+    },
+    {
+      id = 11,
+      image = "../../../assets/sprites/world/events/churchcandle/lit_4.png",
+      width = 13,
+      height = 18
     }
   }
 }

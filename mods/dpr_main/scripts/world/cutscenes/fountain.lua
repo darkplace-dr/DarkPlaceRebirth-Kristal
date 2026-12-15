@@ -2,6 +2,10 @@
 -- WIP cutscene, polish later
 ---@param cutscene WorldCutscene
 return function(cutscene)
+	if Assets.isLoading() then
+		cutscene:text("* (It's probably best if you wait for reality to finish loading first.)")
+		return
+	end
     local fountain = Game.world:getEvent("darkfountain")
     Kristal.hideBorder(1)
     

@@ -1,11 +1,11 @@
 return {
-  version = "1.10",
+  version = "1.11",
   luaversion = "5.1",
-  tiledversion = "1.10.2",
+  tiledversion = "1.12.1",
   name = "other-objects",
   class = "",
   tilewidth = 57,
-  tileheight = 70,
+  tileheight = 900,
   spacing = 0,
   margin = 0,
   columns = 0,
@@ -23,7 +23,7 @@ return {
   },
   properties = {},
   wangsets = {},
-  tilecount = 5,
+  tilecount = 6,
   tiles = {
     {
       id = 0,
@@ -54,6 +54,12 @@ return {
       image = "../../../assets/sprites/world/events/sign.png",
       width = 20,
       height = 20
+    },
+    {
+      id = 5,
+      image = "../../../assets/sprites/world/maps/church/gradient.png",
+      width = 20,
+      height = 900
     }
   }
 }

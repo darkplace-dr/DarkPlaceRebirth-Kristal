@@ -434,6 +434,7 @@ function Assets.update()
         Kristal.Overlay.setLoading(true)
     elseif Kristal.Loader.waiting == 0 then
         Kristal.Loader.message = ""
+		Kristal.Overlay.setLoadBarProgress(1, true)
         Kristal.Overlay.setLoading(false)
     end
 end

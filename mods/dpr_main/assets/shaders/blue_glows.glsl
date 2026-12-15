@@ -39,7 +39,11 @@ vec4 effect(vec4 color, Image texture, vec2 uv, vec2 screen_coords)
 
     float redDominance = base.r - max(base.g, base.b);
 
-    float redMask = smoothstep(0.18, 0.42, redDominance);
+    float redMask = smoothstep(0.45, 0.70, redDominance);
+
+    float redSaturation = base.r - min(base.g, base.b);
+    
+    redMask *= smoothstep(0.50, 0.75, redSaturation);
 
     vec3 redColor = vec3(0.85, 0.025, 0.06) * (0.55 + brightness * 0.45);
 

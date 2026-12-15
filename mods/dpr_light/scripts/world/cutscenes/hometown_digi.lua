@@ -263,6 +263,10 @@ return {
     end,
 
     computer = function(cutscene, event)
+		if Assets.isLoading() then
+			cutscene:text("* (It's probably best if you wait for reality to finish loading first.)")
+			return
+		end
         local hero = cutscene:getCharacter("hero_lw")
         local susie = cutscene:getCharacter("susie_lw")
         local noelle = cutscene:getCharacter("noelle_lw")
