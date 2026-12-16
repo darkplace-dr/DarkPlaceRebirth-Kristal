@@ -7,6 +7,7 @@ function Debug:enter(previous, save)
     self.stage = Stage()
 
     self.save_data = save
+    self.new_file = self.save_data.playtime < 0.1 and self.save_data.room_id == "nothing"
 
     local _NOTHING = function(...) return true end
 
@@ -77,7 +78,13 @@ function Debug:leave()
         Kristal.loadMod(self.save_data.mod, self.save_data.save_id, self.save_data.name, function ()
             if Kristal.preInitMod(self.save_data.mod) then
                 Kristal.setDesiredWindowTitleAndIcon()
-                Kristal.setState("Game", self.save_data)
+                if not self.new_file then
+                    Kristal.setState("Game", self.save_data)
+                else
+                    -- Discard the save data if it came from a new playthrough
+                    -- This allows the Gaster cutscene to plays out normally
+                    Kristal.setState("Game")
+                end
             end
         end)
     end)
