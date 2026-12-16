@@ -456,7 +456,11 @@ local cliffside = {
 
         local gus = cutscene:getCharacter("gus")
 
+        Assets.playSound("noise")
+        Assets.playSound("wing")
         gus:setAnimation("idle")
+        gus:shake(4)
+
         cutscene:textTagged("* HEEEEY THERE,[wait:5] LIL' BUDDY!", nil, gus, { nametag = "???" })
         cutscene:textTagged("* NAME'S GUS.\n[wait:5]* [color:yellow]fun[color:reset] GUS!", nil, gus)
         cutscene:textTagged("* AND I'M 'ERE TO TELL YA 'BOUT HOW MUCH [color:yellow]fun[color:reset] YOU'LL HAVE ON THIS 'ERE ADVENTURE!", nil, gus)
@@ -465,6 +469,7 @@ local cliffside = {
         local FUN = Game:getFlag("FUN")
         local prime = isPrime(FUN)
         cutscene:textTagged("* THE AMOUNT OF [color:yellow]fun[color:reset] YOU'LL HAVE WILL BE [color:yellow]"..FUN.."%[color:reset]!", nil, gus)
+        
         if FUN >= 0 and FUN <= 20 then
             gus:setSprite("asleep")
             cutscene:textTagged("* OOF... [wait:5]\n* PRETTY LOW PERCENTAGE THERE.", nil, gus)
@@ -477,7 +482,7 @@ local cliffside = {
             end
         elseif prime and not FUN == 67 then
             -- Note the fact that nothing tells you that you got this. Isn't that such great game design?
-            cutscene:textTagged("* HEEEY, S'POSE THAT MEANS IT'S PRIME TIME TO HAVE SUM [color:yellow]fun[color:reset], HUH?", nul, gus)
+            cutscene:textTagged("* HEEEY, S'POSE THAT MEANS IT'S PRIME TIME TO HAVE SUM [color:yellow]fun[color:reset], HUH?", nil, gus)
             Game.inventory:addItem("the_mushroom_hat_that_increases_the_rate_at_which_you_gain_nightmares")
         elseif FUN >= 21 and FUN <= 40 then
             cutscene:textTagged("* AH!\n * PRETTY DECENT PERCENTAGE!", nil, gus)
@@ -504,11 +509,13 @@ local cliffside = {
                 cutscene:text("[voice:none]* And when it does... you'll see what follows.")
                 cutscene:text("[voice:none]* Consider this as a threat, cruel chance.")
 
+                Assets.playSound("power", 0.8, 0.45)
+                Assets.playSound("power", 0.8, 0.8)
                 Game.party[1].stats.health = 67
                 Game.party[1].health = 67
                 Game.party[1].stats.max_health = 67
                 darkness:remove()
-                Game.world.timer:tween(2.5, Game.world.music, {pitch = 1})
+                Game.world.music:setPitch(1)
             else
                 cutscene:textTagged("* GOOOLLLY!![wait:5]\n* THAT'S A LOTTA [color:yellow]fun[color:reset]!", nil, gus)
                 if FUN >= 60 and FUN <= 69 then
@@ -567,6 +574,7 @@ local cliffside = {
             cutscene:textTagged("* AFTER ALL,[wait:5] THIS WORLD IS FULL INFINITE POSIBILITIES!!", nil, gus)
         end
 
+        -- These lines don't play if
         if FUN ~= 67 then
             cutscene:textTagged("* WELP !\n* THAT'LL BE ALL FROM YER OL' PAL GUS 'ERE!", nil, gus)
             cutscene:textTagged("* CHECK BACK FOR HOW MUCH [color:yellow]fun[color:reset] YOU'LL HAVE THE NEXT TIME!!", nil, gus)
@@ -600,21 +608,22 @@ local cliffside = {
 
         if choicer == 1 then
             if Game.world.player.facing == "up" then
+                local leader_initlayer = Game.world.player:getLayer()
+
 		        cutscene:wait(cutscene:walkTo(Game.world.player, 300, 260, 1))
 		        Game.world.player:setFacing("up")
 		        Game.world.music:pause()
                 cutscene:wait(1)
 
-		        local white_glows = Game.world.map.white_glows
-		        if white_glows then
-                    Game.world.timer:tween(5, white_glows, {alpha = 0})
-                end
-
-                for i,v in ipairs(Game.world.map.tile_layers) do
-                    Game.world.timer:tween(5, Game.world.map.tile_layers[i], {alpha = 0})
-                end
-
                 local leader = Game.world.player
+                leader.layer = leader.layer + 10
+
+                local darkener = Game.world:spawnObject(Rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT))
+                darkener:setParallax(0, 0)
+                darkener.layer = leader.layer - 1
+                darkener.color = {0, 0, 0}
+                darkener.alpha = 0
+
                 local soul = Game.world:spawnObject(UsefountainSoul(leader.x, leader.y - leader.height + 10), "ui")
                 soul.color = Game:getPartyMember(Game.party[1].id).soul_color or {1,0,0}
                 cutscene:playSound("great_shine")
@@ -625,6 +634,7 @@ local cliffside = {
 
                 Game.world.timer:tween(170/30, soul, {y = 160})
                 Game.world.timer:tween(5, crystal.trapped_party_member, {alpha = 0.70})
+                Game.world.timer:tween(5, darkener, {alpha = 0.8})
                 cutscene:wait(5)
                 local rev = Assets.playSound("revival")
                 soul:shine()
@@ -647,26 +657,28 @@ local cliffside = {
                 end
                 cutscene:wait(2)
 		        rev:stop()
-		        if white_glows then
-		            white_glows.alpha = 1
-                end
-                for i,v in ipairs(Game.world.map.tile_layers) do
-                    Game.world.map.tile_layers[i].alpha = 1
-                end
+
 		        soul:remove()
+		        darkener:remove()
                 for i,v in ipairs(flash_parts) do
-                    flash_parts[i]:remove()
+                    flash_parts[i]:fadeOutSpeedAndRemove(0.25)
                 end
+
+                leader.layer = leader_initlayer
 
                 local susie = cutscene:spawnNPC("susie", Game.world.player.x, 180)
                 susie:setSprite("shock_right")
-                crystal.broken = true
-                crystal.spawn_shards = true
+                susie:addFX(ColorMaskFX({1,1,1}, 1), "mask")
+                Game.world.timer:tween(0.5, susie:getFX("mask"), {amount = 0})
+                crystal:breakCrystal()
+                Assets.playSound("explosion_mmx", 0.8, 0.8)
+                Assets.playSound("explosion_mmx", 0.8, 0.5)
 		        Assets.stopSound("kristal_intro")
 
-		        Assets.playSound("glassbreak", 0.4, 0.6)
-		        Assets.playSound("sparkle_glock", 0.5, 0.8)
-		        Assets.playSound("sparkle_glock", 0.5, 0.71)
+                local shockwave = Game.world:spawnObject(ClearBulletsFX(Game.world.player.x, 240))
+                shockwave:setParallax(0, 0)
+                shockwave.alpha = 1.2
+                shockwave.layer = WORLD_LAYERS["top"]
 
 		        susie:shake()
 		        susie.alpha = 1
@@ -1602,58 +1614,59 @@ local cliffside = {
                 cutscene:text("* Nevermind.", "suspicious", "hero")
                 cutscene:hideNametag()
             end
-    -- HUGE NOTE: THIS IS THE UGLIEST OF ALL BUTT UGLY HACKS
-    -- DO NOT DO WHAT I'M DOING, THIS SHOULD BE REPLACED WITH A SPECIAL EVENT INSTEAD OF DOING EVERYTHING IN THIS CUTSCENE
-    -- It is almost 1 AM for me so I can't be bothered to do it myself
-    --                                                                     - NorthernlightBella
-    cutscene:text("* It's the warp bin.")
-    cutscene:text("* Would you like to warp?[wait:10]\n* You only need the code.")
 
-    if cutscene:choicer({"Sure", "Nope"}) == 2 then
-        return
-    end
+            -- HUGE NOTE: THIS IS THE UGLIEST OF ALL BUTT UGLY HACKS
+            -- DO NOT DO WHAT I'M DOING, THIS SHOULD BE REPLACED WITH A SPECIAL EVENT INSTEAD OF DOING EVERYTHING IN THIS CUTSCENE
+            -- It is almost 1 AM for me so I can't be bothered to do it myself
+            --                                                                     - NorthernlightBella
+            cutscene:text("* It's the warp bin.")
+            cutscene:text("* Would you like to warp?[wait:10]\n* You only need the code.")
 
-    local action_raw = cutscene:getUserText(8, "warpbin")
-    if action_raw == "INFINITY" then
-        cutscene:wait(0.2)
-        Game.world.music:stop()
-        -- Hell naw is this the only way to stop all sounds?
-        for key,_ in pairs(Assets.sound_instances) do
-            Assets.stopSound(key, true)
-        end
-        cutscene:fadeOut(0)
-        cutscene:playSound("impact")
+            if cutscene:choicer({"Sure", "Nope"}) == 2 then
+                return
+            end
 
-        cutscene:wait(1)
-        cutscene:loadMap("main_outdoors/tower_outskirts_start")
-        cutscene:fadeIn(0.25)
-    else
-        if not Game:getFlag("warpbin_tutorial_wrongcount") then
-            Game:setFlag("warpbin_tutorial_wrongcount", 1)
-        else
-            Game:addFlag("warpbin_tutorial_wrongcount", 1)
-        end
-        cutscene:text("* (That code didn't seem to work...)")
-        if Game:getFlag("warpbin_tutorial_wrongcount") == 2 then
-            cutscene:showNametag("Susie")
-            cutscene:text("* ...", "shy", "susie")
-        elseif Game:getFlag("warpbin_tutorial_wrongcount") == 3 then
-            cutscene:showNametag("Susie")
-            cutscene:text("* You sure you actually read that note, dude?", "suspicious", "susie")
-            cutscene:showNametag("Hero")
-            cutscene:text("* Yeah of course I did.", "pout", "hero")
-            cutscene:text("* I'm just uh...", "shocked", "hero")
-            cutscene:text("* Having troubles inputing the code,[wait:5] that's all!", "happy", "hero")
-            cutscene:showNametag("Susie")
-            cutscene:text("* ...[wait:5] Right...", "suspicious", "susie")
-        elseif Game:getFlag("warpbin_tutorial_wrongcount") == 4 then
-            cutscene:showNametag("Hero")
-            cutscene:text("* ("..Game.save_name..",[wait:5] could you actually put in the right code?)", "suspicious", "hero")
-        elseif Game:getFlag("warpbin_tutorial_wrongcount") >= 5 then
-            cutscene:text("* (You recalled that the only visible code was \"INFINITY\"...)")
-        end
-        cutscene:hideNametag()
-    end
+            local action_raw = cutscene:getUserText(8, "warpbin")
+            if action_raw == "INFINITY" then
+                cutscene:wait(0.2)
+                Game.world.music:stop()
+                -- Hell naw is this the only way to stop all sounds?
+                for key,_ in pairs(Assets.sound_instances) do
+                    Assets.stopSound(key, true)
+                end
+                cutscene:fadeOut(0)
+                cutscene:playSound("impact")
+
+                cutscene:wait(1)
+                cutscene:loadMap("main_outdoors/tower_outskirts_start")
+                cutscene:fadeIn(0.25)
+            else
+                if not Game:getFlag("warpbin_tutorial_wrongcount") then
+                    Game:setFlag("warpbin_tutorial_wrongcount", 1)
+                else
+                    Game:addFlag("warpbin_tutorial_wrongcount", 1)
+                end
+                cutscene:text("* (That code didn't seem to work...)")
+                if Game:getFlag("warpbin_tutorial_wrongcount") == 2 then
+                    cutscene:showNametag("Susie")
+                    cutscene:text("* ...", "shy", "susie")
+                elseif Game:getFlag("warpbin_tutorial_wrongcount") == 3 then
+                    cutscene:showNametag("Susie")
+                    cutscene:text("* You sure you actually read that note, dude?", "suspicious", "susie")
+                    cutscene:showNametag("Hero")
+                    cutscene:text("* Yeah of course I did.", "pout", "hero")
+                    cutscene:text("* I'm just uh...", "shocked", "hero")
+                    cutscene:text("* Having troubles inputing the code,[wait:5] that's all!", "happy", "hero")
+                    cutscene:showNametag("Susie")
+                    cutscene:text("* ...[wait:5] Right...", "suspicious", "susie")
+                elseif Game:getFlag("warpbin_tutorial_wrongcount") == 4 then
+                    cutscene:showNametag("Hero")
+                    cutscene:text("* ("..Game.save_name..",[wait:5] could you actually put in the right code?)", "suspicious", "hero")
+                elseif Game:getFlag("warpbin_tutorial_wrongcount") >= 5 then
+                    cutscene:text("* (You recalled that the only visible code was \"INFINITY\"...)")
+                end
+                cutscene:hideNametag()
+            end
         else
             cutscene:text("* Error: 2 or more lightners required to activate a broken bin.")
         end

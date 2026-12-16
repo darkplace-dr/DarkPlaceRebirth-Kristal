@@ -28,9 +28,34 @@ function NeoCrystal:init(data)
         self.trapped_party_member.alpha = 0.2
         self:addChild(self.trapped_party_member)
     end
+end
 
-    self.shard = nil
-    self.spawn_shards = false
+function NeoCrystal:breakCrystal()
+    self.broken = true
+
+    Assets.playSound("glassbreak", 0.4, 0.6)
+    Assets.playSound("sparkle_glock", 0.5, 0.8)
+    Assets.playSound("sparkle_glock", 0.5, 0.71)
+
+    for i = 0, 24-1 do
+        local shard = Sprite("world/events/neocrystal/shard", self.width/2, self.height/2)
+        shard.layer = 800
+        shard:setFrame(TableUtils.pick{1, 2})
+        shard.physics.direction = math.rad(MathUtils.random(360))
+        shard:setScale(1)
+        shard:setOrigin(0.5)
+
+        shard.rotation = math.rad(MathUtils.random(360))
+        shard.graphics.spin = 0.15
+        shard.physics.speed = love.math.random(2, 4)
+        shard.physics.gravity = 0.2
+        shard.alpha = 4
+        shard.graphics.fade_to = 0
+        shard.graphics.fade_callback = function() shard:remove() end
+        shard.graphics.fade = 0.1
+
+        self:addChild(shard)
+    end
 end
 
 function NeoCrystal:update()
@@ -42,30 +67,6 @@ function NeoCrystal:update()
 
     if self.broken then
         self:setSprite("world/events/neocrystal/broken")
-    end
-
-    if self.spawn_shards then
-        for i = 0, 24-1 do
-            self.shard = Sprite("world/events/neocrystal/shard", self.width/2, self.height/2)
-            self.shard.layer = 800
-            self.shard:setFrame(TableUtils.pick{1, 2})
-			self.shard.physics.direction = math.rad(MathUtils.random(360))
-            self.shard:setScale(1)
-            self.shard:setOrigin(0.5)
-
-            self.shard.rotation = math.rad(MathUtils.random(360))
-            self.shard.graphics.spin = 0.15
-            self.shard.physics.speed = love.math.random(2, 4)
-            self.shard.physics.gravity = 0.2
-            self.shard.alpha = 4
-            self.shard.graphics.fade_to = 0
-            self.shard.graphics.fade_callback = function() self.shard:remove() end
-            self.shard.graphics.fade = 0.1
-
-            self:addChild(self.shard)
-        end
-
-        self.spawn_shards = false
     end
 end
 
