@@ -150,6 +150,36 @@ function actor:init()
     self.shiny_id = "hero"
 end
 
+function actor:onSpriteInit(sprite)
+
+    local ribbons = {
+        redribbon    = 1,
+        white_ribbon = 2,
+        faded_ribbon   = 3,
+        pink_ribbon   = 4,
+        blueribbon  = 5,
+        blackribbon  = 6,
+    }
+
+    sprite:addFX(PaletteFX("party/hero/bows",
+        function()
+            local hero = Game:getPartyMember("hero")
+
+            if not hero then return 1 end
+
+            for i = 1, 2 do
+                local armor = hero:getArmor(i)
+
+                if armor and ribbons[armor.id] then
+                    return ribbons[armor.id]
+                end
+            end
+
+            return 1
+        end
+    ), "bow")
+end
+
 --[[function actor:getAnimation(anim)
 	if Game.battle and Game.battle.encounter.is_jackenstein and self.animations_jack[anim] ~= nil then
 		if anim == "battle/idle" then

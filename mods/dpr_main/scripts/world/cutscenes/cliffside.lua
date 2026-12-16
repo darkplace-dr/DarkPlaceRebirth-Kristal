@@ -1694,6 +1694,31 @@ local cliffside = {
         video:remove()
     end,
 
+    right_2b_check = function(cutscene, event)
+        if not Game:getFlag("badge_tutorial") then
+            cutscene:fadeOut(0.001)
+            Assets.playSound("bell", 0.5, 0.2)
+            cutscene:wait(0.5)
+            Assets.playSound("bell", 0.5, 2)
+            local cat = Game.world:spawnNPC("cat", 360, 190)
+            cutscene:fadeIn(0.001)
+            cutscene:wait(0.5)
+            cutscene:showNametag("Cat")
+            cutscene:text("* [speed:0.2]...[wait:5] Interisting...", "neutral", "cat")
+            cutscene:hideNametag()
+
+
+            cutscene:fadeOut(0.001)
+            Assets.playSound("bell", 0.5, 0.2)
+            cutscene:wait(0.5)
+            Assets.playSound("bell", 0.5, 2)
+            cat:remove()
+            cutscene:fadeIn(0.001)
+
+            Game:setFlag("suspicion_level", Game:getFlag("suspicion_level", 0) + 1)
+        end
+    end,
+
     --old susie cutscene
     --[[
 	susie = function (cutscene, event)
