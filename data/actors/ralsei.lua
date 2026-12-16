@@ -242,14 +242,21 @@ function actor:initChapter2()
         ["nuzzle"]              = {"nuzzle", 1/10, false},
 		
 		-- Rhythm Game
-        ["rhythm_game/idle"]      = {"rhythm_game/idle", 0, false},
-        ["rhythm_game/ready"]     = {"rhythm_game/sing_polite_closed", 0, false},
-        ["rhythm_game/play"]      = {"rhythm_game/sing_polite", 0, false},
-        ["rhythm_game/play_rude"] = {"rhythm_game/sing_rude", 0, false},
-        ["rhythm_game/clap"]      = {"rhythm_game/clap", 0, false},
-        ["rhythm_game/clap_wait"] = {"rhythm_game/clap_wait", 0, false},
-        ["rhythm_game/cuss"]      = {"rhythm_game/cuss", 0, false},
-        ["rhythm_game/shock"]     = {"rhythm_game/shock", 0, false},
+        ["rhythm_game/idle"]         = {"rhythm_game/idle", 0, false},
+        ["rhythm_game/ready"]        = {"rhythm_game/sing_polite_closed", 0, false},
+        ["rhythm_game/ready_lc"]     = {"rhythm_game/sing_polite_closed_lc", 0, false},
+        ["rhythm_game/play"]         = {"rhythm_game/sing_polite", 0, false},
+        ["rhythm_game/play_lc"]      = {"rhythm_game/sing_polite_lc", 0, false},
+        ["rhythm_game/play_rude"]    = {"rhythm_game/sing_rude", 0, false},
+        ["rhythm_game/play_rude_lc"] = {"rhythm_game/sing_rude_lc", 0, false},
+        ["rhythm_game/clap"]         = {"rhythm_game/clap", 0, false},
+        ["rhythm_game/clap_lc"]      = {"rhythm_game/clap_lc", 0, false},
+        ["rhythm_game/clap_wait"]    = {"rhythm_game/clap_wait", 0, false},
+        ["rhythm_game/clap_wait_lc"] = {"rhythm_game/clap_wait_lc", 0, false},
+        ["rhythm_game/cuss"]         = {"rhythm_game/cuss", 0, false},
+        ["rhythm_game/cuss_lc"]      = {"rhythm_game/cuss", 0, false},
+        ["rhythm_game/shock"]        = {"rhythm_game/shock", 0, false},
+        ["rhythm_game/shock_lc"]     = {"rhythm_game/shock", 0, false},
     }
 
     -- Tables of sprites to change into in mirrors
@@ -355,12 +362,19 @@ function actor:initChapter2()
 		-- Rhythm Game
         ["rhythm_game/idle"]      = {0, 0},
         ["rhythm_game/ready"]     = {-5, 1},
+        ["rhythm_game/ready_lc"]     = {-5, 1},
         ["rhythm_game/play"]      = {-5, 1},
+        ["rhythm_game/play_lc"]      = {-5, 1},
         ["rhythm_game/play_rude"] = {-12, 5},
+        ["rhythm_game/play_rude_lc"] = {-12, 5},
         ["rhythm_game/clap"]      = {-5, 1},
+        ["rhythm_game/clap_lc"]      = {-5, 1},
         ["rhythm_game/clap_wait"] = {-5, 1},
+        ["rhythm_game/clap_wait_lc"] = {-5, 1},
         ["rhythm_game/cuss"]      = {-5, 1},
+        ["rhythm_game/cuss_lc"]      = {-5, 1},
         ["rhythm_game/shock"]     = {-5, 1},
+        ["rhythm_game/shock_lc"]     = {-5, 1},
     }
 
     -- The x and y offsets of the "target" sprite
