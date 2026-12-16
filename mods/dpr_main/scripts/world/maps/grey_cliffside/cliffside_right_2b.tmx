@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="16" height="16" tilewidth="40" tileheight="40" infinite="0" nextlayerid="10" nextobjectid="93">
+<map version="1.11" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="16" height="16" tilewidth="40" tileheight="40" infinite="0" nextlayerid="10" nextobjectid="94">
  <editorsettings>
   <export target="cliffside_right_2b.lua" format="lua"/>
  </editorsettings>
@@ -7,7 +7,7 @@
   <property name="music" value="demonic_little_grey_cliffs"/>
  </properties>
  <tileset firstgid="1" source="../../tilesets/cliffs.tsx"/>
- <tileset firstgid="85" source="../../tilesets/cliffs_objs.tsx"/>
+ <tileset firstgid="90" source="../../tilesets/cliffs_objs.tsx"/>
  <objectgroup id="2" name="objects_bg">
   <object id="23" name="footstep" x="0" y="0" width="40" height="40"/>
   <object id="24" name="glitch_bg" x="80" y="0" width="40" height="40"/>
@@ -128,6 +128,12 @@
   </object>
   <object id="92" name="cloud" x="440" y="80">
    <point/>
+  </object>
+  <object id="93" name="script" x="480" y="220" width="40" height="40">
+   <properties>
+    <property name="cutscene" value="cliffside.right_2b_check"/>
+    <property name="once" type="bool" value="true"/>
+   </properties>
   </object>
  </objectgroup>
  <objectgroup color="#ff00ff" id="5" name="markers">
