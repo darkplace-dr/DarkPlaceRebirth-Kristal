@@ -2,7 +2,8 @@
 --modRequire("scripts/main/utils_general")
 
 function Mod:init()
-    print("Loaded "..self.info.name.."!")
+    Mod.logger = Logger("Dark Place", ConsoleFormatting({ 0, 0, 1 }, {EscapeSequences.FOREGROUND_BLUE}))
+    Mod.logger:info("Loaded "..self.info.name.."!")
 
     self.voice_timer = 0
     self.pipis_timer = 0
@@ -213,6 +214,9 @@ function Mod:postInit(new_file)
     end
     
     if not Game:getFlag("FUN") then
+        if not new_file then
+            Mod.logger:warnNotify("FUN Value was not found! A new one will be set. Please save your game!")
+        end
         local random = love.math.random(1,100)
         Game:setFlag("FUN", random)
     end
