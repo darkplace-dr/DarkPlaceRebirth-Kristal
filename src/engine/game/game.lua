@@ -147,6 +147,14 @@ function Game:enter(previous_state, save_id, save_name, fade)
     self.lhv = LowHealthVibrato()
 end
 
+function Game:pause()
+    Game:getActiveMusic():pause()
+end
+
+function Game:resume()
+    Game:getActiveMusic():resume()
+end
+
 ---@deprecated
 function Game:addEventTime(arg0)
     return DP:addEventTime(arg0)
