@@ -76,7 +76,6 @@ function Debug:leave()
 end
 
 function Debug:onKeyPressed(key)
-    print(key)
     if key == "f11" then
         self.leave_now = true
         self.leave_to_menu = false
