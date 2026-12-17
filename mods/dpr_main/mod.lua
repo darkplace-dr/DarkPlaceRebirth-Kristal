@@ -308,19 +308,7 @@ function Mod:initializeImportantFlags(new_file)
     end
 end
 
-function Mod:postLoad()
-    -- Switch to the very cool debug mode!...?
-    if (Game:getFlag("FUN", 0) >= 90 or Game.save_name == "JOEY") and love.math.random() < 0.1 then
-        if Game.world and Game.world:hasCutscene() then
-            Game.world:stopCutscene()
-        end
-        Game:setFlag("FUN", love.math.random(1,100))
-        local save_data = Utils.copy(Game:save(Game.world.player:getPosition()), true)
-        Kristal.clearModState()
-        Kristal.DebugSystem:refresh()
-        Kristal.setState("Debug", save_data)
-    end
-    
+function Mod:postLoad()    
     if type(MicController) == "function" or type(MicController) == "table" then
         self.mic_controller = MicController()
         if self.mic_controller ~= nil then
@@ -335,6 +323,22 @@ function Mod:postLoad()
                 self.mic_controller.mic_sensitivity = Game:getFlag("microphone_sensitivity", 0.5)
             end
         end
+    end
+
+    -- Switch to the very cool debug mode!...?
+    if (Game:getFlag("FUN", 0) >= 90 or Game.save_name == "JOEY") and love.math.random() < 0.1 then
+        Game:setFlag("FUN", love.math.random(1,100))
+        Kristal.pushState("Debug")
+        -- bullshiiiiiit
+        -- The intro cutscene gets setup like 1 frame after the state switches
+        -- meaning it will make Game.world.music starts playing during the Debug event, which is not nice
+        -- So we have to shoot it in the back as soon as it dares play a note
+        Kristal.Stage.timer:during(1, function()
+            if not Mod or not Game then return false end
+            if Game:getActiveMusic():isPlaying() then
+                Game:getActiveMusic():pause()
+            end
+        end)
     end
 end
 
