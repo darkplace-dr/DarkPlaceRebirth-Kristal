@@ -103,10 +103,10 @@ end
 function Textbox:setFace(face, ox, oy)
     super.setFace(self, face, ox, oy)
 
-    local _, sy = self:getScreenPos()
+    local _, sy = self:localToScreenPos()
     if self.actor then
         self.face:play(self.actor:getPortraitPlaySpeed(face))
-        if sy < 0 then -- texbox y positions are weird
+        if sy < SCREEN_HEIGHT / 2 then
             ox, oy = self.actor:getPortraitOffsetTop()
             self.face:setPosition(self.face.x + ox, self.face.y + oy)
         end
