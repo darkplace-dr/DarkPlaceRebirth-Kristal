@@ -108,7 +108,8 @@ function ActorSprite:resetSprite(ignore_actor_callback)
     self.actor:onResetSprite(self)
 end
 
---- *(Called internally)* Sets the current sprite to a single texture. \
+--- *(Called internally)* Sets the current sprite to a single texture.
+---
 --- **Note**: *Only for internal overrides. Use `Sprite:setSprite()` instead.*
 function ActorSprite:setTextureExact(texture)
     super.setTextureExact(self, texture)
@@ -121,7 +122,8 @@ function ActorSprite:setTextureExact(texture)
     self.sprite_options = self.actor:parseSpriteOptions(self.texture_path)
 end
 
---- Sets or replaces the current actor on the sprite. \
+--- Sets or replaces the current actor on the sprite.
+---
 --- *Will also reset the sprite through [`ActorSprite:setSprite()`](lua://ActorSprite.setSprite)*
 ---@param actor string|Actor
 function ActorSprite:setActor(actor)
@@ -160,8 +162,10 @@ function ActorSprite:setCustomSprite(texture, ox, oy, keep_anim)
     self:_setSprite(texture, keep_anim)
 end
 
---- Sets the sprite to either a texture or an animation \
---- If the current actor has an animation with a name matching `name`, it will be passed into [`ActorSprite:setAnimation()`](lua://ActorSprite.setAnimation). \
+--- Sets the sprite to either a texture or an animation.
+---
+--- If the current actor has an animation with a name matching `name`, it will be passed into [`ActorSprite:setAnimation()`](lua://ActorSprite.setAnimation).
+---
 --- Otherwise, it will be passed into [`ActorSprite:setSprite()`](lua://ActorSprite.setSprite).
 ---@param name                      string?
 ---@param callback?                 fun(sprite: ActorSprite)
@@ -235,7 +239,8 @@ function ActorSprite:_setSprite(texture, keep_anim)
     end
 end
 
---- Sets the animation of the current sprite. \
+--- Sets the animation of the current sprite.
+---
 --- The animation specified in `anim` can be one of the following:
 --- - `string` - The name of an animation defined on the sprite's current actor.
 --- - `table` - a table of animation data. Refer to [`Sprite:setAnimation(anim)`](lua://Sprite.setAnimation) for how to use this, as well as the additional keys supported on `ActorSprite` listed below:
@@ -360,8 +365,9 @@ function ActorSprite:getValueForSprite(tbl)
     end
 end
 
---- *(Called internally)* Checks whether a particular `texture` has sprites defined for multiple facing directions \
---- **Note:** Assumes that all four directions are always defined
+--- *(Called internally)* Checks whether a particular `texture` has sprites defined for multiple facing directions.
+---
+--- **Note:** This assumes that all four directions are always defined.
 ---@param texture string
 ---@return boolean? directional
 ---@return string? separator

@@ -676,8 +676,7 @@ function Kristal.onKeyPressed(key, is_repeat)
         end
 
         if key == "f4" or (key == "return" and Input.alt()) then
-            Kristal.Config["fullscreen"] = not Kristal.Config["fullscreen"]
-            love.window.setFullscreen(Kristal.Config["fullscreen"])
+            Kristal.toggleFullscreen()
         elseif key == "f9" and Input.shift() then
             love.filesystem.createDirectory("screenshots")
             -- FIXME: the game might freeze when using love.system.openURL to open a file directory
@@ -729,7 +728,7 @@ local function error_printer(msg, layer)
     Logging.error((debug.traceback("Error: " .. tostring(msg), 1 + (layer or 1)):gsub("\n[^\n]+$", "")))
 end
 
---- Kristal alternative to the default love.errorhandler. \
+--- Kristal alternative to the default love.errorhandler.
 --- Called when an error occurs.
 ---@param  msg string|table     The error message.
 ---@param trace_level integer?
@@ -1127,6 +1126,10 @@ function Kristal.setState(state, ...)
     end
 
     if type(state) == "string" then
+        if Kristal.States[state] == nil then
+            error("Attempt to set unknown state '" .. state .. "'")
+        end
+
         Kristal.CurrentState = Kristal.States[state]
     else
         Kristal.CurrentState = state
@@ -1160,6 +1163,10 @@ function Kristal.pushState(state, ...)
     table.insert(Kristal.StateStack, previous)
 
     if type(state) == "string" then
+        if Kristal.States[state] == nil then
+            error("Attempt to push unknown state '" .. state .. "'")
+        end
+
         Kristal.CurrentState = Kristal.States[state]
     else
         Kristal.CurrentState = state
@@ -1275,7 +1282,8 @@ function Kristal.resetDevMode()
     INVINCIBILITY = false
 end
 
---- Clears all state expected to be changed by projects. \
+--- Clears all state expected to be changed by projects.
+---
 --- Called internally when exiting or reloading a project.
 function Kristal.clearModState()
     -- Clear disruptive active globals
@@ -1516,7 +1524,8 @@ function Kristal.loadAssets(dir, loader, paths, after)
     Kristal.Loader.next_key = Kristal.Loader.next_key + 1
 end
 
---- Initializes the specified project and loads its assets. \
+--- Initializes the specified project and loads its assets.
+---
 --- If an `after` callback is not provided, enters the project, including dark transition if enabled.
 ---@param id         string   The id of the project to load.
 ---@param save_id?   number   The id of the save to load the project from. (1-3)
@@ -1757,8 +1766,9 @@ local function shouldWindowUseModBranding()
 end
 
 --- Called internally. Returns the current running/target project's name
---- if it wants us to, or the default. \
---- Also see Kristal.setDesiredWindowTitleAndIcon().
+--- if it wants us to, or the default.
+---
+---@see Kristal.setDesiredWindowTitleAndIcon
 function Kristal.getDesiredWindowTitle()
     local mod = shouldWindowUseModBranding()
     return mod and mod.name or Kristal.game_default_name
@@ -1906,6 +1916,49 @@ function Kristal.resetWindow()
             end
         end
     end
+end
+
+function Kristal.isFullscreen()
+    if Kristal.isForcedFullscreen() then
+        return true
+    end
+
+    return Kristal.Config["fullscreen"]
+end
+
+function Kristal.setFullscreen(toggled)
+    if Kristal.isForcedFullscreen() then
+        return
+    end
+
+    if Kristal.isFullscreen() == toggled then
+        return
+    end
+
+    Kristal.Config["fullscreen"] = toggled
+
+    local window_scale = Kristal.getWindowScale()
+    local window_width = SCREEN_WIDTH * window_scale
+    local window_height = SCREEN_HEIGHT * window_scale
+
+    if Kristal.bordersEnabled() then
+        local border_width, border_height = Kristal.getRelativeBorderSize()
+        window_width = window_width + border_width
+        window_height = window_height + border_height
+    end
+
+    love.window.updateMode(
+        love.window.fromPixels(window_width),
+        love.window.fromPixels(window_height),
+        {
+            fullscreen = toggled
+        }
+    )
+end
+
+function Kristal.toggleFullscreen()
+    Kristal.setFullscreen(not Kristal.isFullscreen())
+    return Kristal.isFullscreen()
 end
 
 ---@return boolean forced Whether the game is forced to be in fullscreen mode (on mobile platforms and consoles).
@@ -2301,8 +2354,9 @@ function Kristal.modCall(f, ...)
     end
 end
 
---- Calls a function from the specified library, if it exists. \
---- If `id` is not specified, the function will be called in all libraries, and the return value \
+--- Calls a function from the specified library, if it exists.
+---
+--- If `id` is not specified, the function will be called in all libraries, and the return value
 --- will be `or`'d between libraries.
 ---@param id  string? The library ID to call the function from, or `nil` to call in all libraries.
 ---@param f   string     The function name to call.
@@ -2365,7 +2419,8 @@ function Kristal.getModOption(key)
     return Mod and Mod.info and Mod.info[key]
 end
 
---- Gets a library config option, defined in either `lib.json` or modified by the `mod.json`. \
+--- Gets a library config option, defined in either `lib.json` or modified by the `mod.json`.
+---
 --- Default values can be defined inside your library's `lib.json`:
 --- ```json
 --- "config": {
@@ -2423,7 +2478,8 @@ function Kristal.executeModScript(path, ...)
     end
 end
 
---- Executes a `.lua` script inside the specified library folder. \
+--- Executes a `.lua` script inside the specified library folder.
+---
 --- If `id` is not specified, the first script found from any library will be executed.
 ---@param lib  string?  The library ID to execute the script from, or `nil` to execute from any library.
 ---@param path string      The script name to execute.
@@ -2468,7 +2524,8 @@ function Kristal.iterLibraries()
     end
 end
 
---- Clears all project-defined hooks from `Utils.hook`, and restores the original functions. \
+--- Clears all project-defined hooks from `Utils.hook`, and restores the original functions.
+---
 --- Called internally when a project is unloaded.
 function Kristal.clearModHooks()
     for _, hook in ipairs(HookSystem.__MOD_HOOKS) do
