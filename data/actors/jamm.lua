@@ -71,6 +71,7 @@ function actor:init()
 
 		-- Cutscene animations
         ["jump_ball"]           = {"ball", 1/15, true},
+        ["jump_ball_slow"]      = {"ball", 4/30, true},
 		["sit"]               	= {"sit", 4/30, true},
 
 		["dance"]               = {"dance", 1/10, true},
@@ -207,15 +208,6 @@ function actor:init()
         ["climb/jump_up"] = {-4, -13},
         ["climb/land_right"] = {-4, -13},
         ["climb/land_left"] = {-4, -13},
-        --[[["climb/climb"] = {-4, 8},
-        ["climb/charge"] = {-4, 11},
-        ["climb/slip_left"] = {-4, 8},
-        ["climb/slip_right"] = {-4, 8},
-        ["climb/land_left"] = {-4, 8},
-        ["climb/land_right"] = {-4, 8},
-        ["climb/jump_up"] = {-4, 8},
-        ["climb/jump_left"] = {-4, 8},
-        ["climb/jump_right"] = {-4, 8},]]
         
         -- Rhythm Game
         ["rhythm_game/idle"]         = {0, 0},
