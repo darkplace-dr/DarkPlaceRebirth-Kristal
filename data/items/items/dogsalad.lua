@@ -46,6 +46,8 @@ function item:init()
     -- Character reactions
     self.reactions = {
         len = "CASH-ing.",
+        jamm = "...Okay.",
+        calypso = "...This be strange."
     }
 end
 
