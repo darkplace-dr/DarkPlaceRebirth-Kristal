@@ -1,4 +1,4 @@
----@class Event.climbcoin : Event
+---@class ClimbSwitch : Event
 local ClimbSwitch, super = Class(Event, "ClimbSwitch")
 
 function ClimbSwitch:init(data)
@@ -30,7 +30,9 @@ function ClimbSwitch:init(data)
     if self.exit_script then
         assert(Registry.getEventScript(self.exit_script), "No such event script \""..self.exit_script.."\"")
     end
-	self.climb_obstacle = true
+end
+
+function ClimbSwitch:postLoad()
 	if Game.world.map.cyltower then
 		self.visible = false
 	end
@@ -39,10 +41,10 @@ end
 function ClimbSwitch:update()
     super.update(self)
     self.siner = self.siner + DTMULT
-    local collider = Hitbox(self, 5, 5, 30, 30)
+    local collider = Hitbox(self, 0, 0, 40, 40)
     if self.con == 0 then
         Object.startCache()
-        if Game.world.player:collidesWith(collider) and Game.world.player:isClimbing() then
+        if Game.world.player:meetsCollider(collider) and Game.world.player:isClimbing() then
             if self.con == 0 then
                 self.con = 1
             end
@@ -123,6 +125,23 @@ function ClimbSwitch:update()
         end
     end
     self.complexsnd:update()
+end
+
+function ClimbSwitch:drawTower(tower, cull_top, cull_bottom)
+    if tower then
+		local xscale_scaled = 1 / tower.tile_width_fine
+		local tilex = math.floor(((self.x + 40) * xscale_scaled) + 1)
+		if tilex > tower.horizontaltilecount - 1 then
+			tilex = tilex - tower.horizontaltilecount - 1
+		elseif tilex < 0 then
+			tilex = tilex + tower.horizontaltilecount - 1
+		end
+		local tile = tower.tile_data[tower.tm_tileset[1]][tilex - 1]
+		if tile.vis == 1 then
+			Draw.setColor(tile.color)
+			Draw.draw(self.sprite.texture, tower.tower_x + self.graphics.shake_x + tile.x, self.y + 10 + self.graphics.shake_y, 0, (tile.xscale * 2) / tower.tile_width_fine, 2, 0, 0)
+		end
+    end
 end
 
 return ClimbSwitch

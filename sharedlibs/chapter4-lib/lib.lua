@@ -1,3 +1,4 @@
+---@class Ch4Lib
 local lib = {}
 local FFI = require "ffi"
 
@@ -57,6 +58,7 @@ function lib:computeBezier(curve, iteration)
 end
 
 function lib:init()
+    self.logger = Logger("Ch4Lib", ConsoleFormats.BLUE)
     TableUtils.merge(MUSIC_VOLUMES, {
         ch4_battle = 0.7
     })
@@ -120,7 +122,10 @@ function lib:init()
         return PathEnemyTurner(data)
     end)
     Game:registerEvent("climbcoin", function(data)
-        return ClimbCoin(data)
+        return ClimbCoin(data.x, data.y, {
+            value = data.properties.value,
+            accurate_hitbox = false -- I didn't know these had a broken hitbox before... Whoops!
+        })
     end)
     Game:registerEvent("climbswitch", function(data)
         return ClimbSwitch(data)
@@ -139,6 +144,9 @@ function lib:init()
     end)
     Game:registerEvent("destructableclimbarea", function(data)
     return DestructableClimbArea(data.x, data.y, { data.width, data.height }, data)
+    end)
+    Game:registerEvent("rotatingtower", function(data)
+        return RotatingTower(data)
     end)
 end
 
