@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="18" height="16" tilewidth="40" tileheight="40" infinite="0" nextlayerid="14" nextobjectid="48">
+<map version="1.11" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="18" height="16" tilewidth="40" tileheight="40" infinite="0" nextlayerid="14" nextobjectid="49">
  <editorsettings>
   <export target="tower_outskirts_start.lua" format="lua"/>
  </editorsettings>
  <properties>
+  <property name="border" value=""/>
   <property name="music" value="deltarune/wind_highplace"/>
   <property name="name" value="Dark World"/>
  </properties>

@@ -10,8 +10,9 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 14,
-  nextobjectid = 48,
+  nextobjectid = 49,
   properties = {
+    ["border"] = "",
     ["music"] = "deltarune/wind_highplace",
     ["name"] = "Dark World"
   },
