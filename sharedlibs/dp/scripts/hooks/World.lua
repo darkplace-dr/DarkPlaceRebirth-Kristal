@@ -23,6 +23,9 @@ function World:init(map)
 end
 
 function World:canMb(map)
+    if Game.temp_reload then
+        return false
+    end
     if (Kristal.DebugSystem:isMenuOpen() or Game:getFlag("s", false) or (self:hasCutscene() or Game.battle)) then
         return false
     end

@@ -242,7 +242,7 @@ end
 
 function lib:postLoad()
     if self.data_changed then
-        Logging.info("Save data was changed for retrocompatibility. Creating backup and saving!")
+        Logging.infoNotify("Save data was changed for retrocompatibility. Creating backup and saving!")
         local time = os.date("*t")
         -- This level of details is useless, yes. But I like wasting computer ressources
         local time_id =

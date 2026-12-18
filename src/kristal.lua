@@ -1444,7 +1444,7 @@ function Kristal.quickReload(mode)
                     Kristal.setDesiredWindowTitleAndIcon()
                     if save then
                         -- Switch to Game and load the temp save
-                        Kristal.setState(Game, save, save_id, false)
+                        Kristal.setState(Game, save, save_id, false, mode == "temp")
                         -- If we had an encounter, restart the encounter
                         if encounter then
                             Game:encounter(encounter, false)
@@ -1455,7 +1455,7 @@ function Kristal.quickReload(mode)
                         end
                     else
                         -- Switch to Game
-                        Kristal.setState(Game)
+                        Kristal.setState(Game, nil, nil, nil, mode == "temp")
                     end
 
                     if Kristal.isDevMode() then

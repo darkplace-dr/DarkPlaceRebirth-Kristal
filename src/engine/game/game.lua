@@ -52,6 +52,7 @@
 ---@field is_new_file       boolean
 ---
 ---@field died_once         boolean?
+---@field temp_reload       boolean
 local Game = {}
 
 function Game:clear()
@@ -97,8 +98,10 @@ end
 ---@param save_id?          number
 ---@param save_name?        string
 ---@param fade?             boolean
-function Game:enter(previous_state, save_id, save_name, fade)
+---@param temp_reload?      boolean
+function Game:enter(previous_state, save_id, save_name, fade, temp_reload)
     self.previous_state = previous_state
+    self.temp_reload = temp_reload == true
 
     self.music = Music()
 
@@ -109,7 +112,7 @@ function Game:enter(previous_state, save_id, save_name, fade)
 
     self:registerBuiltInEvents()
 
-    Kristal.callEvent(KRISTAL_EVENT.init)
+    Kristal.callEvent(KRISTAL_EVENT.init, self.temp_reload)
 
     self.lock_movement = false
 
@@ -134,7 +137,7 @@ function Game:enter(previous_state, save_id, save_name, fade)
 
     DISCORD_RPC_PRESENCE = {}
 
-    Kristal.callEvent(KRISTAL_EVENT.postInit, self.is_new_file)
+    Kristal.callEvent(KRISTAL_EVENT.postInit, self.is_new_file, self.temp_reload)
 
     if next(DISCORD_RPC_PRESENCE) == nil then
         Kristal.setPresence({
@@ -148,6 +151,8 @@ function Game:enter(previous_state, save_id, save_name, fade)
     end
     
     self.lhv = LowHealthVibrato()
+
+    self.temp_reload = false
 end
 
 function Game:pause()
@@ -769,7 +774,7 @@ function Game:load(data, index, fade)
     Game:setFlag("is_swapping_mods", false)
     -- END SAVE FILE VARIABLES --
 
-    Kristal.callEvent(KRISTAL_EVENT.load, data, self.is_new_file, index)
+    Kristal.callEvent(KRISTAL_EVENT.load, data, self.is_new_file, index, self.temp_reload)
 
     -- Load the map if we have one
     if map then
@@ -795,7 +800,7 @@ function Game:load(data, index, fade)
         self:encounter(self:getBossRef(self.bossrush_encounters[1]).encounter)
     end
 
-    Kristal.callEvent(KRISTAL_EVENT.postLoad, swapped_dlc)
+    Kristal.callEvent(KRISTAL_EVENT.postLoad, swapped_dlc, self.temp_reload)
 
 
     --Code stolen from Simbel's depths dlc
