@@ -8,7 +8,7 @@ function ActorSprite:init(actor)
     self.run_away_timer_2 = 0
 
     if Game:getFlag("SHINY", {})[self.actor:getShinyID()] and Game:getFlag("SHINY", {})[self.actor:getShinyID()] == true and not Game.world.map.dont_load_shiny then
-        local shiny_image_path = self.actor:getSpritePath().."/shiny_palette"
+        local shiny_image_path = self.actor:getSpritePath() .. "/shiny_palette"
         self:setPaletteFX(1, shiny_image_path)
     end
 
@@ -48,7 +48,7 @@ function ActorSprite:update()
             local should_do_walk_animation = false
 
             if self.walking then
-                -- If we're holding a movement key, or this actor is walking 
+                -- If we're holding a movement key, or this actor is walking
                 -- for any reason, we want to do the walk animation.
                 should_do_walk_animation = true
             elseif self.frames then
@@ -60,7 +60,10 @@ function ActorSprite:update()
             if should_do_walk_animation then
                 -- If we should process the walking animation, do so.
 
-                local run_check = (self.actor:usesRunningSprites() and (Game.world.player and Game.world.player.run_timer > 0) and not Game.world.cutscene and Kristal.Config["runAnimations"]) and true or false
+                local run_check = self.actor:usesRunningSprites() and (Game.world.player and Game.world.player.run_timer > 0) and not Game.world:hasCutscene() and Kristal.Config["runAnimations"]
+                if self.parent:includes(Follower) and not self.parent.following then
+                    run_check = false
+                end
                 if self.last_walk_or_talk_or_run ~= "run" and run_check then
                     self:setSprite(self.actor:getRunSpritesPath())
                     self.last_walk_or_talk_or_run = "run"
