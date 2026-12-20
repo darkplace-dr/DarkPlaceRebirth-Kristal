@@ -150,24 +150,6 @@ function character:getDarkTransitionActor()
     return super.getDarkTransitionActor(self)
 end
 
-function character:getBaseStats(light)
-    local stats = TableUtils.copy(super.getBaseStats(self, light))
-
-    if light or (light == nil and Game:isLight()) then
-        if self:hasMarcy() then
-            stats["attack"] = stats["attack"] - 2
-            stats["defense"] = stats["defense"] - 1
-        end
-        return stats
-    else
-        if self:hasMarcy() then
-            stats["attack"] = stats["attack"] - 8
-            stats["defense"] = stats["defense"] - 5
-        end
-        return stats
-    end
-end
-
 function character:getStat(name, default, light)
     local stat = super.getStat(self, name, default, light)
 
@@ -286,10 +268,43 @@ function character:onLoad(data)
 end
 
 function character:toggleMarcy(bool)
+    local had_marcy = self.has_marcy
     if bool == nil then
         bool = not self.has_marcy
     end
     self.has_marcy = bool
+
+    local stat_debuffs = {
+        attack = 8,
+        defense = 5
+    }
+    local stat_debuffs_lw = {
+        attack = 2,
+        defense = 1
+    }
+
+    local was_light = Game:isLight()
+    if self:hasMarcy() and not had_marcy then
+        if was_light then Game.light = false end
+        for stat, amount in pairs(stat_debuffs) do
+            self:increaseStat(stat, -amount)
+        end
+        Game.light = true
+        for stat, amount in pairs(stat_debuffs_lw) do
+            self:increaseStat(stat, -amount)
+        end
+        if not was_light then Game.light = false end
+    elseif not self:hasMarcy() and had_marcy then
+        if was_light then Game.light = false end
+        for stat, amount in pairs(stat_debuffs) do
+            self:increaseStat(stat, amount)
+        end
+        Game.light = true
+        for stat, amount in pairs(stat_debuffs_lw) do
+            self:increaseStat(stat, amount)
+        end
+        if not was_light then Game.light = false end
+    end
 
     if self:hasMarcy() then
         if Game.world:getCharacter("jamm") then
