@@ -258,21 +258,28 @@ function character:getFountainLevelStats(level)
             health = 110,
             attack = 14,
             defense = 2,
-            magic = 0
+            magic = 1
         }
     elseif level == 4 then
         return {
             health = 230,
             attack = 22,
             defense = 2,
-            magic = 0
+            magic = 3
+        }
+    elseif level == 5 then
+        return {
+            health = 290,
+            attack = 22,
+            defense = 2,
+            magic = 3
         }
     else
         return {
             health = 40 + (50 * level),
             attack = 12 + (2 * level),
             defense = 2,
-            magic = 0
+            magic = level - math.floor((level - 2) / 3) - 1
         }
     end
 end
