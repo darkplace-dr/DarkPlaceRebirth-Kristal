@@ -199,10 +199,10 @@ end
 function PlatformerWind:updateWindSwirls()
 	self.swirl_timer = self.swirl_timer - DTMULT
 	if self.swirl_timer <= 0 then
-		--[[if Featherfall:isPlatformPaused() then
+		if Featherfall:isPlatformPaused() then
 			self.swirl_timer = 2
 			return
-		end]]
+		end
 		local mapwidth = Game.world.map.width * Game.world.map.tile_width
 		local mapheight = Game.world.map.height * Game.world.map.tile_height
 		local _len = MathUtils.randomInt(0, mapheight) * TableUtils.pick({-1, 1})

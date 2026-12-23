@@ -1,6 +1,5 @@
---[[local PlatformAttackable = libRequire("featherfall", "scripts.world.events.platform.attackable")
-local VerletRope, super = Class(PlatformAttackable)]]
-local VerletRope, super = Class(Event)
+local PlatformAttackable = libRequire("featherfall", "scripts.world.events.platform.attackable")
+local VerletRope, super = Class(PlatformAttackable)
 
 function VerletRope:init(data)
     super.init(self, data)
@@ -10,10 +9,10 @@ function VerletRope:init(data)
 	self.nodelength = properties["nodelength"] or 10
 	self.ropecolor = TiledUtils.parseColorProperty(properties["ropecolor"]) or { 1, 1, 1, 1 }
 	self.ropefade = properties["ropefade"] ~= false
-    --[[self.yorigin_id = properties["yorigin_id"] or properties["anchor_id"]
+    self.yorigin_id = properties["yorigin_id"] or properties["anchor_id"]
     self.y_ow = properties["y_ow"] or self.y
     self.y_plat = properties["y_plat"]
-    self.y_plat_offset = properties["y_plat_offset"] or 0]]
+    self.y_plat_offset = properties["y_plat_offset"] or 0
 	self.is_culled = false
 	self.rope_active = false
 	self.is_simulating = false
@@ -133,8 +132,7 @@ function VerletRope:update()
 		end
     end
 	self.is_simulating = false
-	--local plat_paused = Featherfall and Featherfall.isPlatformPaused and Featherfall:isPlatformPaused()
-	local plat_paused = false
+	local plat_paused = Featherfall and Featherfall.isPlatformPaused and Featherfall:isPlatformPaused()
 	if self.rope_active and (self.force_simulate or not self.is_culled) and not plat_paused then
 		self.simulate_timer = self.simulate_timer + DTMULT
 		if self.simulate_timer >= 1 then
@@ -148,12 +146,12 @@ function VerletRope:update()
 	local ny = self.nodes[2]
 	self.nodes[1] = self.nodes[1] + self.physics.speed_x * DTMULT
 	self.nodes[3] = self.nodes[3] + self.physics.speed_x * DTMULT
-	--[[if self.y_plat then
+	if self.y_plat then
 		self.y_ow = self.y_ow + self.physics.speed_y * DTMULT
 		self.y_plat = self.y_plat + self.physics.speed_y * DTMULT
 		local ys, _ = Featherfall:getFloortexTransition() or 0, 1
 		self.nodes[2] = MathUtils.lerp(self.y_ow, self.y_plat, ys)
-	end]]
+	end
 	local diffx = self.nodes[1] - nx
 	local diffy = self.nodes[2] - ny
 	self.nodes[4] = self.nodes[4] + diffy

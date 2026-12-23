@@ -28,13 +28,13 @@ end
 
 function PlatformerWindSwirl:update()
     super.update(self)
-	--[[if Featherfall:isPlatformPaused() then
+	if Featherfall:isPlatformPaused() then
 		if not self.last_speed then
 			self.last_speed = self.physics.speed
 		end
 		self.physics.speed = 0
 		return
-	else]]
+	else
 		if self.last_speed then
 			self.physics.speed = self.last_speed
 			self.last_speed = nil
@@ -42,7 +42,7 @@ function PlatformerWindSwirl:update()
 		self.timer = self.timer + DTMULT
 		self.points_add_timer = self.points_add_timer - DTMULT
 		self.points_remove_timer = self.points_remove_timer - DTMULT
-	--end
+	end
 	if self.timer < 10 then
 		self.wid = self.wid + self.widspeed * DTMULT
 	end

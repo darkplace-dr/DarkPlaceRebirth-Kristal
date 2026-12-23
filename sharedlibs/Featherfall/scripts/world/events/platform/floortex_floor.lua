@@ -45,7 +45,7 @@ function PlatformFloortexFloor:update()
 			local strip = PlatformGrassFloor()
 			strip.index = i
 			strip.owner = self
-			strip.layer = MathUtils.lerp(self.layer + 0.0011, self.layer - 0.01, i / math.max(limit, 1))
+			strip.layer = MathUtils.lerp(self.layer + 0.0012, self.layer + 0.0001, i / math.max(limit, 1))
 			strip.remlayer = strip.layer
 			Game.world:addChild(strip)
 			table.insert(self.grass_strips, strip)

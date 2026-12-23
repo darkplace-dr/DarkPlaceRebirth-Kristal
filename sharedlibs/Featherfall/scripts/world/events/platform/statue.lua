@@ -112,7 +112,7 @@ function PlatformStatue:updatePlatformTransform()
     if not self.base_layer then
         self.base_layer = self.layer
     end
-    if Featherfall:isPlatformModeActive() then
+    if Featherfall:isPlatformModeActive() or Featherfall:isTransitioning() then
 		Featherfall:performLayerCast(self)
         self:setLayer(self.layer - 0.001)
     else
@@ -235,31 +235,34 @@ function PlatformStatue:beginEnterEffects()
     Assets.playSound(Featherfall.sounds.petal_grab, nil, 1.25)
     Featherfall:makeRipple(petal_x, petal_y, {
         life = 8,
-        color = 16777215,
+        color = COLORS.white,
         radmax = 50,
         radstart = 15,
         thickness = 20,
-        curve = 0,
+        curve = Featherfall.ripple_curve["norm"],
         banding = 2,
         fading = false,
-        layer = layer + 0.001,
+        layer = layer + 0.002,
     })
     Featherfall:makeRipple(self.x + (self.width / 2), self.y + (self.height / 2), {
         life = 8,
-        color = 16777215,
+        color = COLORS.white,
         radmax = 50,
         radstart = 15,
         thickness = 20,
-        curve = 0,
+        curve = Featherfall.ripple_curve["norm"],
         banding = 2,
         fading = false,
-        layer = self.layer + 0.001,
+        layer = self.layer + 0.002,
     })
 end
 
 function PlatformStatue:onInteract(player, dir)
     local world_player = Game.world and Game.world.player
-    if world_player and Featherfall:isEnabled(self) then
+	if world_player and not Featherfall:isEnabled(self) then
+		Game.world:showText({"* (A mysterious structure.)", "* (It seems to be sealed with some sort of power...)"})
+		return true
+	elseif world_player and Featherfall:isEnabled(self) then
         if not self.can_hit or self.hit_cooldown > 0 or self.timer > 0 then
             return false
         end
@@ -295,14 +298,14 @@ function PlatformStatue:onPlatformAttack(hitbox)
     self:lockAllStatuesForHit()
     Featherfall:makeRipple(self.x + (self.width / 2), self.y + (self.height / 2), {
         life = 8,
-        color = 16777215,
+        color = COLORS.white,
         radmax = 50,
         radstart = 15,
         thickness = 20,
-        curve = 0,
+        curve = Featherfall.ripple_curve["norm"],
         banding = 2,
         fading = false,
-        layer = self.layer - 0.001,
+        layer = self.layer + 0.002,
     })
     Featherfall:clearPetalWings(false)
     local start_frame = hitbox and hitbox.image_index and (math.floor(hitbox.image_index) + 1)

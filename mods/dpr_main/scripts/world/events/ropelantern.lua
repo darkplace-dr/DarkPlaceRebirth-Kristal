@@ -9,6 +9,8 @@ function RopeLantern:init(data)
 	self.prewind = properties["prewind"] or false
 	self.windtimer = 12
 	self.lantern_tex = Assets.getTexture("world/events/verlet_rope/towerlantern/" .. (self.lit and "lit" or "unlit"))
+	self.lantern_glow_col = {ColorUtils.hexToRGB("#27a5ee"), ColorUtils.hexToRGB("#55e6ff")}
+	self.lantern_glow_tex = Assets.getTexture("effects/circle_256_aa")
 end
 
 function RopeLantern:onLoad()
@@ -44,6 +46,19 @@ function RopeLantern:draw()
 	super.draw(self)
 	local angle = math.rad(-90) + MathUtils.angle(self.nodes[(self.nodecount * 4) - 9], self.nodes[(self.nodecount * 4) - 8], self.nodes[(self.nodecount * 4) - 5], self.nodes[(self.nodecount * 4) - 4])
 	Draw.draw(self.lantern_tex, 0, 0, angle, 2, 2, 9, 0)
+	if self.lit then
+		local timespeed = math.floor((Kristal.getTime() * 1000) * 0.05) * 0.05
+		local lantern_glow_canv = Draw.pushCanvas(200, 200)
+		love.graphics.clear()
+		Draw.setColor(self.lantern_glow_col[2], 0.5)
+		Draw.draw(self.lantern_glow_tex, 50, 50, 0, 0.18 + (math.sin(timespeed * 1.1) * 0.02), 0.18 + (math.sin(timespeed * 1.1) * 0.02), 128, 128)
+		Draw.setColor(self.lantern_glow_col[1], 0.4)
+		Draw.draw(self.lantern_glow_tex, 50, 50, 0, 0.15 + (math.sin(timespeed * 0.95) * 0.015), 0.15 + (math.sin(timespeed * 0.95) * 0.015), 128, 128)
+		Draw.popCanvas()
+		love.graphics.setBlendMode("add")
+		Draw.draw(lantern_glow_canv, -100, -100 + 26, 0, 2, 2)
+		love.graphics.setBlendMode("alpha")
+	end
 	Draw.setColor(1, 1, 1, 1)
 end
 
