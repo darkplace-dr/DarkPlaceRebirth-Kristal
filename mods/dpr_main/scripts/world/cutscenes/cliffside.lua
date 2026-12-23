@@ -511,9 +511,8 @@ local cliffside = {
 
                 Assets.playSound("power", 0.8, 0.45)
                 Assets.playSound("power", 0.8, 0.8)
-                Game.party[1].stats.health = 67
-                Game.party[1].health = 67
-                Game.party[1].stats.max_health = 67
+                Game.party[1]:increaseStat("health", 67 - Game.party[1]:getStat("health"))
+                Game.party[1]:setHealth(67)
                 darkness:remove()
                 Game.world.music:setPitch(1)
             else

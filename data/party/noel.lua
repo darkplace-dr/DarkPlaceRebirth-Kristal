@@ -466,31 +466,27 @@ function character:loadEquipment(data)
 end
 
 function character:CharacterMenuDraw()
-    local party = self
-
-
     local x = 330
     love.graphics.print("ELEMENT: NONE", x, 374)
-    love.graphics.print("LEVEL: " .. party.level, x, 278)
+    love.graphics.print("LEVEL: " .. self:getLevel(), x, 278)
     love.graphics.print("LOVE: -1", x, 310)
-    love.graphics.print("KILLS: " .. party.kills, x, 342)
+    love.graphics.print("KILLS: " .. self:getKills(), x, 342)
 
     x = 438
 
-    love.graphics.print("HP: " .. party.health .. "/" .. party.stats["health"], x, 246)
-
+    love.graphics.print("HP: " .. self:getHealth() .. "/" .. self:getStat("health"), x, 246)
 
     x = 464
-    love.graphics.print("ATK: " .. party.stats["attack"], x, 278)
+    love.graphics.print("ATK: " .. self:getBaseStat("attack"), x, 278)
     love.graphics.print("PAIN: x10", x, 310)
-    love.graphics.print("MAG: " .. party.stats["magic"], x, 342) --374 --342
-
+    love.graphics.print("MAG: " .. self:getBaseStat("magic"), x, 342) --374 --342
 
     Draw.draw(Assets.getTexture("ui/menu/icon/sword"), x - 24, 278 + 6, 0, 2, 2)
     local img = "ui/menu/icon/armor"
-    if math.random(1, 10) == 1 then img = "ui/menu/icon/pain" end
+    if MathUtils.randomInt(1, 11) == 1 then img = "ui/menu/icon/pain" end
     Draw.draw(Assets.getTexture(img), x - 24, 310 + 6, 0, 2, 2)
     Draw.draw(Assets.getTexture("ui/menu/icon/magic"), x - 24, 342 + 6, 0, 2, 2)
+
     return true
 end
 

@@ -317,16 +317,16 @@ function lib:postUpdate()
 
     if Game.save_name == "MERG" then
         for _, party in ipairs(Game.party) do
-            if party.health > 1 then
-                party.health = 1
+            if party:getHealth() > 1 then
+                party:setHealth(1)
             end
-            if party.stats.health ~= 1 then
-                party.stats.health = 1
+            if party:getStat("health") ~= 1 then
+                party:increaseStat("health", 1 - party:getStat("health"))
             end
         end
         if Game.battle then
             Game.battle:targetAll()
-            for _,enemy in ipairs(Game.battle:getActiveEnemies()) do
+            for _, enemy in ipairs(Game.battle:getActiveEnemies()) do
                 enemy.current_target = "ALL"
             end
         end

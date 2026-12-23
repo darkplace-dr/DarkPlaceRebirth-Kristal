@@ -13,44 +13,49 @@ local function getConfig(name)
     return Kristal.getLibConfig("rolling-health", name)
 end
 
-function PartyBattler:init(chara,x,y)
-    super.init(self,chara,x,y)
+function PartyBattler:init(chara, x, y)
+    super.init(self, chara, x, y)
 
     self.shield = 0
-    
+    if self.chara.id == "jamm" and Game:getFlag("jamm_skill_4") then
+        self.shield = self.chara:getMaxShield() / 2
+    end
+
     self.guard_chance = 0 -- out of 100
-    for _,equipment in ipairs(self.chara:getEquipment()) do
+    for _, equipment in ipairs(self.chara:getEquipment()) do
         self.guard_chance = self.guard_chance + (equipment.bonuses.guard_chance or 0)
     end
     self.guard_mult = self.chara.guard_mult or 0.8
-    
+
     self.super_flash = 0
 
+    self.last_stood = false
+
     self.succumbed = false
-    
-    if self.chara.id == "jamm" and Game:getFlag("jamm_skill_4") then
-        self.shield = self.chara:getMaxShield()/2
-    end
+
     self.health_rolling_to = self.chara:getHealth()
     self.health_rolling_last = self.health_rolling_to
     self.health_rolling_timer = 0
-	self.health_rolling_swooned = false
+    self.health_rolling_swooned = false
 end
 
 function PartyBattler:removeHealthBroken(amount, swoon)
-	if self:canHealthRoll() then
-		if Game.battle.superpower then return end
-		self:removeHealth(amount, swoon)
-	else
-		super.removeHealthBroken(self, amount, swoon)
-	end
+    if self:canHealthRoll() then
+        if Game.battle.superpower then return end
+        self:removeHealth(amount, swoon)
+    else
+        super.removeHealthBroken(self, amount, swoon)
+    end
 end
 
 function PartyBattler:hurt(amount, exact, color, options)
     options = options or {}
 
     local swoon = options["swoon"]
-    
+
+    local last_stood = false
+    local last_stand_damage = 0
+
     if self.chara:checkArmor("master_medallion") then
         amount = math.huge
     else
@@ -71,14 +76,14 @@ function PartyBattler:hurt(amount, exact, color, options)
             -- also, the damage can never kill the enemy outright (for da pacifists)
             --   ...and also kinda so cheese isn't as possible
             if amount >= attackedEnemy.health then
-                amount = attackedEnemy.health-1
+                amount = attackedEnemy.health - 1
             end
             -- hurt em'
             attackedEnemy:hurt(amount, self)
             return
         end
 
-        if MathUtils.random(1,101) < self.guard_chance then
+        if MathUtils.random(1, 101) < self.guard_chance then
             self:statusMessage("msg", "guard")
             amount = math.ceil(amount * self.guard_mult)
         end
@@ -98,11 +103,12 @@ function PartyBattler:hurt(amount, exact, color, options)
 
         if self.chara.id == "noel" then
             self:noel_damage(amount, swoon)
-        elseif self.chara.equipped["weapon"] and self.chara.equipped["weapon"].last_stand then
+        elseif self.chara:canLastStand() then
             if (self.chara:getHealth() - amount) <= 0 and not self.last_stood then
-                local neardeath = self.chara:getHealth() - 1
-                self:removeHealth(neardeath)
+                last_stand_damage = self.chara:getHealth() - 1
+                self:removeHealth(last_stand_damage, swoon)
                 self.last_stood = true
+                last_stood = true
             else
                 self:removeHealth(amount, swoon)
             end
@@ -123,7 +129,7 @@ function PartyBattler:hurt(amount, exact, color, options)
         end
 
         if self.chara.id == "noel" then
-            self:noel_damage(amount, swoon) -- Use a seprate function for a secret character that nobody will ever find on a regular playthrough.
+            self:noel_damage(amount, swoon)        -- Use a seprate function for a secret character that nobody will ever find on a regular playthrough.
         else
             self:removeHealthBroken(amount, swoon) -- Use a separate function for cleanliness
         end
@@ -131,12 +137,11 @@ function PartyBattler:hurt(amount, exact, color, options)
 
     if (self.chara:getHealth() <= 0) then
         self:statusMessage("msg", swoon and "swoon" or "down", COLORS.red, true)
-    else
-        if self.chara.id == "noel" then
-        -- Logic is done in noel's damage function         
-        else
-            self:statusMessage("damage", amount, color, true)
+    elseif self.chara.id ~= "noel" then -- Logic for Noel is done in a separate damage function
+        if last_stood then
+            amount = last_stand_damage
         end
+        self:statusMessage("damage", amount, color, true)
     end
 
     self.hurt_timer = 0
@@ -146,67 +151,67 @@ function PartyBattler:hurt(amount, exact, color, options)
 end
 
 function PartyBattler:heal(amount, sparkle_color, show_up)
-	if self:canHealthRoll() then
-		if self.succumbed then return end
-		if self.chara:getStat("health") <= 0 then
-			self:statusMessage("msg", "miss")
-			return
-		end
-		Assets.stopAndPlaySound("power")
+    if self:canHealthRoll() then
+        if self.succumbed then return end
+        if self.chara:getStat("health") <= 0 then
+            self:statusMessage("msg", "miss")
+            return
+        end
+        Assets.stopAndPlaySound("power")
 
-		amount = math.floor(amount)
+        amount = math.floor(amount)
 
-		local health_roll_previous = self.health_rolling_to
-		self.health_rolling_to = self.health_rolling_to + amount
+        local health_roll_previous = self.health_rolling_to
+        self.health_rolling_to = self.health_rolling_to + amount
 
-		local was_down = self.is_down
-		self:flash()
+        local was_down = self.is_down
+        self:flash()
 
-		if self.health_rolling_to >= self.chara:getStat("health") then
-			self.health_rolling_to = self.chara:getStat("health")
-			self:statusMessage("msg", "max", COLORS.lime)
-		else
-			if show_up then
-				if was_down ~= self.is_down then
-					self:statusMessage("msg", "up", COLORS.lime)
-				end
-			else
-				self:statusMessage("heal", amount, COLORS.lime)
-			end
-		end
+        if self.health_rolling_to >= self.chara:getStat("health") then
+            self.health_rolling_to = self.chara:getStat("health")
+            self:statusMessage("msg", "max", COLORS.lime)
+        else
+            if show_up then
+                if was_down ~= self.is_down then
+                    self:statusMessage("msg", "up", COLORS.lime)
+                end
+            else
+                self:statusMessage("heal", amount, COLORS.lime)
+            end
+        end
 
-		if getConfig("instant_roll_up") then
-			self.chara:setHealth(self.health_rolling_to)
-		elseif self.is_down then
-			if self.health_rolling_to <= 0 or
-			   (self.health_rolling_to > 0 and getConfig("instant_roll_revive")) then
-				self.chara:setHealth(self.health_rolling_to)
-			else
-				self.chara:setHealth(1)
-			end
-		end
-		self.health_rolling_swooned = false
+        if getConfig("instant_roll_up") then
+            self.chara:setHealth(self.health_rolling_to)
+        elseif self.is_down then
+            if self.health_rolling_to <= 0 or
+            (self.health_rolling_to > 0 and getConfig("instant_roll_revive")) then
+                self.chara:setHealth(self.health_rolling_to)
+            else
+                self.chara:setHealth(1)
+            end
+        end
+        self.health_rolling_swooned = false
 
-		-- Kristal.Console:log(tostring(self.health_rolling_to > self.chara:getHealth() and health_roll_previous < self.chara:getHealth()))
-		-- if self.health_rolling_to > self.chara:getHealth() and health_roll_previous < self.chara:getHealth() then
-		--     self.health_rolling_timer = -getConfig("roll_delay")
-		-- end
-		
-		self:checkHealth()
-		self:sparkle(unpack(sparkle_color or {}))
-	else
-		if self.succumbed then return end
-		if self.chara:getStat("health") <= 0 then
-			self:statusMessage("msg", "miss")
-			return
-		end
-		return super.heal(self, amount, sparkle_color, show_up)
-	end
+        -- Kristal.Console:log(tostring(self.health_rolling_to > self.chara:getHealth() and health_roll_previous < self.chara:getHealth()))
+        -- if self.health_rolling_to > self.chara:getHealth() and health_roll_previous < self.chara:getHealth() then
+        --     self.health_rolling_timer = -getConfig("roll_delay")
+        -- end
+
+        self:checkHealth()
+        self:sparkle(unpack(sparkle_color or {}))
+    else
+        if self.succumbed then return end
+        if self.chara:getStat("health") <= 0 then
+            self:statusMessage("msg", "miss")
+            return
+        end
+        return super.heal(self, amount, sparkle_color, show_up)
+    end
 end
 
 function PartyBattler:succumb() -- this one's meant to be called manually so it has some stuff the down() and swoon() don't have
     self.chara:setHealth(-math.huge)
-	self.health_rolling_to = self.chara:getHealth()
+    self.health_rolling_to = self.chara:getHealth()
     self:statusMessage("msg", "succumb", COLORS.red)
     self.succumbed = true
     self.is_down = true
@@ -238,23 +243,24 @@ function PartyBattler:update()
 
     super.update(self)
     if Game.battle.superpower then
-        if (self.super_flash - (DT * 30))%30 > self.super_flash%30 then
-            self:sparkle(unpack({1, 1, 1}))
+        if (self.super_flash - (DT * 30)) % 30 > self.super_flash % 30 then
+            self:sparkle(unpack({ 1, 1, 1 }))
         end
-        
+
         self.super_flash = self.super_flash + DT * 30
     end
 end
 
--- function PartyBattler:getHeadIcon()
-    -- if self.is_down then
-        -- return "head_down"
-    -- elseif (self.chara:getHealth() <= (self.chara:getStat("health") / 4)) then
-        -- return "head_low"
-    -- end
-    -- return super.getHeadIcon(self)
--- end
-
+--[[
+function PartyBattler:getHeadIcon()
+    if self.is_down then
+        return "head_down"
+    elseif (self.chara:getHealth() <= (self.chara:getStat("health") / 4)) then
+        return "head_low"
+    end
+    return super.getHeadIcon(self)
+end
+]]
 
 function PartyBattler:doOverlay()
     if (not self.defending) and (not self.is_down) then
@@ -266,7 +272,7 @@ function PartyBattler:doOverlay()
                 self.hurting = false
                 self:toggleOverlay(false)
             end
-            
+
             if (self.chara:getHealth() <= (self.chara:getStat("health") / 4)) and self.chara.actor:getAnimation("battle/low_health") then
                 self:setAnimation("battle/low_health")
             end
@@ -283,58 +289,58 @@ function PartyBattler:doOverlay()
 end
 
 function PartyBattler:removeHealth(amount, swoon, pierce)
-	if self:canHealthRoll() then
-		if Game.battle.superpower then return end
-		if not pierce then
-			if self.shield < amount then
-				amount = amount - self.shield
-				self.shield = 0
-			else
-				self.shield = self.shield - amount
-				amount = 0
-			end
-		end
-		if swoon then
-			self.health_rolling_swooned = true
-		end
-		local health_roll_previous = self.health_rolling_to
-		if (self.chara:getHealth() <= 0) then
-			amount = MathUtils.round(amount / 4)
-			self.health_rolling_to = self.health_rolling_to - amount
-		else
-			self.health_rolling_to = self.health_rolling_to - amount
-		end
-		self.health_rolling_to = math.max(self.health_rolling_to, 0)
-		-- if self.health_rolling_to > self.chara:getHealth() and health_roll_previous < self.chara:getHealth() then
-		--     self.health_rolling_timer = -getConfig("roll_delay")
-		-- end
-	else
-		if Game.battle.superpower then return end
-		if not pierce then
-			if self.shield < amount then
-				amount = amount - self.shield
-				self.shield = 0
-			else
-				self.shield = self.shield - amount
-				amount = 0
-			end
-		end
-		if (self.chara:getHealth() <= 0) then
-			amount = MathUtils.round(amount / 4)
-			self.chara:setHealth(self.chara:getHealth() - amount)
-		else
-			self.chara:setHealth(self.chara:getHealth() - amount)
-			if (self.chara:getHealth() <= 0) then
-				if swoon then
-					self.chara:setHealth(-999)
-				else
-					amount = math.abs((self.chara:getHealth() - (self.chara:getStat("health") / 2)))
-					self.chara:setHealth(MathUtils.round(((-self.chara:getStat("health")) / 2)))
-				end
-			end
-		end
-		self:checkHealth(swoon)
-	end
+    if self:canHealthRoll() then
+        if Game.battle.superpower then return end
+        if not pierce then
+            if self.shield < amount then
+                amount = amount - self.shield
+                self.shield = 0
+            else
+                self.shield = self.shield - amount
+                amount = 0
+            end
+        end
+        if swoon then
+            self.health_rolling_swooned = true
+        end
+        local health_roll_previous = self.health_rolling_to
+        if (self.chara:getHealth() <= 0) then
+            amount = MathUtils.round(amount / 4)
+            self.health_rolling_to = self.health_rolling_to - amount
+        else
+            self.health_rolling_to = self.health_rolling_to - amount
+        end
+        self.health_rolling_to = math.max(self.health_rolling_to, 0)
+        -- if self.health_rolling_to > self.chara:getHealth() and health_roll_previous < self.chara:getHealth() then
+        --     self.health_rolling_timer = -getConfig("roll_delay")
+        -- end
+    else
+        if Game.battle.superpower then return end
+        if not pierce then
+            if self.shield < amount then
+                amount = amount - self.shield
+                self.shield = 0
+            else
+                self.shield = self.shield - amount
+                amount = 0
+            end
+        end
+        if (self.chara:getHealth() <= 0) then
+            amount = MathUtils.round(amount / 4)
+            self.chara:setHealth(self.chara:getHealth() - amount)
+        else
+            self.chara:setHealth(self.chara:getHealth() - amount)
+            if (self.chara:getHealth() <= 0) then
+                if swoon then
+                    self.chara:setHealth(-999)
+                else
+                    amount = math.abs((self.chara:getHealth() - (self.chara:getStat("health") / 2)))
+                    self.chara:setHealth(MathUtils.round(((-self.chara:getStat("health")) / 2)))
+                end
+            end
+        end
+        self:checkHealth(swoon)
+    end
 end
 
 function PartyBattler:addShield(amount)
@@ -352,7 +358,7 @@ function PartyBattler:addShield(amount)
     if self.shield >= self.chara:getMaxShield() then
         self.shield = self.chara:getMaxShield()
     else
-        self:statusMessage("heal", amount, {128/255, 128/255, 128/255})
+        self:statusMessage("heal", amount, { 128 / 255, 128 / 255, 128 / 255 })
     end
 end
 
@@ -360,9 +366,9 @@ function PartyBattler:breakShield()
     Assets.stopAndPlaySound("hurt")
 
     self.shield = 0
-    
+
     self:setAnimation("battle/hurt")
-    
+
     self:statusMessage("msg", "break")
 end
 
@@ -375,7 +381,7 @@ end
 
 function PartyBattler:pierce(amount, exact, color, options)
     if not Game.battle.superpower then
-        if MathUtils.random(1,101) < self.guard_chance then
+        if MathUtils.random(1, 101) < self.guard_chance then
             self:statusMessage("msg", "guard")
             amount = math.ceil(amount * self.guard_mult)
         end
@@ -425,12 +431,12 @@ function PartyBattler:pierce(amount, exact, color, options)
 end
 
 function PartyBattler:noel_damage(amount, swoon) -- DO NOT QUESTION MY CHOICES
-    local meth = math.floor(MathUtils.random(1, 4)) --random number for hit chance
-    if meth == 1 then -- haha, funny noel/null damage joke thingy
+    local meth = MathUtils.randomInt(1, 4)       --random number for hit chance
+    if meth == 1 then                            -- haha, funny noel/null damage joke thingy
         Assets.playSound("awkward")
         Assets.playSound("voice/noel-#")
         self:removeHealth(0)
-        self:statusMessage("msg", "null", {0.9,0.9,0.9}, true)
+        self:statusMessage("msg", "null", { 0.9, 0.9, 0.9 }, true)
     else -- haha, 10 times the pain and funny noise
         Assets.playSound("voice/noel-#")
         self:removeHealth(amount * 10, swoon)
@@ -476,7 +482,7 @@ function PartyBattler:onDefeatFatal(damage, battler)
     self:addChild(death)
 
     local num = 0
-    for _,party in ipairs(Game.battle.party) do
+    for _, party in ipairs(Game.battle.party) do
         num = num + 1
         if self == Game.battle.party[num] then
             Game.battle.party[num] = nil
@@ -523,7 +529,7 @@ end
 
 function PartyBattler:processJump()
     if (not self.init) then
-        self.fake_gravity = (self.jump_speed / ((self.jump_time*30) * 0.5))
+        self.fake_gravity = (self.jump_speed / ((self.jump_time * 30) * 0.5))
         self.init = true
 
         self.false_end_x = self.jump_x
@@ -537,7 +543,7 @@ function PartyBattler:processJump()
     end
     if (self.jump_progress == 1) then
         self.jump_sprite_timer = self.jump_sprite_timer + DT
-        if (self.jump_sprite_timer >= 5/30) then
+        if (self.jump_sprite_timer >= 5 / 30) then
             self.sprite:set(self.jump_sprite)
             self.jump_progress = 2
         end
@@ -565,9 +571,9 @@ function PartyBattler:processJump()
             self.sprite:set(self.land_sprite)
             self.jump_sprite_timer = self.jump_sprite_timer + DT
         else
-            self.jump_sprite_timer = 10/30
+            self.jump_sprite_timer = 10 / 30
         end
-        if (self.jump_sprite_timer >= 5/30) then
+        if (self.jump_sprite_timer >= 5 / 30) then
             self.sprite:setAnimation("battle/idle")
             self.jumping = false
         end

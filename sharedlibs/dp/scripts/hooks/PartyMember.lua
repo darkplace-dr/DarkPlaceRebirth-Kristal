@@ -706,12 +706,22 @@ function PartyMember:getTitleExtended()
     return self.title_extended or self:getTitle()
 end
 
-function PartyMember:CharacterMenuDraw()
-
-end
+function PartyMember:CharacterMenuDraw() end
 
 function PartyMember:getElements()
     return self.element
+end
+
+function PartyMember:canLastStand()
+    if self:getWeapon() and self:getWeapon():hasLastStand() then
+        return true
+    end
+    for i = 1, 2 do
+        if self:getArmor(i) and self:getArmor(i):hasLastStand() then
+            return true
+        end
+    end
+    return false
 end
 
 return PartyMember

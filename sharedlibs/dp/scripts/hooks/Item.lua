@@ -4,6 +4,8 @@ function Item:init(...)
     super.init(self, ...)
 
     self.reactions_battle = {}
+
+    self.last_stand = false
 end
 
 function Item:getBattleReactions() return self.reactions_battle end
@@ -37,5 +39,7 @@ function Item:getBattleReaction(user_id, reactor_id, miniparty)
     -- if none of the above returned a battle rection, take it from normal reactions
     return self:getReaction(user_id, reactor_id, miniparty)
 end
+
+function Item:hasLastStand() return self.last_stand end
 
 return Item

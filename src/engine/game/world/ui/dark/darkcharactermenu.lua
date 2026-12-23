@@ -240,13 +240,13 @@ function DarkCharacterMenu:drawStats()
 		local elem_width = self.font:getWidth(self:getElement(party)) <= 120 and 1 or 120 / self.font:getWidth(self:getElement(party))
 		love.graphics.print("ELEMENT: ", x, 374)
 		love.graphics.print(self:getElement(party), x + 112, 374, 0, elem_width, 1)
-		love.graphics.print("LEVEL: " .. party.level, x, 294)
+		love.graphics.print("LEVEL: " .. party:getLevel(), x, 294)
 		love.graphics.print("KILLS: " .. party:getKills(), x, 326)
 		-- we gotta figure out what else to put here. Maybe guts?
 
 		x = 438
 
-		love.graphics.print("HP: " .. party.health .. "/" .. party.stats["health"], x, 246)
+		love.graphics.print("HP: " .. party:getHealth() .. "/" .. party:getStat("health"), x, 246)
 
 		x = 464
 		love.graphics.print("ATK: " .. party:getBaseStat("attack"), x, 278)

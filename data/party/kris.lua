@@ -223,28 +223,20 @@ function character:init()
 end
 
 function character:getFountainLevelStats(level)
+    local stats = {
+        health = 40 + (40 * level),
+        attack = 8 + (2 * level),
+        defense = 2,
+        magic = 0
+    }
+
     if level == 1 then
-        return {
-            health = 90,
-            attack = 10,
-            defense = 2,
-            magic = 0
-        }
+        stats.health = 90
     elseif level == 4 or level == 5 then
-        return {
-            health = 40 + (40 * level),
-            attack = 17,
-            defense = 2,
-            magic = 0
-        }
-    else
-        return {
-            health = 40 + (40 * level),
-            attack = 8 + (2 * level),
-            defense = 2,
-            magic = 0
-        }
+        stats.attack = 17
     end
+
+    return stats
 end
 
 function character:onLevelUp(level)

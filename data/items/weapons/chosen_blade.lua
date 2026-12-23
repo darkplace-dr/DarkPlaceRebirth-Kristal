@@ -3,8 +3,6 @@ local item, super = Class(Item, "chosen_blade")
 function item:init()
     super.init(self)
 
-    self.last_stand = true
-
     -- Display name
     self.name = "Chosen Blade"
 
@@ -64,6 +62,9 @@ function item:init()
         noel = "Overhyped, Underused, yet VERY Interesting...",
         len = "Im the main character now!",
     }
+
+    -- Makes the wielder be able to take one fatal blow in battle and not fall (one per battle)
+    self.last_stand = true
 end
 
 --function item:convertToLightEquip(chara)
