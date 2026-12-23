@@ -61,7 +61,7 @@ function PinkTree:updatePlatformTransform()
     if not self.base_layer then
         self.base_layer = self.layer
     end
-    if Featherfall:isPlatformModeActive() then
+    if Featherfall:isPlatformModeActive() or Featherfall:isTransitioning() then
 		Featherfall:performLayerCastCustom(self, self.x, self.x, self.y)
         self:setLayer(self.layer + self.layer_offset)
     else

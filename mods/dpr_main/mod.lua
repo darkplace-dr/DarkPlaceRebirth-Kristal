@@ -211,6 +211,11 @@ function Mod:postInit(new_file)
         if not no_cutscene then
             Game.world:startCutscene("_main.introcutscene")
         end
+		if Featherfall then
+			Featherfall:setEnabled(false)
+		else
+			Game:setFlag("PLATFORMING_ENABLED", false)
+		end
     end
     
     if not Game:getFlag("FUN") then

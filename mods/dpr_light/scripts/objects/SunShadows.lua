@@ -518,7 +518,7 @@ end
 function SunShadows:draw()
 	super.draw(self)
 	local hide_follower_shadows = false --(Game.world.player:isClimbing() or Game.world.player.state == "CLIMB_MOUNT"
-	-- or Game.world.player.state == "CLIMB_DISMOUNT" or Game.world.player:isPlatforming()) and true or false
+	-- or Game.world.player.state == "CLIMB_DISMOUNT" or Featherfall:isPlatformModeActive()) and true or false
 	if not self.canv_static_shadows or not self.canv_static_cutout or not self.canv_static_hcutout or not self.canv_static_topcutout then return end
 	love.graphics.push()
 	local shadow_alpha = 1

@@ -245,11 +245,11 @@ function Jarona:spawnHitEffects()
     local y = self.target_y
     Featherfall:makeRipple(x, y, {
         life = self.omega and 90 or 48,
-        color = colorToInt(rainbowColor()),
+        color = rainbowColor(),
         radmax = self.omega and 180 or 72,
         radstart = 4,
         thickness = self.omega and 18 or 10,
-        curve = 0,
+        curve = Featherfall.ripple_curve["norm"],
         yratio = self.omega and 0.75 or 1,
         blend = 1,
         banding = 2,
@@ -399,11 +399,11 @@ function Jarona:updateOmegaCharge()
         local ripple_x, ripple_y = self:getOmegaRippleCenter()
         Featherfall:makeRipple(ripple_x, ripple_y, {
             life = 36,
-            color = colorToInt(rainbowColor(self.timer)),
+            color = rainbowColor(self.timer),
             radmax = 110,
             radstart = 8,
             thickness = 12,
-            curve = 0,
+            curve = Featherfall.ripple_curve["norm"],
             yratio = 1,
             blend = 1,
             banding = 2,

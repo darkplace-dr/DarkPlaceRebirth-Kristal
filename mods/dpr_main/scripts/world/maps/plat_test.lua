@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 22,
-  nextobjectid = 82,
+  nextobjectid = 86,
   properties = {},
   tilesets = {
     {
@@ -881,13 +881,13 @@ return {
         },
         {
           id = 73,
-          name = "platform_floor",
+          name = "platform_block",
           type = "",
           shape = "rectangle",
           x = 280,
           y = 356,
           width = 80,
-          height = 8,
+          height = 44,
           rotation = 0,
           opacity = 1,
           visible = true,
@@ -1053,6 +1053,22 @@ return {
             ["text"] = "* Platform dialogue test./* Bottom-zone placement test.",
             ["visible"] = true
           }
+        },
+        {
+          id = 83,
+          name = "platform_wardrobe",
+          type = "",
+          shape = "rectangle",
+          x = 140,
+          y = 180,
+          width = 78,
+          height = 100,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["yorigin_id"] = "floor_1"
+          }
         }
       }
     },
@@ -1113,14 +1129,34 @@ return {
       id = 15,
       name = "objects_ow_camera",
       class = "",
-      visible = true,
+      visible = false,
       opacity = 1,
       offsetx = 0,
       offsety = 0,
       parallaxx = 1,
       parallaxy = 1,
       properties = {},
-      objects = {}
+      objects = {
+        {
+          id = 84,
+          name = "cameratarget",
+          type = "",
+          shape = "rectangle",
+          x = 0,
+          y = 0,
+          width = 880,
+          height = 480,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["lockx"] = false,
+            ["locky"] = true,
+            ["time"] = 0.001,
+            ["y"] = 240
+          }
+        }
+      }
     },
     {
       type = "objectgroup",

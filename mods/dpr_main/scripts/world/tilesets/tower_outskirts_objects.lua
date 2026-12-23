@@ -4,8 +4,8 @@ return {
   tiledversion = "1.12.1",
   name = "tower_outskirts_objects",
   class = "",
-  tilewidth = 39,
-  tileheight = 18,
+  tilewidth = 116,
+  tileheight = 21,
   spacing = 0,
   margin = 0,
   columns = 0,
@@ -23,7 +23,7 @@ return {
   },
   properties = {},
   wangsets = {},
-  tilecount = 2,
+  tilecount = 4,
   tiles = {
     {
       id = 0,
@@ -36,6 +36,18 @@ return {
       image = "../../../assets/sprites/world/maps/tower_outskirts/bluegrass_small.png",
       width = 12,
       height = 7
+    },
+    {
+      id = 2,
+      image = "../../../assets/sprites/world/maps/tower_outskirts/lantern_wire_1.png",
+      width = 116,
+      height = 21
+    },
+    {
+      id = 3,
+      image = "../../../assets/sprites/world/maps/tower_outskirts/lantern_wire_2.png",
+      width = 116,
+      height = 15
     }
   }
 }

@@ -1242,7 +1242,7 @@ function PlayerPlatformState:setHoveredTarget(index, silent)
         local presentation = self:getTargetPresentation(target, state, data)
         self.hlit_target = 1
         self.hlit_label = presentation.label or "ACT"
-        self.hlit_label_color = presentation.label_color or presentation.color or {1, 1, 0}
+        self.hlit_label_color = presentation.label_color or presentation.color or Game.party[1].color
         local character_active = target.opens_menu or (state and state.actions and state.actions:isCharacterReady()) or self:isActionKindReady(target.action_kind)
         target._character_active = character_active
         self.hlit_desc = target.description or ""
@@ -1253,7 +1253,7 @@ function PlayerPlatformState:setHoveredTarget(index, silent)
         if state then
             state.targetmode_highlighted = true
             state.targetmode_outline_kind = target.action_kind
-        elseif target.action_kind == "soul" or target.action_kind == "all" or target.action_kind == "kris" then
+        elseif target.action_kind == "soul" or target.action_kind == "all" or target.action_kind == Game.party[1].id then
             self.targetmode_highlighted = true
             self.targetmode_outline_kind = target.action_kind
         end

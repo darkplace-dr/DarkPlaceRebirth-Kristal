@@ -135,6 +135,36 @@ local function easeInOutQuad(value)
     return 1 - (((-2 * value) + 2) ^ 2) / 2
 end
 
+function Featherfall:computeBezier(curve, iteration)
+	local numpoints = math.max(#curve.x, #curve.y)
+	if numpoints < 2 then return nil end
+	local points = {}
+	local iterations = iteration * 2
+	local iter = 1 / iterations
+	for i = 1, numpoints do
+		local p0x = curve.x[i]
+		local p0y = curve.y[i]
+		local p1x = curve.x[i] + curve.tx1[i]
+		local p1y = curve.y[i] + curve.ty1[i]
+		local p2x = curve.x[math.min(i + 1, numpoints)] + curve.tx0[math.min(i + 1, numpoints)]
+		local p2y = curve.y[math.min(i + 1, numpoints)] + curve.ty0[math.min(i + 1, numpoints)]
+		local p3x = curve.x[math.min(i + 1, numpoints)]
+		local p3y = curve.y[math.min(i + 1, numpoints)]
+		for j = 0, iterations do
+			local t = j * iter
+			local t2 = t * t
+			local t3 = t2 * t
+			local mt = 1 - t
+			local mt2 = mt * mt
+			local mt3 = mt2 * mt
+			local vx = (p0x * mt3) + (3 * p1x * mt2 * t) + (3 * p2x * mt * t2) + (p3x * t3)
+			local vy = (p0y * mt3) + (3 * p1y * mt2 * t) + (3 * p2y * mt * t2) + (p3y * t3)
+			table.insert(points, {x = vx, value = vy})
+		end
+	end
+	return points
+end
+
 function Featherfall:init()
     local aliases = {
         platform_statue = "platform/statue",
@@ -169,6 +199,7 @@ function Featherfall:init()
         platform_floortex_back = "platform/floortex_back",
         platform_floortex_yplat = "platform/floortex_yplat",
         platform_floortex_yorigin = "platform/floortex_yorigin",
+        platform_wardrobe = "platform/wardrobe",
     }
 
     for alias, event_id in pairs(aliases) do
@@ -177,6 +208,25 @@ function Featherfall:init()
         end)
     end
 
+	-- Values from Deltarune's "ac_ripples" anim curve. Don't ask how I got these lol
+	self.ripple_curve = {
+		norm = self:computeBezier({
+			x = {0, 0.051526718, 1},
+			y = {0, 0.20855069, 1},
+			tx0 = {-0.1, -0.007633588, -0.62404585},
+			tx1 = {0, 0.014325198, 0.1},
+			ty0 = {0, -0.06856331, -0.0013129711},
+			ty1 = {0, 0.12866598, 0},
+		}, 16),
+		slow = self:computeBezier({
+			x = {0, 0.013358779, 1},
+			y = {0, 0.10375321, 1},
+			tx0 = {-0.1, -0.010598192, -0.69488364},
+			tx1 = {0.0000000002337616, 0.06633949, 0.1},
+			ty0 = {0, -0.046568524, -0.37333333},
+			ty1 = {0, 0.2914962, 0},
+		}, 16),
+	}
     self:resetControllerState()
 end
 
@@ -305,9 +355,13 @@ function Featherfall:getActionPresentation(kind, target, state, data)
     kind = PlatformActionUtils.normalizeKind(kind)
     local presentation = {}
     PlatformActionUtils.copyPresentation(presentation, PlatformActionUtils.default_presentation[kind])
+    local color_kind = kind
+	if kind == "soul" then color_kind = Game.party[1].id end
+    local color_presentation = {}
+    PlatformActionUtils.copyPresentation(color_presentation, PlatformActionUtils.default_presentation[color_kind])
 
-    local registered_color = self.action_colors and self.action_colors[kind]
-    local registered_gradient = self.action_gradients and self.action_gradients[kind]
+    local registered_color = self.action_colors and self.action_colors[color_kind]
+    local registered_gradient = self.action_gradients and self.action_gradients[color_kind]
     local registered_label = self.action_labels and self.action_labels[kind]
     if registered_color ~= nil then
         presentation.color = registered_color
@@ -334,9 +388,9 @@ function Featherfall:getActionPresentation(kind, target, state, data)
         PlatformActionUtils.copyPresentation(presentation, target:getPlatformActionPresentation(kind, state, data))
     end
 
-    presentation.color = PlatformActionUtils.resolveValue(presentation.color, kind, target, state, data)
-    presentation.label_color = PlatformActionUtils.resolveValue(presentation.label_color, kind, target, state, data)
-    presentation.gradient = PlatformActionUtils.resolveValue(presentation.gradient, kind, target, state, data)
+    presentation.color = PlatformActionUtils.resolveValue(color_presentation.color, color_kind, target, state, data)
+    presentation.label_color = PlatformActionUtils.resolveValue(color_presentation.label_color, color_kind, target, state, data)
+    presentation.gradient = PlatformActionUtils.resolveValue(color_presentation.gradient, color_kind, target, state, data)
     presentation.label = PlatformActionUtils.resolveValue(presentation.label, kind, target, state, data)
     if not presentation.color and presentation.gradient then
         presentation.color = PlatformActionUtils.sampleGradient(presentation.gradient)
@@ -351,9 +405,9 @@ end
 function Featherfall:getActionColor(kind, target, state, data)
     local color = self:getActionColorTable(kind, target, state, data)
     if color then
-        return (math.floor(color[1] * 255) * 65536) + (math.floor(color[2] * 255) * 256) + math.floor(color[3] * 255)
+        return color
     end
-    return 16776960
+    return Game.party[1].color
 end
 
 function Featherfall:getActionColorTable(kind, target, state, data)
@@ -464,8 +518,8 @@ function Featherfall:makeRingHitRipple(x, y, color, layer)
         {life = 160, radmax = 680, radstart = 2, thickness = 10},
     }
     for _, config in ipairs(configs) do
-        config.color = color or 16777215
-        config.curve = 1
+        config.color = color or COLORS.white
+        config.curve = Featherfall.ripple_curve["slow"]
         config.yratio = 0.8
         config.layer = layer or WORLD_LAYERS["above_events"]
         local ripple = self:makeRipple(x, y, config)
@@ -1506,7 +1560,11 @@ function Featherfall:syncFloortexProjectionLayer(object)
     if not object.floortex_base_layer then
         object.floortex_base_layer = object.layer or 0
     end
-    object:setLayer(self:getFloortexProjectionBaseLayer(object) + self:getFloortexProjectionLayerOffset(object))
+	local extra_layer_offset = 0
+    if object.can_render_grass then
+        extra_layer_offset = -0.0001
+    end
+    object:setLayer(self:getFloortexProjectionBaseLayer(object) + self:getFloortexProjectionLayerOffset(object) + extra_layer_offset)
 end
 
 function Featherfall:setupFloortexPlane(object, properties)
@@ -2752,6 +2810,43 @@ function Featherfall:postUpdate()
             end
         end
     end
+end
+
+function Featherfall:enableBarrier()
+    local barrier = PlatformBarrier()
+	barrier:appear()
+    self.platform_barrier = Game.world:spawnObject(barrier, barrier.layer or WORLD_LAYERS["below_ui"])
+    return self.platform_barrier
+end
+
+function Featherfall:disableBarrier()
+	if self.platform_barrier then
+		self.platform_barrier:disappear()
+	end
+end
+
+function Featherfall:toggleTopBarrier(lerp, time, ease)
+	if self.platform_barrier then
+		self.platform_barrier:toggleTop(lerp, time or 20, ease or "in-out-cubic")
+	end
+end
+
+function Featherfall:toggleBottomBarrier(lerp, time, ease)
+	if self.platform_barrier then
+		self.platform_barrier:toggleBottom(lerp, time or 20, ease or "in-out-cubic")
+	end
+end
+
+function Featherfall:toggleLeftBarrier(lerp, time, ease)
+	if self.platform_barrier then
+		self.platform_barrier:toggleLeft(lerp, time or 20, ease or "in-out-cubic")
+	end
+end
+
+function Featherfall:toggleRightBarrier(lerp, time, ease)
+	if self.platform_barrier then
+		self.platform_barrier:toggleRight(lerp, time or 20, ease or "in-out-cubic")
+	end
 end
 
 function Featherfall:unload()

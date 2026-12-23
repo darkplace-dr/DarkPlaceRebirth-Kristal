@@ -277,7 +277,7 @@ function PlatformActionTarget:updateRipple()
                 radmax = 32,
                 radstart = 4,
                 thickness = 12,
-                curve = 0,
+                curve = Featherfall.ripple_curve["norm"],
                 yratio = 1,
                 blend = 1,
                 banding = 2,

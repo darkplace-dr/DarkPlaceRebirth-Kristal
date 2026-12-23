@@ -7,10 +7,17 @@ function DarkConfigMenu:registerDefaults()
         self:setState("REBIND")
     end))
 
-    self:addOption(DarkConfigFeatherOption(self, "Feather", function(option)
-        Game:setFlag("featherInvertedControls", not Game:getFlag("featherInvertedControls", false))
-        option:setInverted(Game:getFlag("featherInvertedControls", false))
-    end, Game:getFlag("featherInvertedControls", false)))
+    self:addOption(DarkConfigBooleanOption(self, "Simplify VFX", function(option)
+        Kristal.Config["simplifyVFX"] = not Kristal.Config["simplifyVFX"]
+        option:setEnabled(Kristal.Config["simplifyVFX"])
+    end, Kristal.Config["simplifyVFX"]))
+
+	if Featherfall:isEnabled() then
+		self:addOption(DarkConfigFeatherOption(self, "Feather", function(option)
+			Game:setFlag("featherInvertedControls", not Game:getFlag("featherInvertedControls", false))
+			option:setInverted(Game:getFlag("featherInvertedControls", false))
+		end, Game:getFlag("featherInvertedControls", false)))
+	end
 
     if not Kristal.isForcedFullscreen() then
         self:addOption(DarkConfigBooleanOption(self, "Fullscreen", function(option)

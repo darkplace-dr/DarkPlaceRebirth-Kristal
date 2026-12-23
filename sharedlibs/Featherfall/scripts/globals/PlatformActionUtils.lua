@@ -6,8 +6,8 @@ PlatformActionUtils.default_presentation = {
     any = {label = "ACT", color = {1, 1, 0}},
     all = {label = "ACT", color = {1, 1, 0}},
     kris = {label = "Check", color = {0, 1, 1}, label_color = {0, 1, 1}},
-    hero = {label = "Check", color = COLORS.orange, label_color = COLORS.orange},
-    soul = {label = "ACT", color = {0, 1, 1}, label_color = {0, 1, 1}},
+    hero = {label = "Check", color = {1, 0.5, 0}, label_color = {1, 0.5, 0}},
+    soul = {label = "ACT", color = {1, 0, 0}, label_color = {1, 0, 0}},
     none = {label = "No ACT", color = {0.5, 0.5, 0.5}, label_color = {0.5, 0.5, 0.5}},
 }
 
