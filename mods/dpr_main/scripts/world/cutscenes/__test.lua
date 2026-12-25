@@ -152,4 +152,14 @@ return {
         cutscene:text("* Exploded.", "exploded", "pink", {top = false})
 
     end,
+
+	elysia = function(cutscene)
+		cutscene:text("* This is some test FUCKING dialogue!", "neutral", "elysia")
+		cutscene:text("* happy", "happy", "elysia")
+		cutscene:text("* cheeky", "cheeky", "elysia")
+		cutscene:text("* angry", "angry", "elysia")
+		cutscene:text("* tearful", "tearful", "elysia")
+		cutscene:text("* shocked", "shocked", "elysia")
+		cutscene:text("* im here too", "teehee", "dess")
+	end,
 }

@@ -15,6 +15,13 @@ function Textbox:init(x, y, width, height, default_font, default_font_size, batt
         sweat.layer = self.face.layer + 0.01
         self:addChild(sweat)
     end)
+
+    if not Game:getFlag("elysia_eye_x") then
+        Game:setFlag("elysia_eye_x", 0)
+        Game:setFlag("elysia_eye_y", 0)
+        Game:setFlag("elysia_pupil_x", 0)
+        Game:setFlag("elysia_pupil_y", 0)
+    end
 end
 
 function Textbox:setText(text, callback)
@@ -80,6 +87,15 @@ function Textbox:setActor(actor)
     if self.actor then
         self.face:setScale(self.actor:getDefaultPortraitSize())
     end
+
+    if self.actor and self.actor.id == "elysia" then
+        self.elysia = self:addChild(ElysiaPortrait(nil, self.face_x, self.face_y, nil, nil, "face/elysia"))
+        self.elysia.textbox = self
+        self.elysia.eye_x = Game:getFlag("elysia_eye_x", 0)
+        self.elysia.eye_y = Game:getFlag("elysia_eye_y", 0)
+        self.elysia.pupil_x = Game:getFlag("elysia_pupil_x", 0)
+        self.elysia.pupil_y = Game:getFlag("elysia_pupil_y", 0)
+    end
 end
 
 function Textbox:update()
@@ -102,6 +118,10 @@ end
 
 function Textbox:setFace(face, ox, oy)
     super.setFace(self, face, ox, oy)
+
+    if self.actor and self.actor.id == "elysia" then
+        self.elysia:setFace(face)
+    end
 
     local _, sy = self:localToScreenPos()
     if self.actor then

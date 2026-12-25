@@ -8,6 +8,8 @@ function lib:init()
     self:initTaunt()
     self:initBattleTaunt()
     self:setMusicPitches()
+
+    self.voice_timer = 0
 end
 
 function lib:postInit(new_file)
@@ -309,6 +311,10 @@ function lib:getSoulColor()
     if date.month == 4 and date.day == 1 then
         return unpack(COLORS.green)
     end
+end
+
+function lib:preUpdate(dt)
+    self.voice_timer = MathUtils.approach(self.voice_timer, 0, DTMULT)
 end
 
 function lib:postUpdate()
@@ -1035,6 +1041,18 @@ function lib:setRankedDoorStatus(rank, bool)
     door_ranks_status[rank] = bool
     Game:setFlag("tvfloor_ranking_doors", door_ranks_status)
     return door_ranks_status[rank]
+end
+
+function lib:onTextSound(sound, node)
+    if sound == "elysia" then
+        if self.voice_timer <= 0 then
+            local pitch_rando = MathUtils.random(0.2)
+			Assets.stopAndPlaySound("voice/elysia", 1, 1 + pitch_rando)
+            Assets.playSound("voice/elysia", 0.6, 2 + pitch_rando*2)
+			self.voice_timer = 2
+        end
+        return true
+    end
 end
 
 return lib
