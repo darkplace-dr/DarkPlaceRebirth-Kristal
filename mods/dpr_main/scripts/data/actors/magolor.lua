@@ -50,7 +50,7 @@ function actor:init()
 end
 
 function actor:onWorldUpdate(chara)
-    self.voice_timer = Utils.approach(self.voice_timer, 0, DTMULT)
+    self.voice_timer = MathUtils.approach(self.voice_timer, 0, DTMULT)
 	if chara.dance then
         if chara.dance_anim_timer == nil then
             chara.dance_anim_timer = 0
@@ -66,8 +66,9 @@ end
 
 function actor:onTextSound()
     if self.voice_timer == 0 then
-        Assets.playSound("voice/mago/mago"..Utils.random(1,8,1))
-        self.voice_timer = 2
+        local rand = MathUtils.randomInt(1, 8)
+        Assets.playSound("voice/mago/mago"..rand)
+        self.voice_timer = 3
     end
     return true
 end
