@@ -482,13 +482,13 @@ function Mod:unload()
 end
 
 function Mod:setMusicPitches()
-
     MUSIC_PITCHES["deltarune/cybercity"] = 0.97
     MUSIC_PITCHES["deltarune/cybercity_alt"] = 1.2
     MUSIC_PITCHES["lost_room"] = 0.8
     MUSIC_VOLUMES["trank_tv_static"] = 0.5
-
-    -- the two below are from Gamer Time and just loud
+    
+    -- these tracks are just a bit too loud normally, so we'll make 'em play at half-volume by default
+    MUSIC_VOLUMES["infinite_sanctuary"] = 0.5
     MUSIC_VOLUMES["yiik"] = 0.5
     MUSIC_VOLUMES["cemetary"] = 0.5
 end
@@ -512,17 +512,20 @@ function Mod:onMapMusic(map, music)
     if music == "deltarune/cybercity" and can_kill == true then
         return "deltarune/cybercity_alt"
     end
+
     --TV World music
     if map.id:find("floortv/") and can_kill == true then
         return "deltarune/tv_results_screen"
     end
+
     -- Gamer Time boss room music
     if music == "gamertime_boss" then
         if not Game:getFlag("POST_SNOWGRAVE") then
-            return {"deltarune/spamton_neo_meeting", 1, 1.3}
+            return { "deltarune/spamton_neo_meeting", 1, 1.3 }
         end
         return "deltarune/spamton_neo_meeting"
     end
+    
 	-- Garden Floor music
 	if music == "garden" then
 		if Game.world.music.current ~= "deltarune/field_of_hopes_insaneintherain" and Game:getFlag("sawGardenMusicLogo", false) then
@@ -641,8 +644,9 @@ function Mod:doKikkyWorldHooks()
 	end)
 end
 
+-- Jackenstein spell changes to make them miss
 function Mod:makeSpellsMissAgainstJackenstein()
-    -- Jackenstein spell changes to make them miss
+    -- Rude Buster
     local spell = Registry.getSpell("rude_buster")
     HookSystem.hook(spell, "getDamage", function (orig, self, user, target, damage_bonus)
         if Game.battle.encounter.is_jackenstein then
@@ -651,6 +655,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
             return orig(self, user, target, damage_bonus)
         end
     end)
+
+    -- Red Buster
     local spell = Registry.getSpell("red_buster")
     HookSystem.hook(spell, "getDamage", function (orig, self, user, target, damage_bonus)
         if Game.battle.encounter.is_jackenstein then
@@ -659,6 +665,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
             return orig(self, user, target, damage_bonus)
         end
     end)
+
+    -- Ice Beam
     local spell = Registry.getSpell("ice_beam")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         Game.battle:decTemp(30)
@@ -741,6 +749,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
 
         return false
     end)
+
+    -- Shooting Star
     local spell = Registry.getSpell("shooting_star")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         -- Code the cast effect here
@@ -808,6 +818,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
 
         return false
     end)
+
+    -- Heal Sling
     local spell = Registry.getSpell("healsling")
     HookSystem.hook(spell, "getDamage", function (orig, self, user, target)
         if Game.battle.encounter.is_jackenstein then
@@ -816,6 +828,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
             return orig(self, user, target)
         end
     end)
+
+    -- Jackpot Jab
     local spell = Registry.getSpell("jackpot_jab")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         if Game.battle.encounter.is_jackenstein then
@@ -888,6 +902,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
         end
         return false
     end)
+
+    -- Life Steal
     local spell = Registry.getSpell("life_steal")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         if Game.battle.encounter.is_jackenstein then
@@ -902,6 +918,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
             user:heal(user.chara:getStat("magic") * 20 + 10)
         end
     end)
+
+    --X-Slash
     local spell = Registry.getSpell("xslash")
     HookSystem.hook(spell, "getDamage", function (orig, self, user, target)
         if Game.battle.encounter.is_jackenstein then
@@ -910,6 +928,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
             return orig(self, user, target)
         end
     end)
+
+    --Ice Shock
     local spell = Registry.getSpell("ice_shock")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         Game.battle:decTemp(16)
@@ -974,6 +994,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
 
         return false
     end)
+
+    -- Flower Shot
     local spell = Registry.getSpell("flowershot")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         local userX, userY = user:getRelativePos(user.width, user.height/2, Game.battle)
@@ -1034,6 +1056,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
 
         return false
     end)
+
+    -- Flower Barrage
     local spell = Registry.getSpell("flower_barrage")
     HookSystem.hook(spell, "getDamage", function (orig, self, user, target)
         if Game.battle.encounter.is_jackenstein then
@@ -1042,6 +1066,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
             return orig(self, user, target)
         end
     end)
+
+    -- Starshot
     local spell = Registry.getSpell("starshot")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         local targetX, targetY = target:getRelativePos(target.width/2, target.height/2, Game.battle)
@@ -1105,6 +1131,7 @@ function Mod:makeSpellsMissAgainstJackenstein()
         return false
     end)
 
+    -- Spear Blaster
     local spell = Registry.getSpell("spearblaster")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         user:setAnimation("battle/super_jump")
@@ -1148,6 +1175,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
         --Game.battle:finishAction()
         return false
     end)
+
+    -- Rage
     local spell = Registry.getSpell("rage")
     HookSystem.hook(spell, "getDamage", function (orig, self, user, target)
         if Game.battle.encounter.is_jackenstein then
@@ -1156,6 +1185,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
             return orig(self, user, target)
         end
     end)
+
+    -- Fireball
     local spell = Registry.getSpell("fireball")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         local damage = math.floor((((user.chara:getStat("attack") * 400) / 20) - 3 * (target.defense)) * 1)
@@ -1168,6 +1199,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
         end
         Game.battle:incTemp(15)
     end)
+
+    -- Electric Havoc
     local spell = Registry.getSpell("electric_havoc")
     HookSystem.hook(spell, "getDamage", function (orig, self, user, target)
         if Game.battle.encounter.is_jackenstein then
@@ -1176,6 +1209,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
             return orig(self, user, target)
         end
     end)
+
+    -- Dark Sling
     local spell = Registry.getSpell("darksling")
     HookSystem.hook(spell, "getDamage", function (orig, self, user, target)
         if Game.battle.encounter.is_jackenstein then
@@ -1184,6 +1219,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
             return orig(self, user, target)
         end
     end)
+
+    -- Numb Shot
     local spell = Registry.getSpell("numbshot")
     HookSystem.hook(spell, "getDamage", function (orig, self, user, target)
         if Game.battle.encounter.is_jackenstein then
@@ -1192,6 +1229,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
             return orig(self, user, target)
         end
     end)
+
+    -- Chain Slash
     local spell = Registry.getSpell("chainslash")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         local damage = ((((user.chara:getStat("attack") * 150) / 20) - 3 * (target.defense)) * 1.3)
@@ -1234,6 +1273,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
         end
         return false
     end)
+
+    -- Paci-Buster
     local spell = Registry.getSpell("pacibuster")
     HookSystem.hook(spell, "getDamage", function (orig, self, user, target, damage_bonus)
         if Game.battle.encounter.is_jackenstein then
@@ -1262,7 +1303,7 @@ function Mod:registerTextCommands(text)
     end)
 end
 
-Utils.hook(Text,"drawChar", function(orig, self, node, state, use_color)
+HookSystem.hook(Text,"drawChar", function(orig, self, node, state, use_color)
     if(state.float_dist and state.float_dist > 0) then
         --A*sin( w*t + theta )
         state.offset_y = state.float_dist * math.sin( (state.float_speed * Kristal.getTime()) + (state.float_phase * state.typed_characters) )
