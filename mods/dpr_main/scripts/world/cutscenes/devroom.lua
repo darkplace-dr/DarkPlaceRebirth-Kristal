@@ -418,13 +418,13 @@ local devroom = {
         cutscene:text("* Greetings.")
         cutscene:text("* I, am Chara.[wait:3]\n* From Undertale.")
 
-        local choice = cutscene:choicer({"Can I\nhave apple", "", "chara do the thing please"})
+local choice = cutscene:choicer({"I want\na gift", "", "chara do the thing please"})
         
         if choice == 1 then
             chara:setAnimation("ohdamnreally")
             cutscene:text("* Oh uh")
             chara:setAnimation("embarrassed")
-            cutscene:text("* Damn lmao, this is awkward,, uhh...")
+            cutscene:text("* Yknow, I can't just... give stuff out?")
             chara:setAnimation("smile")
             cutscene:text("* This is placeholder dialogue until I finish the heese (Plural of horse) battle lmao")
             chara:setAnimation("idle")
