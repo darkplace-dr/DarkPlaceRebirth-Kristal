@@ -3,22 +3,11 @@ local hub = {
     -- The inclusion of the below line tells the language server that the first parameter of the cutscene is `WorldCutscene`.
     -- This allows it to fetch us useful documentation that shows all of the available cutscene functions while writing our cutscenes!
 
-    ---@param cutscene WorldCutscene
-    
-    fuselings = function(cutscene,event)
-        if Game:getFlag("fuseling", false) then
-            cutscene:text("* I am THE fuseling.\nI have been fused.")
-            cutscene:text("* ...Now. We shall fuse a way for you to exit!")
-            Assets.playSound("closet_impact")
-            Game.world.map:getTileLayer("showme").visible = false
-			Game.world.map:getHitbox("remove").collidable = false
-            cutscene:shakeCamera(0,16,1)
-        else
-            cutscene:text("* We are the fuselings!\nWe await our fusing!")
-            Game:setFlag("fuseling", true)
-            event:explode()
-        end
-    end,
+    -----------------------
+    -- NPC Interactions --
+    -----------------------
+
+    -- Wall Guardian
     wall = function(cutscene, event)
         -- Open textbox and wait for completion
         cutscene:text("* The wall seems cracked.")
@@ -177,6 +166,8 @@ local hub = {
                     cutscene:showNametag("Susie")
                     cutscene:text("* Guess not.", "nervous")
 
+                    --[[
+                    -- Commenting this out for now, cause it messes up the secret Wall Guardian interation. Apologies to whoever made Len. -JaruEthaus
                     if len then
                         cutscene:textTagged("* My turn!", "neutral", "len")
                         
@@ -246,7 +237,10 @@ local hub = {
                             end
                         end
                     end
+                    ]]
                 end
+                
+
                 cutscene:hideNametag()
 
                 -- Reset Susie's sprite
@@ -264,807 +258,13 @@ local hub = {
             end
         end
     end,
-
     wall_guardian = function(cutscene)
         local wallnpc = cutscene:getCharacter('wall')
         cutscene:setSpeaker(wallnpc)
         cutscene:text("* I Am the Wall Guardian.[wait:5]\n* This Wall is Off Limits for you\nno-good wall slammers.")
     end,
 
-    len = function(cutscene)
-        local lenNpc = cutscene:getCharacter('len')
-        local lenParty = Game.world:getPartyCharacterInParty("len")
-
-        if lenParty then
-            cutscene:detachFollowers()
-            cutscene:walkTo(lenParty, 675, 534, 1, "left")
-            cutscene:walkTo(lenNpc, 590, 534, 1, "right")
-            cutscene:wait(1)
-            local rng = MathUtils.randomInt(1,11)
-            if rng ~= 1 then
-                cutscene:textTagged("* Woah,[wait:5] that's me?", "neutral", lenNpc)
-                cutscene:textTagged("* Yeah,[wait:5] im you.", "neutral_b", lenParty)
-                cutscene:textTagged("* Wait,[wait:5] but i am me!", "nervous", lenNpc)
-                cutscene:textTagged("* And i am you.", "nervous_closed_b", lenParty)
-            else
-                cutscene:wait(1)
-                local slipOff = Game:getFlag("lenSlippedLore")
-                if not slipOff then
-                    Game:setFlag("lenSlippedLore", true)
-                    cutscene:textTagged("[noskip]* Heh,[wait:5] you're like my copycat-", "neutral_b", lenParty, {auto = true})
-                    Assets.playSound("wing")
-                    lenNpc:setAnimation("scream/right")
-                    lenNpc:shake(5)
-                    cutscene:textTagged("* STOP!", "dumb", lenNpc)
-                    cutscene:textTagged("* YOU CAN'T SAY THAT!", "neutral_closed", lenNpc)
-                    lenNpc:resetSprite()
-                    cutscene:textTagged("* !", "suprise_b", lenParty)
-                    cutscene:textTagged("* Right,[wait:5] sorry.", "nervous_closed_b", lenParty)
-                else
-                    cutscene:textTagged("* Heh,[wait:5] you're like my...[wait:5][face:nervous_closed_b] clone.", "neutral", lenParty)
-                    cutscene:textTagged("* Im a copy,[wait:5] technically.", "neutral", lenNpc)
-                    cutscene:textTagged("* Can't you be both?", "neutral_b", lenParty)
-                    cutscene:textTagged("* A clone-copy?", "suprise", lenNpc)
-                    cutscene:textTagged("* A Clopy.", "happy_b", lenParty)
-                end
-            end
-
-            cutscene:walkTo(lenNpc, lenNpc.init_x, lenNpc.init_y, 0.4)
-            cutscene:attachFollowers()
-            cutscene:wait(1)
-            lenNpc:resetSprite()
-            lenNpc:setFacing("down")
-            return
-        end
-        
-        local susie = cutscene:getCharacter("susie")
-        cutscene:setSpeaker(lenNpc)
-
-        local met_len = Game:getFlag("lenMet")
-        if not met_len then
-            Game:setFlag("lenMet", true)
-
-            cutscene:textTagged("* Oh, [wait:5]Hello there!", "happy", lenNpc)
-            cutscene:textTagged("* My DLC isn't finished yet, [wait:5][face:happy]so you can have a free party member for now.", "neutral_closed", lenNpc)
-
-            if susie then
-                cutscene:textTagged("* Uh, what's a DLC?", "nervous_smile", "susie")
-                cutscene:textTagged("* Oh uh...[wait:5] don't worry about it.", "nervous", lenNpc)
-            end
-        end
-
-        local lenFirstJoin = Game:getFlag("lenFirstJoin", true)
-        local music = Game.world.music
-        if lenFirstJoin then
-            cutscene:textTagged("* So what do you say?", "neutral", lenNpc)
-            local c = cutscene:choicer({"Sure, join us!", "No thanks."})
-            if c == 2 then
-                cutscene:textTagged("* Okay then,[wait:5] i'll be here if you change your mind.", "neutral", lenNpc)
-                return
-            end
-
-            Game:setFlag("lenFirstJoin", false)
-            cutscene:textTagged("* Neat!", "happy", "len")
-
-            music:pause()
-            local music_inst = Music()
-            cutscene:after(function() music_inst:remove() end)
-
-            music_inst:play("deltarune/fanfare", 1, 1, false)
-            cutscene:text("[noskip][speed:0.1]* (Len has joined the party!)[wait:2]", nil, {auto = true, wait = false})
-            cutscene:wait(10)
-            music_inst:stop()
-        else
-            cutscene:textTagged("* Oh,[wait:5] hi there.", "neutral", lenNpc)
-            local c = cutscene:choicer({"Join us!", "Bye."})
-            if c == 2 then
-                cutscene:textTagged("* See ya.", "neutral", lenNpc)
-                return
-            end
-
-            cutscene:textTagged("* Sure,[wait:5] why not?", "neutral", "len")
-            music:pause()
-            Assets.playSound("charjoined")
-            cutscene:text("[noskip]* (Len has joined the party.)[wait:9]", nil, {auto = true, wait = false})
-            cutscene:wait(3)
-        end
-        
-        local lenParty = Game:getPartyMember("len")
-        table.insert(Game.party, lenParty)
-        local follower = Game.world:spawnFollower(lenParty:getActor(), { party = lenParty.id, x = lenNpc.x, y = lenNpc.y })
-        follower:setFacing("down")
-        lenNpc:remove()
-        cutscene:attachFollowers()
-        cutscene:wait(1)
-        music:resume()
-    end,
-
-    nokia_dog = function(cutscene, event)
-        local dog = cutscene:getCharacter("dog")
-
-        cutscene:showNametag("Dog")
-        cutscene:text("* I'm just a dog, but I'm also...")
-        cutscene:hideNametag()
-
-        Game.world.music:pause()
-        local nokia = Music("nokia")
-        nokia:play()
-        cutscene:wait(2.5)
-
-        cutscene:showNametag("Dog")
-        dog:setAnimation("holdphone")
-        cutscene:text("* Who the...")
-		cutscene:text("* Excuse me for a sec.")
-		nokia:remove()
-		dog:setAnimation("talkphone")
-		cutscene:text("* .[wait:5].[wait:5].[wait:10]Hello?")
-        cutscene:hideNametag()
-
-        local dmc2 = Music("voiceover/plaeDMC2")
-        dmc2:play()
-        cutscene:wait(2.5)
-
-        cutscene:showNametag("Dog")
-        cutscene:text("* ...[wait:10]You again.")
-        cutscene:text("* I already told you...[wait:5]\nTHIS ISN'T FUNNY!")
-        dog:setAnimation("holdphone")
-        cutscene:text("* Hey...[wait:5] Hey![wait:5] HEEEY![wait:5] \nARE YOU LISTENING TO ME?")
-        cutscene:text("* I've had enough of this!")
-        cutscene:text("* I have your number you know,[wait:5]\nI know where you live.[wait:8]\n* YOU...[wait:10][shake:2]SCUM!!!")
-        cutscene:hideNametag()
-
-		dmc2:remove()
-		Game.world.music:resume()
-		dog:resetSprite()
-    end,
-
-    malius = function(cutscene, event)
-        cutscene:showNametag("Malius")
-        cutscene:text("* Well, [wait:5]well. [wait:5]Welcome to the FUSING ROOM.")
-        cutscene:text("* I am this room's smith, [wait:5]MALIUS.")
-        cutscene:text("* Using my skills, [wait:5]I can SYNTHESIZE items to create NEW ONES.")
-        cutscene:text("* Or I can REPAIR whatever broken items you possess.")
-		cutscene:hideNametag()
-		local choice
-        if Game:getFlag("Fusequest", 0) == 1 then
-			choice = cutscene:choicer({"Fuse new\n$$$$ing\ndialogue", "Synthesize\nitems", "Fix Us", "Leave"})
-		else
-			choice = cutscene:choicer({"Repair\nitems", "Synthesize\nitems", "Fix Us", "Leave"})
-		end
-        if choice == 1 then
-			if Game:getFlag("Fusequest", 0) == 1 then
-				cutscene:showNametag("Malius")
-				cutscene:text("* ... What's that?[wait:5] You need me to fuse some...[wait:5] 'new $$$$ing dialogue'?")
-				cutscene:text("* [wait:3].[wait:3].[wait:3].[wait:3] I guess,[wait:5] just a little couldn't hurt.")
-				cutscene:hideNametag()
-				Game.world.music:pause()
-				local malius = cutscene:getCharacter("malius")
-				Assets.playSound("noise")
-				malius:setAnimation("powerup")
-				cutscene:wait(1)
-				Game.world.timer:script(function(wait)
-					for i = 1, 4 do
-						malius:setAnimation("hit")
-						malius.sprite:setFrame(1)
-						while malius.sprite.frame < 5 do
-							wait()
-						end
-						Assets.playSound("squeaky")
-						while malius.sprite.playing do
-							wait()
-						end
-					end
-				end)
-				cutscene:wait(50/30)
-                malius:resetSprite()
-                Game.world.music:resume()
-                Game:setFlag("Fusequest", 2)
-				Assets.playSound("item")
-                cutscene:text("* (The dialogue was newly $$$$ing fused.)")
-			else
-			end
-        elseif choice == 2 then
-			local items_list = {
-				{
-					result = "dd_burger",
-					item1 = "darkburger",
-					item2 = "darkburger"
-				},
-				{
-					result = "silver_card",
-					item1 = "amber_card",
-					item2 = "amber_card"
-				},
-				{
-					result = "twinribbon",
-					item1 = "pink_ribbon",
-					item2 = "white_ribbon"
-				},
-				{
-					result = "twinribbon2",
-					item1 = "blueribbon",
-					item2 = "redribbon"     -- I noticed how these two items are inconsistent with white and pink, that's why I did this :P
-				},
-				{
-					result = "spikeband",
-					item1 = "glowwrist",
-					item2 = "ironshackle"
-				},
-				{
-					result = "tensionbow",
-					item1 = "frayedbowtie",
-					item2 = "tensionbit"
-				},
-				{
-					result = "twistedswd",
-					item1 = "thornring",
-					item2 = "purecrystal"
-				},
-				{
-					result = "monarchrbn",
-					item1 = "scarfmark",
-					item2 = "princessrbn"
-				},
-				{
-					result = "truetie",
-					item1 = "tennatie",
-					item2 = "frayedbowtie"
-				},
-				{
-					result = "tvdinner",
-					item1 = "tvslop",
-					item2 = "tvslop"
-				},
-				{
-					result = "deluxedinner",
-					item1 = "tvdinner",
-					item2 = "tvdinner"
-				},
-				{
-					result = "punchbowl",
-					item1 = "scarlixir",
-					item2 = "powerband"
-				},
-				{
-					result = "tensionmax",
-					item1 = "scarlixir",
-					item2 = "mysticband"
-				},
-				{
-					result = "dogwidow",
-					item1 = "goldwidow",
-					item2 = "dogdollar"
-				},
-				{
-					result = "tensiontie",
-					item1 = "tennatie",
-					item2 = "tentaser"
-				},
-				{
-					result = "quadribbon",
-					item1 = "twinribbon",
-					item2 = "twinribbon2",
-				},
-				{
-					result = "royalpin",
-					item1 = "mousetoken",
-					item2 = "silver_card",
-				},
-				{
-					result = "casino_card",
-					item1 = "rottentea",
-					item2 = "amber_card",
-				},
-				{
-					result = "gold_card",
-					item1 = "leadmaker",
-					item2 = "silver_card",
-				},
-				{
-					result = "chosen_ax",
-					item1 = "chosen_blade",
-					item2 = "mane_ax"
-				},
-				{
-					result = "powerbitter",
-					item1 = "powerring",
-					item2 = "harvester"
-				},
-				{
-					result = "nullsword",
-					item1 = "glitchswd",
-					item2 = "bin_weapon"
-				},
-				{
-					result = "memory_guts",
-					item1 = "the_mushroom_hat_that_increases_the_rate_at_which_you_gain_nightmares",
-					item2 = "mind_guts"
-				},
-				{
-					result = "soulmantle",
-					item1 = "flarewings",
-					item2 = "shadowmantle"
-				},
-				{
-					result = "kindnessaxe",
-					item1 = "friend_buster",
-					item2 = "justiceaxe"
-				},
-				{
-					result = "bug",
-					item1 = "paper_hat",
-					item2 = "glitchswd"
-				},
-				{
-					result = "broken_bandana",
-					item1 = "bug",
-					item2 = "fluffy_bandana"
-				},
-				{
-					result = "flurrier_bandana",
-					item1 = "bin_weapon",
-					item2 = "broken_bandana"
-				},
-			}
-			Kristal.callEvent("setItemsList", items_list)
-
-            cutscene:after(function()
-                Game.world:openMenu(FuseMenu())
-            end)
-        elseif choice == 3 then
-			local malius = cutscene:getCharacter("malius")
-			cutscene:detachCamera()
-			cutscene:detachFollowers()
-			cutscene:showNametag("Malius")
-			cutscene:text("* Your body is a weapon,[wait:5] too.[wait:5] You must take care of it from time to time.")
-			cutscene:text("* Huh-hah![wait:5] Let's feel my technique.")
-			cutscene:hideNametag()
-
-			Game.world.music:pause()
-			Assets.playSound("noise")
-			malius:setAnimation("powerup")
-			cutscene:wait(1)
-
-			local order = {}
-
-			for i = #Game.party, 1, -1 do
-				table.insert(order, Game.party[i])
-			end
-
-			for i, party in pairs(order) do
-				local id = party.actor.id
-
-				local char = cutscene:getCharacter(id)
-				local x, y = char.x, char.y
-				local facing = char.facing
-				local layer = char.layer
-
-				char.layer = malius.layer - 0.01
-				char.x, char.y = 450, 330
-				char:setFacing("down")
-
-				if id == "susie" then
-					char:setSprite("shock_left")
-				elseif id == "dess" then
-					char:setSprite("beatbox")
-				elseif id == "ceroba" then
-					char.x = char.x - 10
-					char.y = char.y + 15
-					char:setSprite("fall")
-				elseif id == "mario" then
-					char.x = char.x - 30
-					char:setSprite("slide")
-				elseif id == "noelle" then
-					char:setSprite("shocked")
-				end
-
-				Game.world.timer:script(function(wait)
-					for i = 1, 3 do
-						malius:setAnimation("hit")
-						malius.sprite:setFrame(1)
-						while malius.sprite.frame < 5 do
-							wait()
-						end
-						Assets.playSound("squeaky")
-						while malius.sprite.playing do
-							wait()
-						end
-					end
-				end)
-				cutscene:wait(36/30)
-				
-				char:resetSprite()
-
-				char.x, char.y = x, y
-				char.layer = layer
-				char:setFacing(facing)
-			end
-
-			malius:resetSprite()
-
-			Game.world.music:resume()
-			Assets.playSound("power")
-			for _,chara in ipairs(Game.party) do
-				chara:heal(math.huge, false)
-			end
-			cutscene:text("* (Somehow,[wait:5] everyone's HP was restored.)")
-			cutscene:showNametag("Malius")
-			cutscene:text("* Well,[wait:5] well![wait:5] Don't you feel better after a nice massage?[wait:5] Huh-Hah!!")
-			cutscene:hideNametag()
-			cutscene:interpolateFollowers()
-			cutscene:attachFollowers()
-			cutscene:attachCamera()
-
-			DP:completeAchievement("malius_fix")
-        end
-    end,
-
-    malius_fusion = function(cutscene, event)
-		local malius = cutscene:getCharacter("malius")
-		local times = Game:getFlag("fusionTimes", 1)
-		local item1type = Game:getFlag("fuse_items_data")["item1"].type or "item"
-		local item2type = Game:getFlag("fuse_items_data")["item2"].type or "item"
-		local resulttype = Game:getFlag("fuse_items_data")["result"].type or "item"
-		
-        local itemx, itemy = Game.world.map:getMarker("item1")
-		local item1spr = Sprite("world/npcs/malius/item_bag/"..item1type, itemx, itemy)
-		item1spr:setScale(2)
-		item1spr:setOrigin(0.5, 1)
-		item1spr.layer = malius.layer - 0.01
-		Game.world:addChild(item1spr)
-        itemx, itemy = Game.world.map:getMarker("item2")
-		local item2spr = Sprite("world/npcs/malius/item_bag/"..item2type, itemx, itemy)
-		item2spr:setScale(2)
-		item2spr:setOrigin(0.5, 1)
-		item2spr.layer = malius.layer - 0.01
-		Game.world:addChild(item2spr)
-        itemx, itemy = Game.world.map:getMarker("result")
-		local resultspr = Sprite("world/npcs/malius/item_bag/"..resulttype, itemx, itemy)
-		resultspr:setScale(2)
-		resultspr:setOrigin(0.5, 1)
-		resultspr.layer = malius.layer - 0.01
-		resultspr.visible = false
-		Game.world:addChild(resultspr)
-		cutscene:showNametag("Malius")
-		if times == 1 then
-			cutscene:text("* Huh-hah![wait:5] Let's feel my technique!")
-			cutscene:hideNametag()
-			Game.world.timer:script(function(wait)
-				wait(8/30)
-				item1spr:setSprite("world/npcs/malius/item_bag/hit_1")
-				item2spr:setSprite("world/npcs/malius/item_bag/hit_1")
-				wait(19/30)
-				item1spr:setSprite("world/npcs/malius/item_bag/hit_2")
-				item2spr:setSprite("world/npcs/malius/item_bag/hit_2")
-				wait(18/30)
-				item1spr:setSprite("world/npcs/malius/item_bag/hit_3")
-				item2spr:setSprite("world/npcs/malius/item_bag/hit_3")
-				wait(2/30)
-				item1spr.visible = false
-				item2spr.visible = false
-				resultspr.visible = true
-			end)
-			Game.world.timer:script(function(wait)
-				for i = 1, 4 do
-					malius:setAnimation("hit")
-					malius.sprite:setFrame(1)
-					while malius.sprite.frame < 5 do
-						wait()
-					end
-					Assets.playSound("squeaky")
-					while malius.sprite.playing do
-						wait()
-					end
-				end
-			end)
-			cutscene:wait(50/30)
-		elseif times >= 2 then
-			cutscene:text("* Let's pick up the pace.")
-			cutscene:hideNametag() 
-			Game.world.timer:script(function(wait)
-				wait(8/30)
-				item1spr:setSprite("world/npcs/malius/item_bag/hit_1")
-				item2spr:setSprite("world/npcs/malius/item_bag/hit_1")
-			end)
-			Game.world.timer:script(function(wait)
-				malius:setAnimation("hit")
-				malius.sprite:setFrame(1)
-				while malius.sprite.frame < 5 do
-					wait()
-				end
-				Assets.playSound("squeaky")
-				while malius.sprite.playing do
-					wait()
-				end
-			end)
-			cutscene:wait(18/30)
-		end
-		item1spr.visible = false
-		item2spr.visible = false
-		resultspr.visible = true
-		malius:resetSprite()
-		Assets.playSound("item")
-		cutscene:text("* (You got "..Game:getFlag("fuse_items_data")["result"].name.."!)")
-		item1spr:remove()
-		item2spr:remove()
-		resultspr:remove()
-        Game:setFlag("fusionTimes", Game:getFlag("fusionTimes", 1) + 1)
-	end,
-	
-    nazrin_fusion = function(cutscene, event)
-		local item1type = Game:getFlag("fuse_items_data")["item1"].type or "item"
-		local item2type = Game:getFlag("fuse_items_data")["item2"].type or "item"
-		local resulttype = Game:getFlag("fuse_items_data")["result"].type or "item"
-		
-        local itemx, itemy = Game.world.map:getMarker("item1")
-		local item1spr = Sprite("world/npcs/nazrin/item_bag/"..item1type, itemx, itemy)
-		item1spr:setScale(2)
-		item1spr:setOrigin(0.5)
-		item1spr.layer = Game.world.player.layer + 0.01
-		Game.world:addChild(item1spr)
-        itemx, itemy = Game.world.map:getMarker("item2")
-		local item2spr = Sprite("world/npcs/nazrin/item_bag/"..item2type, itemx, itemy)
-		item2spr:setScale(2)
-		item2spr:setOrigin(0.5)
-		item2spr.layer = Game.world.player.layer + 0.01
-		Game.world:addChild(item2spr)
-        itemx, itemy = Game.world.map:getMarker("result")
-		local resultspr = Sprite("world/npcs/nazrin/item_bag/"..resulttype, itemx, itemy)
-		resultspr:setScale(2)
-		resultspr:setOrigin(0.5)
-		resultspr.layer = Game.world.player.layer + 0.01
-		resultspr.visible = false
-		Game.world:addChild(resultspr)
-		Assets.playSound("coin", 1, 1.5)
-		item1spr:flash()
-		item2spr:flash()
-		cutscene:wait(15/30)
-		Game.world.timer:tween(14 / 30, item1spr, { x = itemx, y = itemy }, "in-back")
-		Game.world.timer:tween(14 / 30, item2spr, { x = itemx, y = itemy }, "in-back")
-		Assets.playSound("ceroba_swoosh")
-		Assets.playSound("bell_bounce_short", 0.7, 1.5)
-		local waittime = 0
-		cutscene:wait(function()
-			waittime = waittime + DTMULT
-			if math.floor(waittime) % 2 == 0 then
-				local afterimage1 = SpriteAfterImage(item1spr.texture_path)
-				local afterimage2 = SpriteAfterImage(item2spr.texture_path)
-				afterimage1:setScale(item1spr.scale_x, item1spr.scale_y)
-				afterimage2:setScale(item2spr.scale_x, item2spr.scale_y)
-				afterimage1:setPosition(item1spr:getPosition())
-				afterimage2:setPosition(item2spr:getPosition())
-				afterimage1:setOrigin(0.5)
-				afterimage2:setOrigin(0.5)
-				afterimage1:setLayer(item1spr.layer - 0.01)
-				afterimage2:setLayer(item2spr.layer - 0.01)
-				afterimage1:fadeOutSpeedAndRemove(0.08)
-				afterimage2:fadeOutSpeedAndRemove(0.08)
-				afterimage1.debug_select = false
-				afterimage2.debug_select = false
-				item1spr.parent:addChild(afterimage1)
-				item2spr.parent:addChild(afterimage2)
-			end
-			if waittime >= 14 then
-				return true
-			end
-			return false
-		end)
-		Assets.playSound("closet_impact", 0.7, 1.5)
-		Assets.playSound("great_shine", 1, 1.5)
-		Assets.playSound("back_attack", 0.5, 1.1)
-		item1spr.visible = false
-		item2spr.visible = false
-		resultspr.visible = true
-		local afterimage3 = SpriteAfterImage(resultspr.texture_path)
-		afterimage3:setScale(resultspr.scale_x, resultspr.scale_y)
-		afterimage3:setPosition(resultspr:getPosition())
-		afterimage3:setOrigin(0.5)
-		afterimage3:setLayer(resultspr.layer - 0.01)
-		afterimage3:fadeOutSpeedAndRemove(0.08)
-		afterimage3.graphics.grow_x = 0.2
-		afterimage3.graphics.grow_y = 0.2
-		afterimage3.debug_select = false
-		resultspr.parent:addChild(afterimage3)
-		resultspr:flash()
-		cutscene:wait(18/30)
-		Assets.playSound("item")
-		cutscene:text("* (You got "..Game:getFlag("fuse_items_data")["result"].name.."!)")
-		item1spr:remove()
-		item2spr:remove()
-		resultspr:remove()
-	end,
-	
-    fun_fax = function(cutscene, event)
-        Assets.playSound("bell")
-        cutscene:wait(0.25)
-        Assets.playSound("bell")
-        cutscene:wait(1)
-
-        local fun_fax = Game.world:spawnNPC("fun_fax", -210, 660)
-
-        Game.world.music:fade(0, 0.25)
-
-        Assets.playSound("mac_start")
-        cutscene:slideTo(fun_fax, 310, 660, 0.8, "in-out-quint")
-
-        if not Game:getFlag("met_fun_fax") then
-            Game:setFlag("met_fun_fax", true)
-
-            cutscene:wait(5)
-
-            cutscene:text("* [speed:0.2]Mmmmm,[wait:20][speed:0.2]\nyes[speed:0.1]..........")
-
-            fun_fax:setSprite("watching")
-            cutscene:wait(3)
-            fun_fax:setSprite("searching")
-            cutscene:wait(2)
-            fun_fax:setSprite("watching")
-            cutscene:wait(1)
-            fun_fax:setSprite("searching")
-            cutscene:wait(0.5)
-            fun_fax:setSprite("watching")
-            cutscene:wait(0.5)
-            fun_fax:setSprite("searching")
-            cutscene:wait(0.5)
-            fun_fax:setSprite("watching")
-            cutscene:wait(0.5)
-            fun_fax:setSprite("searching")
-            cutscene:wait(0.25)
-            fun_fax:setSprite("searching")
-            cutscene:wait(0.12)
-            fun_fax:setSprite("watching")
-            cutscene:wait(0.05)
-            fun_fax:setSprite("searching")
-            cutscene:wait(0.05)
-            fun_fax:setSprite("watching")
-            cutscene:wait(0.05)
-            fun_fax:setSprite("searching")
-            cutscene:wait(0.05)
-            fun_fax:setSprite("watching")
-            cutscene:wait(0.05)
-            fun_fax:setSprite("searching")
-            cutscene:wait(0.005)
-            fun_fax:setSprite("watching")
-            cutscene:wait(0.0005)
-            fun_fax:setSprite("searching")
-            cutscene:wait(0.00005)
-            fun_fax:setSprite("watching")
-            cutscene:wait(0.000005)
-            fun_fax:setSprite("searching")
-            cutscene:wait(0.0000005)
-            for _ = 1, 8 do
-                fun_fax:setSprite("watching")
-                cutscene:wait(0.0000005)
-                fun_fax:setSprite("searching")
-                cutscene:wait(0.0000005)
-            end
-            fun_fax:setSprite("searching")
-            cutscene:wait(3)
-            fun_fax:setSprite("watching")
-            cutscene:wait(5)
-
-            cutscene:text("* Alola...")
-            cutscene:text("* [speed:0.5]That's a pokemon yaknow...[wait:25]\n...[wait:25]\n...")
-            cutscene:text("* [speed:0.25]...[wait:25]\n...[wait:25]\n...")
-            cutscene:text("* [speed:0.25]...[wait:25]\n...[wait:25]\n...")
-
-            cutscene:wait(3)
-        else
-            cutscene:wait(4)
-            fun_fax:setSprite("watching")
-            cutscene:wait(1)
-            fun_fax:setSprite("searching")
-            cutscene:wait(0.5)
-            fun_fax:setSprite("watching")
-            cutscene:wait(0.25)
-        end
-
-        fun_fax:setSprite("searching")
-        cutscene:wait(0.5)
-        Assets.playSound("ui_select")
-        cutscene:wait(0.1)
-
-        local track_names = {}
-
-        for track_name, _ in Assets.iterate("music") do
-            if not StringUtils.startsWith(track_name, "voiceover/") then
-                table.insert(track_names, track_name)
-            end
-        end
-
-        local random_theme = Music(TableUtils.pick(track_names), 0.8, 1)
-
-        cutscene:wait(0.4)
-        fun_fax:setSprite("watching")
-        cutscene:wait(2)
-
-        local dialogue_pairs = {
-            {"* I wrote a book recently...", "* It had a few quotes..."},
-            {"* Mama always said life was like a box-o-chocolates...", "* Ya never know what ya might get..."},
-            {"* Have you heard of the woody theory...", "* It means there is a friend inside you..."},
-            {"* AcousticJamm once said...", "* Brb, I gotta iron my fish..."},
-            {"* Did you know sans is Ness...", "* Game Theory told me so..."},
-            {"* Did you know Dess is Ness...", "* JaruJaruJ told me so..."},
-            {"* I can see your FUN value...", "* I'm not allowed to tell you though..."},
-            {"* Don't forget...", "* I'm with you in the dark..."},
-            {"* You need to go fast...", "* As fast as you can..."},
-            {"* A room in between...", "* It may go on forever..."},
-            {"* The DEVS don't know they aren't the real ones...", "* Never tell them this information..."},
-            {"* DeltaDreams died for this...", "* Not really..."},
-            {"* I can see things far away...", "* I can't see you..."},
-            {"* Drink soda...", "* It'll help you see faster..."},
-            {"* I had a wife...", "* But they took her in the devorce..."},
-            {"* I was created in a night...", "* Sleep deprivation is unhealthy..."},
-            {"* This is a full quote in the code...", "* It was just split into two..."},
-            {"* If it's not worth it...", "* You should not do it..."},
-            {"* Hunger strikes me...", "* I must proceed..."},
-            {"* The lore doesn't matter...", "* Just enjoy the fun..."},
-            {"* There is nobody behind the tree...", "* I checked..."},
-            {"* Time does not matter...", "* It always ends..."},
-            {"* Do your choices matter...", "* It always depends..."},
-            {"* What is a dark world...", "* A world in darkness..."},
-            {"* Is there a light fountain...", "* I would not know..."},
-            {"* Do you miss them...", "* You probably don't know who I'm talking about..."},
-            {"* Is it fate...", "* Or is it chance..."},
-            {"* Gender is odd to me...", "* It keeps being updated..."},
-            {"* The end is never...", "* Or so I was told..."},
-            {"* The line between fact and fiction can be blurred...", "* Until it isn't there anymore..."},
-            {"* Our universe doesn't have a lightner strong enough to seal our fountain...", "* So we looked in other worlds..."},
-            {"* Our world grows unstable...", "* A single BAD HOOK could end it all..."},
-            {"* A giant schoolgirl and a boot are lurking...", "* They both seem famillar somehow..."},
-            {"* What counts as a duplicate...", "* And what does not..."},
-            {"* There is only one being more aware then the self aware characters here...", "* How does it feel to be that being?\n* Don't answer,[speed:0.25]I can't hear you."},
-            {"* If my thoughts were still in order...", "* I would be able to socialize agian..."},
-            {"* The timelines...", "* They're three of them..."},
-            {"* A DEV tried to fix me...", "* But I was never broken..."}, --But holy hell did you optimize my fucking shitty code
-            {"* I've heard a story once...", "* I forgot how it ends..."},
-            {"* The shop out of bounds...", "* The guy inside it is an handful..."},
-            {"* People often ask what's my head...", "* I'm getting too old for this..."},
-            {"* Simbel once said...", "* I don't have his quote yet..."},
-            {"* I tried to talk to people once...", "* But they all just said \"Why are you in my house?\"..."},
-            {"* Here's a fact about Kristal...", "* It's a combination of \"Crystal\" and \"Kris\"..."},
-            {"* You can recruit your enemies now...", "* But where do they go after the battle..."},
-            {"* Keep your friends close to you...", "* And your enemies even closer..."},
-            {"* What's canon...", "* Well it's a weapon..."},
-            {"* Don't forget to take a break...", "* Lack of sleep is bad, y'know..."},
-            {"* It's raining somewhere else...", "* So take out your umbrella..."},
-            {"* [color:grey]GREY[color:reset]...", "* [color:grey]AREA[color:reset]..."},
-            {"* We are reborn...", "* Despite never being born..."},
-            {"* Have you seen my friend...", "* His name is [color:yellow]Wocter Ding Dings[color:reset]..."},
-            {"* Don't mess with reality...", "* This is a [color:red]threat[color:reset]..."},
-            {"* The discovery channel would never lie to you...", "* It would lie to everyone..."},
-            {"* There is no fridge...", "* I lied..."},
-            {"* I am...", "* Indeed, I am..."},
-        }
-
-        cutscene:text("[speed:0.5]" .. TableUtils.pick(dialogue_pairs)[1])
-
-        fun_fax:setSprite("searching")
-        cutscene:wait(1.5)
-        fun_fax:setSprite("watching")
-        cutscene:wait(1.5)
-
-        cutscene:text("[speed:0.5]" .. TableUtils.pick(dialogue_pairs)[2])
-
-        cutscene:wait(3)
-        fun_fax:setSprite("searching")
-        Assets.playSound("ui_select")
-        random_theme:stop()
-        cutscene:wait(0.2)
-        fun_fax:setSprite("watching")
-        cutscene:wait(2)
-
-        cutscene:slideTo(fun_fax, 800, 660, 0.8, "in-out-quint")
-        Assets.playSound("mac_start")
-        cutscene:wait(0.2)
-        fun_fax:setSprite("searching")
-        cutscene:wait(2)
-
-        fun_fax:remove()
-        random_theme:remove()
-        Game.world.music:fade(1, 0.25)
-    end,
-
+    -- sans.
     sans = function(cutscene, event)
         local sans = Game.world:getCharacter("sans")
 
@@ -1490,7 +690,6 @@ local hub = {
             end
         end
     end,
-
     sans_under_attack = function(cutscene, event, chara)
         if chara.sprite.facing == "up" then
             local sans = Game.world:getCharacter("sans")
@@ -1826,136 +1025,840 @@ local hub = {
         end
     end,
 
-    wah = function(cutscene, event)
-        if event.interact_count == 1 then
-            -- The 1st WAH!
-            cutscene:showNametag("Takodachi")
-            cutscene:text("* Pray to the 1st WAH![wait:10]\n* We Are Here!")
-            cutscene:hideNametag()
-        elseif event.interact_count == 2 then
-            -- The 2nd WAH!
-            cutscene:showNametag("Takodachi")
-            cutscene:text("* Pray to the 2nd WAH![wait:10]\n* We Are Happy!")
-            cutscene:hideNametag()
-        elseif event.interact_count == 3 then
-            -- The 3rd WAH!
-            cutscene:showNametag("Takodachi")
-            cutscene:text("* Pray to the 3rd WAH![wait:10]\n* We Are Hungry!")
-            cutscene:hideNametag()
-        elseif event.interact_count == 4 then
-            -- The 4th... wah..?
-            local wah4_sprite_list = {
-                susie = "shock",
-                ralsei = "surprised_down",
-                noelle = "shocked",
-                dess = "battle/hurt"
-            }
+    -- Len
+    len = function(cutscene)
+        local lenNpc = cutscene:getCharacter('len')
+        local lenParty = Game.world:getPartyCharacterInParty("len")
 
-            cutscene:showNametag("Takodachi")
-            cutscene:text(
-            "[noskip]* Pray to the 4th WAH![wait:10]\n[func:oshit]* We Are[wait:25][func:thicc][instant] H O R N Y![stopinstant][wait:15]",
-            nil, nil, {
-                functions = {
-                    oshit = function()
-                        Assets.stopAndPlaySound("the4thWah")
-                    end,
-                    thicc = function()
-                        cutscene:showNametag("Takolyshit")
-                        Game.fader:fadeIn(nil, { speed = 0.8, color = { 1, 1, 1 }, alpha = 1 })
-                        event:setSprite("takolyshit")
-                        -- Credits to Dobby233Liu for making this not awful code
-                        for member, sprite in pairs(wah4_sprite_list) do
-                            local char = cutscene:getCharacter(member)
-                            if char ~= nil then
-                                char:setSprite(sprite)
-                            end
-                        end
-                        Game.world.map.ina:pause()
-                    end
-                }
-            })
-            cutscene:hideNametag()
-
-            event:setSprite("idle")
-            for member, _ in pairs(wah4_sprite_list) do
-                local char = cutscene:getCharacter(member)
-                if char ~= nil then
-                    char:resetSprite()
+        if lenParty then
+            cutscene:detachFollowers()
+            cutscene:walkTo(lenParty, 675, 534, 1, "left")
+            cutscene:walkTo(lenNpc, 590, 534, 1, "right")
+            cutscene:wait(1)
+            local rng = MathUtils.randomInt(1,11)
+            if rng ~= 1 then
+                cutscene:textTagged("* Woah,[wait:5] that's me?", "neutral", lenNpc)
+                cutscene:textTagged("* Yeah,[wait:5] im you.", "neutral_b", lenParty)
+                cutscene:textTagged("* Wait,[wait:5] but i am me!", "nervous", lenNpc)
+                cutscene:textTagged("* And i am you.", "nervous_closed_b", lenParty)
+            else
+                cutscene:wait(1)
+                local slipOff = Game:getFlag("lenSlippedLore")
+                if not slipOff then
+                    Game:setFlag("lenSlippedLore", true)
+                    cutscene:textTagged("[noskip]* Heh,[wait:5] you're like my copycat-", "neutral_b", lenParty, {auto = true})
+                    Assets.playSound("wing")
+                    lenNpc:setAnimation("scream/right")
+                    lenNpc:shake(5)
+                    cutscene:textTagged("* STOP!", "dumb", lenNpc)
+                    cutscene:textTagged("* YOU CAN'T SAY THAT!", "neutral_closed", lenNpc)
+                    lenNpc:resetSprite()
+                    cutscene:textTagged("* !", "suprise_b", lenParty)
+                    cutscene:textTagged("* Right,[wait:5] sorry.", "nervous_closed_b", lenParty)
+                else
+                    cutscene:textTagged("* Heh,[wait:5] you're like my...[wait:5][face:nervous_closed_b] clone.", "neutral", lenParty)
+                    cutscene:textTagged("* Im a copy,[wait:5] technically.", "neutral", lenNpc)
+                    cutscene:textTagged("* Can't you be both?", "neutral_b", lenParty)
+                    cutscene:textTagged("* A clone-copy?", "suprise", lenNpc)
+                    cutscene:textTagged("* A Clopy.", "happy_b", lenParty)
                 end
             end
-            Game.world.map.ina:resume()
 
-            --Kristal.callEvent("completeAchievement", "takodownbad")
-        else
-            cutscene:showNametag("Takodachi")
-            cutscene:text("* Pray to the priestess,[wait:2] Ina!")
-            cutscene:hideNametag()
+            cutscene:walkTo(lenNpc, lenNpc.init_x, lenNpc.init_y, 0.4)
+            cutscene:attachFollowers()
+            cutscene:wait(1)
+            lenNpc:resetSprite()
+            lenNpc:setFacing("down")
+            return
         end
+        
+        local susie = cutscene:getCharacter("susie")
+        cutscene:setSpeaker(lenNpc)
+
+        local met_len = Game:getFlag("lenMet")
+        if not met_len then
+            Game:setFlag("lenMet", true)
+
+            cutscene:textTagged("* Oh, [wait:5]Hello there!", "happy", lenNpc)
+            cutscene:textTagged("* My DLC isn't finished yet, [wait:5][face:happy]so you can have a free party member for now.", "neutral_closed", lenNpc)
+
+            if susie then
+                cutscene:textTagged("* Uh, what's a DLC?", "nervous_smile", "susie")
+                cutscene:textTagged("* Oh uh...[wait:5] don't worry about it.", "nervous", lenNpc)
+            end
+        end
+
+        local lenFirstJoin = Game:getFlag("lenFirstJoin", true)
+        local music = Game.world.music
+        if lenFirstJoin then
+            cutscene:textTagged("* So what do you say?", "neutral", lenNpc)
+            local c = cutscene:choicer({"Sure, join us!", "No thanks."})
+            if c == 2 then
+                cutscene:textTagged("* Okay then,[wait:5] i'll be here if you change your mind.", "neutral", lenNpc)
+                return
+            end
+
+            Game:setFlag("lenFirstJoin", false)
+            cutscene:textTagged("* Neat!", "happy", "len")
+
+            music:pause()
+            local music_inst = Music()
+            cutscene:after(function() music_inst:remove() end)
+
+            music_inst:play("deltarune/fanfare", 1, 1, false)
+            cutscene:text("[noskip][speed:0.1]* (Len has joined the party!)[wait:2]", nil, {auto = true, wait = false})
+            cutscene:wait(10)
+            music_inst:stop()
+        else
+            cutscene:textTagged("* Oh,[wait:5] hi there.", "neutral", lenNpc)
+            local c = cutscene:choicer({"Join us!", "Bye."})
+            if c == 2 then
+                cutscene:textTagged("* See ya.", "neutral", lenNpc)
+                return
+            end
+
+            cutscene:textTagged("* Sure,[wait:5] why not?", "neutral", "len")
+            music:pause()
+            Assets.playSound("charjoined")
+            cutscene:text("[noskip]* (Len has joined the party.)[wait:9]", nil, {auto = true, wait = false})
+            cutscene:wait(3)
+        end
+        
+        local lenParty = Game:getPartyMember("len")
+        table.insert(Game.party, lenParty)
+        local follower = Game.world:spawnFollower(lenParty:getActor(), { party = lenParty.id, x = lenNpc.x, y = lenNpc.y })
+        follower:setFacing("down")
+        lenNpc:remove()
+        cutscene:attachFollowers()
+        cutscene:wait(1)
+        music:resume()
     end,
 
-    transition = function(cutscene, event)
-        if love.math.random(1, 100) <= 5 then
-            cutscene:mapTransition("floor1/spamgolor_meeting", "west")
-            -- default wait func waits for the fade animation to end. movement should be allowed slightly before that
-            cutscene:wait(function () return Game.world.map.id == "floor1/spamgolor_meeting" end)
-            local timeout = .5
-            cutscene:during(function () timeout = timeout - DT end)
-            -- prevent player from accidentally exiting the room
-            cutscene:wait(function ()
-                return Input.up("left") or (timeout <= 0)
-            end)
-        else
-            cutscene:mapTransition("floor1/traininggrounds", "entry")
-			if Game.world.music:isPlaying() then
-				local music_vol = Game.world.music.volume
-				Game.world.music:fade(0, 10 / 30)
-				cutscene:wait(function () return Game.world.map.id == "floor1/traininggrounds" end)
-				Game.world.music:stop()
-				Game.world.music:play()
-				Game.world.music:setVolume(music_vol)
+    -- Nazrin
+    nazrin_fusion = function(cutscene, event)
+		local item1type = Game:getFlag("fuse_items_data")["item1"].type or "item"
+		local item2type = Game:getFlag("fuse_items_data")["item2"].type or "item"
+		local resulttype = Game:getFlag("fuse_items_data")["result"].type or "item"
+		
+        local itemx, itemy = Game.world.map:getMarker("item1")
+		local item1spr = Sprite("world/npcs/nazrin/item_bag/"..item1type, itemx, itemy)
+		item1spr:setScale(2)
+		item1spr:setOrigin(0.5)
+		item1spr.layer = Game.world.player.layer + 0.01
+		Game.world:addChild(item1spr)
+        itemx, itemy = Game.world.map:getMarker("item2")
+
+		local item2spr = Sprite("world/npcs/nazrin/item_bag/"..item2type, itemx, itemy)
+		item2spr:setScale(2)
+		item2spr:setOrigin(0.5)
+		item2spr.layer = Game.world.player.layer + 0.01
+		Game.world:addChild(item2spr)
+        itemx, itemy = Game.world.map:getMarker("result")
+
+		local resultspr = Sprite("world/npcs/nazrin/item_bag/"..resulttype, itemx, itemy)
+		resultspr:setScale(2)
+		resultspr:setOrigin(0.5)
+		resultspr.layer = Game.world.player.layer + 0.01
+		resultspr.visible = false
+		Game.world:addChild(resultspr)
+
+		Assets.playSound("coin", 1, 1.5)
+		item1spr:flash()
+		item2spr:flash()
+		cutscene:wait(15/30)
+		Game.world.timer:tween(14 / 30, item1spr, { x = itemx, y = itemy }, "in-back")
+		Game.world.timer:tween(14 / 30, item2spr, { x = itemx, y = itemy }, "in-back")
+		Assets.playSound("ceroba_swoosh")
+		Assets.playSound("bell_bounce_short", 0.7, 1.5)
+		local waittime = 0
+        
+		cutscene:wait(function()
+			waittime = waittime + DTMULT
+			if math.floor(waittime) % 2 == 0 then
+				local afterimage1 = SpriteAfterImage(item1spr.texture_path)
+				local afterimage2 = SpriteAfterImage(item2spr.texture_path)
+				afterimage1:setScale(item1spr.scale_x, item1spr.scale_y)
+				afterimage2:setScale(item2spr.scale_x, item2spr.scale_y)
+				afterimage1:setPosition(item1spr:getPosition())
+				afterimage2:setPosition(item2spr:getPosition())
+				afterimage1:setOrigin(0.5)
+				afterimage2:setOrigin(0.5)
+				afterimage1:setLayer(item1spr.layer - 0.01)
+				afterimage2:setLayer(item2spr.layer - 0.01)
+				afterimage1:fadeOutSpeedAndRemove(0.08)
+				afterimage2:fadeOutSpeedAndRemove(0.08)
+				afterimage1.debug_select = false
+				afterimage2.debug_select = false
+				item1spr.parent:addChild(afterimage1)
+				item2spr.parent:addChild(afterimage2)
 			end
-        end
-    end,
-
-    transitionS = function(cutscene, event)
-        if love.math.random(1, 1000) <= 5 then
-            cutscene:mapTransition("satan", "spawn")
-            -- default wait func waits for the fade animation to end. movement should be allowed slightly before that
-            cutscene:wait(function () return Game.world.map.id == "satan" end)
-            local timeout = .5
-            cutscene:during(function () timeout = timeout - DT end)
-            -- prevent player from accidentally exiting the room
-            cutscene:wait(function ()
-                return Input.up("right") or (timeout <= 0)
-            end)
-        else
-            cutscene:mapTransition("floor1/fuseroom", "entry")
-			if Game.world.music:isPlaying() then
-				local music_vol = Game.world.music.volume
-				Game.world.music:fade(0, 10 / 30)
-				cutscene:wait(function () return Game.world.map.id == "floor1/fuseroom" end)
-				Game.world.music:stop()
-				Game.world.music:play()
-				Game.world.music:setVolume(music_vol)
+			if waittime >= 14 then
+				return true
 			end
+			return false
+		end)
+
+		Assets.playSound("closet_impact", 0.7, 1.5)
+		Assets.playSound("great_shine", 1, 1.5)
+		Assets.playSound("back_attack", 0.5, 1.1)
+        
+		item1spr.visible = false
+		item2spr.visible = false
+		resultspr.visible = true
+        
+		local afterimage3 = SpriteAfterImage(resultspr.texture_path)
+		afterimage3:setScale(resultspr.scale_x, resultspr.scale_y)
+		afterimage3:setPosition(resultspr:getPosition())
+		afterimage3:setOrigin(0.5)
+		afterimage3:setLayer(resultspr.layer - 0.01)
+		afterimage3:fadeOutSpeedAndRemove(0.08)
+		afterimage3.graphics.grow_x = 0.2
+		afterimage3.graphics.grow_y = 0.2
+		afterimage3.debug_select = false
+		resultspr.parent:addChild(afterimage3)
+		resultspr:flash()
+
+		cutscene:wait(18/30)
+		Assets.playSound("item")
+		cutscene:text("* (You got "..Game:getFlag("fuse_items_data")["result"].name.."!)")
+
+		item1spr:remove()
+		item2spr:remove()
+		resultspr:remove()
+	end,
+
+    -- Malius
+    malius = function(cutscene, event)
+        cutscene:showNametag("Malius")
+        cutscene:text("* Well, [wait:5]well. [wait:5]Welcome to the FUSING ROOM.")
+        cutscene:text("* I am this room's smith, [wait:5]MALIUS.")
+        cutscene:text("* Using my skills, [wait:5]I can SYNTHESIZE items to create NEW ONES.")
+        cutscene:text("* Or I can REPAIR whatever broken items you possess.")
+		cutscene:hideNametag()
+		local choice
+        if Game:getFlag("Fusequest", 0) == 1 then
+			choice = cutscene:choicer({"Fuse new\n$$$$ing\ndialogue", "Synthesize\nitems", "Fix Us", "Leave"})
+		else
+			choice = cutscene:choicer({"Repair\nitems", "Synthesize\nitems", "Fix Us", "Leave"})
+		end
+        if choice == 1 then
+			if Game:getFlag("Fusequest", 0) == 1 then
+				cutscene:showNametag("Malius")
+				cutscene:text("* ... What's that?[wait:5] You need me to fuse some...[wait:5] 'new $$$$ing dialogue'?")
+				cutscene:text("* [wait:3].[wait:3].[wait:3].[wait:3] I guess,[wait:5] just a little couldn't hurt.")
+				cutscene:hideNametag()
+				Game.world.music:pause()
+				local malius = cutscene:getCharacter("malius")
+				Assets.playSound("noise")
+				malius:setAnimation("powerup")
+				cutscene:wait(1)
+				Game.world.timer:script(function(wait)
+					for i = 1, 4 do
+						malius:setAnimation("hit")
+						malius.sprite:setFrame(1)
+						while malius.sprite.frame < 5 do
+							wait()
+						end
+						Assets.playSound("squeaky")
+						while malius.sprite.playing do
+							wait()
+						end
+					end
+				end)
+				cutscene:wait(50/30)
+                malius:resetSprite()
+                Game.world.music:resume()
+                Game:setFlag("Fusequest", 2)
+				Assets.playSound("item")
+                cutscene:text("* (The dialogue was newly $$$$ing fused.)")
+			else
+			end
+        elseif choice == 2 then
+			local items_list = {
+				{
+					result = "dd_burger",
+					item1 = "darkburger",
+					item2 = "darkburger"
+				},
+				{
+					result = "silver_card",
+					item1 = "amber_card",
+					item2 = "amber_card"
+				},
+				{
+					result = "twinribbon",
+					item1 = "pink_ribbon",
+					item2 = "white_ribbon"
+				},
+				{
+					result = "twinribbon2",
+					item1 = "blueribbon",
+					item2 = "redribbon"     -- I noticed how these two items are inconsistent with white and pink, that's why I did this :P
+				},
+				{
+					result = "spikeband",
+					item1 = "glowwrist",
+					item2 = "ironshackle"
+				},
+				{
+					result = "tensionbow",
+					item1 = "frayedbowtie",
+					item2 = "tensionbit"
+				},
+				{
+					result = "twistedswd",
+					item1 = "thornring",
+					item2 = "purecrystal"
+				},
+				{
+					result = "monarchrbn",
+					item1 = "scarfmark",
+					item2 = "princessrbn"
+				},
+				{
+					result = "truetie",
+					item1 = "tennatie",
+					item2 = "frayedbowtie"
+				},
+				{
+					result = "tvdinner",
+					item1 = "tvslop",
+					item2 = "tvslop"
+				},
+				{
+					result = "deluxedinner",
+					item1 = "tvdinner",
+					item2 = "tvdinner"
+				},
+				{
+					result = "punchbowl",
+					item1 = "scarlixir",
+					item2 = "powerband"
+				},
+				{
+					result = "tensionmax",
+					item1 = "scarlixir",
+					item2 = "mysticband"
+				},
+				{
+					result = "dogwidow",
+					item1 = "goldwidow",
+					item2 = "dogdollar"
+				},
+				{
+					result = "tensiontie",
+					item1 = "tennatie",
+					item2 = "tentaser"
+				},
+				{
+					result = "quadribbon",
+					item1 = "twinribbon",
+					item2 = "twinribbon2",
+				},
+				{
+					result = "royalpin",
+					item1 = "mousetoken",
+					item2 = "silver_card",
+				},
+				{
+					result = "casino_card",
+					item1 = "rottentea",
+					item2 = "amber_card",
+				},
+				{
+					result = "gold_card",
+					item1 = "leadmaker",
+					item2 = "silver_card",
+				},
+				{
+					result = "chosen_ax",
+					item1 = "chosen_blade",
+					item2 = "mane_ax"
+				},
+				{
+					result = "powerbitter",
+					item1 = "powerring",
+					item2 = "harvester"
+				},
+				{
+					result = "nullsword",
+					item1 = "glitchswd",
+					item2 = "bin_weapon"
+				},
+				{
+					result = "memory_guts",
+					item1 = "the_mushroom_hat_that_increases_the_rate_at_which_you_gain_nightmares",
+					item2 = "mind_guts"
+				},
+				{
+					result = "soulmantle",
+					item1 = "flarewings",
+					item2 = "shadowmantle"
+				},
+				{
+					result = "kindnessaxe",
+					item1 = "friend_buster",
+					item2 = "justiceaxe"
+				},
+				{
+					result = "bug",
+					item1 = "paper_hat",
+					item2 = "glitchswd"
+				},
+				{
+					result = "broken_bandana",
+					item1 = "bug",
+					item2 = "fluffy_bandana"
+				},
+				{
+					result = "flurrier_bandana",
+					item1 = "bin_weapon",
+					item2 = "broken_bandana"
+				},
+			}
+			Kristal.callEvent("setItemsList", items_list)
+
+            cutscene:after(function()
+                Game.world:openMenu(FuseMenu())
+            end)
+        elseif choice == 3 then
+			local malius = cutscene:getCharacter("malius")
+			cutscene:detachCamera()
+			cutscene:detachFollowers()
+			cutscene:showNametag("Malius")
+			cutscene:text("* Your body is a weapon,[wait:5] too.[wait:5] You must take care of it from time to time.")
+			cutscene:text("* Huh-hah![wait:5] Let's feel my technique.")
+			cutscene:hideNametag()
+
+			Game.world.music:pause()
+			Assets.playSound("noise")
+			malius:setAnimation("powerup")
+			cutscene:wait(1)
+
+			local order = {}
+
+			for i = #Game.party, 1, -1 do
+				table.insert(order, Game.party[i])
+			end
+
+			for i, party in pairs(order) do
+				local id = party.actor.id
+
+				local char = cutscene:getCharacter(id)
+				local x, y = char.x, char.y
+				local facing = char.facing
+				local layer = char.layer
+
+				char.layer = malius.layer - 0.01
+				char.x, char.y = 450, 330
+				char:setFacing("down")
+
+				if id == "susie" then
+					char:setSprite("shock_left")
+				elseif id == "dess" then
+					char:setSprite("beatbox")
+				elseif id == "ceroba" then
+					char.x = char.x - 10
+					char.y = char.y + 15
+					char:setSprite("fall")
+				elseif id == "mario" then
+					char.x = char.x - 30
+					char:setSprite("slide")
+				elseif id == "noelle" then
+					char:setSprite("shocked")
+				end
+
+				Game.world.timer:script(function(wait)
+					for i = 1, 3 do
+						malius:setAnimation("hit")
+						malius.sprite:setFrame(1)
+						while malius.sprite.frame < 5 do
+							wait()
+						end
+						Assets.playSound("squeaky")
+						while malius.sprite.playing do
+							wait()
+						end
+					end
+				end)
+				cutscene:wait(36/30)
+				
+				char:resetSprite()
+
+				char.x, char.y = x, y
+				char.layer = layer
+				char:setFacing(facing)
+			end
+
+			malius:resetSprite()
+
+			Game.world.music:resume()
+			Assets.playSound("power")
+			for _,chara in ipairs(Game.party) do
+				chara:heal(math.huge, false)
+			end
+			cutscene:text("* (Somehow,[wait:5] everyone's HP was restored.)")
+			cutscene:showNametag("Malius")
+			cutscene:text("* Well,[wait:5] well![wait:5] Don't you feel better after a nice massage?[wait:5] Huh-Hah!!")
+			cutscene:hideNametag()
+			cutscene:interpolateFollowers()
+			cutscene:attachFollowers()
+			cutscene:attachCamera()
+
+			DP:completeAchievement("malius_fix")
+        end
+    end,
+    malius_fusion = function(cutscene, event)
+		local malius = cutscene:getCharacter("malius")
+		local times = Game:getFlag("fusionTimes", 1)
+		local item1type = Game:getFlag("fuse_items_data")["item1"].type or "item"
+		local item2type = Game:getFlag("fuse_items_data")["item2"].type or "item"
+		local resulttype = Game:getFlag("fuse_items_data")["result"].type or "item"
+		
+        local itemx, itemy = Game.world.map:getMarker("item1")
+		local item1spr = Sprite("world/npcs/malius/item_bag/"..item1type, itemx, itemy)
+		item1spr:setScale(2)
+		item1spr:setOrigin(0.5, 1)
+		item1spr.layer = malius.layer - 0.01
+		Game.world:addChild(item1spr)
+        itemx, itemy = Game.world.map:getMarker("item2")
+		local item2spr = Sprite("world/npcs/malius/item_bag/"..item2type, itemx, itemy)
+		item2spr:setScale(2)
+		item2spr:setOrigin(0.5, 1)
+		item2spr.layer = malius.layer - 0.01
+		Game.world:addChild(item2spr)
+        itemx, itemy = Game.world.map:getMarker("result")
+		local resultspr = Sprite("world/npcs/malius/item_bag/"..resulttype, itemx, itemy)
+		resultspr:setScale(2)
+		resultspr:setOrigin(0.5, 1)
+		resultspr.layer = malius.layer - 0.01
+		resultspr.visible = false
+		Game.world:addChild(resultspr)
+		cutscene:showNametag("Malius")
+		if times == 1 then
+			cutscene:text("* Huh-hah![wait:5] Let's feel my technique!")
+			cutscene:hideNametag()
+			Game.world.timer:script(function(wait)
+				wait(8/30)
+				item1spr:setSprite("world/npcs/malius/item_bag/hit_1")
+				item2spr:setSprite("world/npcs/malius/item_bag/hit_1")
+				wait(19/30)
+				item1spr:setSprite("world/npcs/malius/item_bag/hit_2")
+				item2spr:setSprite("world/npcs/malius/item_bag/hit_2")
+				wait(18/30)
+				item1spr:setSprite("world/npcs/malius/item_bag/hit_3")
+				item2spr:setSprite("world/npcs/malius/item_bag/hit_3")
+				wait(2/30)
+				item1spr.visible = false
+				item2spr.visible = false
+				resultspr.visible = true
+			end)
+			Game.world.timer:script(function(wait)
+				for i = 1, 4 do
+					malius:setAnimation("hit")
+					malius.sprite:setFrame(1)
+					while malius.sprite.frame < 5 do
+						wait()
+					end
+					Assets.playSound("squeaky")
+					while malius.sprite.playing do
+						wait()
+					end
+				end
+			end)
+			cutscene:wait(50/30)
+		elseif times >= 2 then
+			cutscene:text("* Let's pick up the pace.")
+			cutscene:hideNametag() 
+			Game.world.timer:script(function(wait)
+				wait(8/30)
+				item1spr:setSprite("world/npcs/malius/item_bag/hit_1")
+				item2spr:setSprite("world/npcs/malius/item_bag/hit_1")
+			end)
+			Game.world.timer:script(function(wait)
+				malius:setAnimation("hit")
+				malius.sprite:setFrame(1)
+				while malius.sprite.frame < 5 do
+					wait()
+				end
+				Assets.playSound("squeaky")
+				while malius.sprite.playing do
+					wait()
+				end
+			end)
+			cutscene:wait(18/30)
+		end
+		item1spr.visible = false
+		item2spr.visible = false
+		resultspr.visible = true
+		malius:resetSprite()
+		Assets.playSound("item")
+		cutscene:text("* (You got "..Game:getFlag("fuse_items_data")["result"].name.."!)")
+		item1spr:remove()
+		item2spr:remove()
+		resultspr:remove()
+        Game:setFlag("fusionTimes", Game:getFlag("fusionTimes", 1) + 1)
+	end,
+
+    -- Fuselings
+    fuselings = function(cutscene, event)
+        if Game:getFlag("fuseling", false) then
+            cutscene:text("* I am THE fuseling.\nI have been fused.")
+            cutscene:text("* ...Now. We shall fuse a way for you to exit!")
+            Assets.playSound("closet_impact")
+            Game.world.map:getTileLayer("showme").visible = false
+			Game.world.map:getHitbox("remove").collidable = false
+            cutscene:shakeCamera(0,16,1)
+        else
+            cutscene:text("* We are the fuselings!\nWe await our fusing!")
+            Game:setFlag("fuseling", true)
+
+            Assets.playSound("badexplosion", 1, 1.5)
+            local explosion = Sprite("misc/realistic_explosion", event.width/2, event.height/2)
+            explosion:play(1/30, false, function() explosion:remove() end)
+            explosion:setOrigin(0.5, 0.5)
+            explosion:setScale(2, 1)
+            explosion:setLayer(event.layer + 0.1)
+            event:addChild(explosion)
+
+            cutscene:wait(5/30)
+            event:setSprite("fuselings_2")
         end
     end,
 
-    warp_bin_note = function(cutscene, event)
-        local dess = cutscene:getCharacter("dess")
+    -- That one dog NPC from Mario's Mystery Meat
+    nokia_dog = function(cutscene, event)
+        local dog = cutscene:getCharacter("dog")
 
-        cutscene:text("* HOW TO USE THE WARP BIN\n* A two-step guide to all your dumpster-traveling needs.")
-        cutscene:text("* STEP 1:\nEnter a valid code on the keypad beneath the bin's lid.")
-        cutscene:text("* STEP 2:\nHappy traveling!")
-        cutscene:text("* (NOTICE: If you ever get lost or run out of codes to input, type FLOORONE get back here.)")
-        cutscene:text("* (Management is also not responsible for any odors emitting from the bin.)")
-        cutscene:text("* (This is due to a certain public menace throwing cans of Mug Root Beer into it.)")
+        cutscene:showNametag("Dog")
+        cutscene:text("* I'm just a dog, but I'm also...")
+        cutscene:hideNametag()
 
-        if dess then
-            cutscene:textTagged("* gee, I wonder who that could be", "condescending", dess)
+        Game.world.music:pause()
+        local nokia = Music("nokia")
+        nokia:play()
+        cutscene:wait(2.5)
+
+        cutscene:showNametag("Dog")
+        dog:setAnimation("holdphone")
+        cutscene:text("* Who the...")
+		cutscene:text("* Excuse me for a sec.")
+		nokia:remove()
+		dog:setAnimation("talkphone")
+		cutscene:text("* .[wait:5].[wait:5].[wait:10]Hello?")
+        cutscene:hideNametag()
+
+        local dmc2 = Music("voiceover/plaeDMC2")
+        dmc2:play()
+        cutscene:wait(2.5)
+
+        cutscene:showNametag("Dog")
+        cutscene:text("* ...[wait:10]You again.")
+        cutscene:text("* I already told you...[wait:5]\nTHIS ISN'T FUNNY!")
+        dog:setAnimation("holdphone")
+        cutscene:text("* Hey...[wait:5] Hey![wait:5] HEEEY![wait:5] \nARE YOU LISTENING TO ME?")
+        cutscene:text("* I've had enough of this!")
+        cutscene:text("* I have your number you know,[wait:5]\nI know where you live.[wait:8]\n* YOU...[wait:10][shake:2]SCUM!!!")
+        cutscene:hideNametag()
+
+		dmc2:remove()
+		Game.world.music:resume()
+		dog:resetSprite()
+    end,
+	
+    -- Fun Fax
+    fun_fax = function(cutscene, event)
+        Assets.playSound("bell")
+        cutscene:wait(0.25)
+        Assets.playSound("bell")
+        cutscene:wait(1)
+
+        local fun_fax = Game.world:spawnNPC("fun_fax", -210, 660)
+
+        Game.world.music:fade(0, 0.25)
+
+        Assets.playSound("mac_start")
+        cutscene:slideTo(fun_fax, 310, 660, 0.8, "in-out-quint")
+
+        if not Game:getFlag("met_fun_fax") then
+            Game:setFlag("met_fun_fax", true)
+
+            cutscene:wait(5)
+
+            cutscene:text("* [speed:0.2]Mmmmm,[wait:20][speed:0.2]\nyes[speed:0.1]..........")
+
+            fun_fax:setSprite("watching")
+            cutscene:wait(3)
+            fun_fax:setSprite("searching")
+            cutscene:wait(2)
+            fun_fax:setSprite("watching")
+            cutscene:wait(1)
+            fun_fax:setSprite("searching")
+            cutscene:wait(0.5)
+            fun_fax:setSprite("watching")
+            cutscene:wait(0.5)
+            fun_fax:setSprite("searching")
+            cutscene:wait(0.5)
+            fun_fax:setSprite("watching")
+            cutscene:wait(0.5)
+            fun_fax:setSprite("searching")
+            cutscene:wait(0.25)
+            fun_fax:setSprite("searching")
+            cutscene:wait(0.12)
+            fun_fax:setSprite("watching")
+            cutscene:wait(0.05)
+            fun_fax:setSprite("searching")
+            cutscene:wait(0.05)
+            fun_fax:setSprite("watching")
+            cutscene:wait(0.05)
+            fun_fax:setSprite("searching")
+            cutscene:wait(0.05)
+            fun_fax:setSprite("watching")
+            cutscene:wait(0.05)
+            fun_fax:setSprite("searching")
+            cutscene:wait(0.005)
+            fun_fax:setSprite("watching")
+            cutscene:wait(0.0005)
+            fun_fax:setSprite("searching")
+            cutscene:wait(0.00005)
+            fun_fax:setSprite("watching")
+            cutscene:wait(0.000005)
+            fun_fax:setSprite("searching")
+            cutscene:wait(0.0000005)
+            for _ = 1, 8 do
+                fun_fax:setSprite("watching")
+                cutscene:wait(0.0000005)
+                fun_fax:setSprite("searching")
+                cutscene:wait(0.0000005)
+            end
+            fun_fax:setSprite("searching")
+            cutscene:wait(3)
+            fun_fax:setSprite("watching")
+            cutscene:wait(5)
+
+            cutscene:text("* Alola...")
+            cutscene:text("* [speed:0.5]That's a pokemon yaknow...[wait:25]\n...[wait:25]\n...")
+            cutscene:text("* [speed:0.25]...[wait:25]\n...[wait:25]\n...")
+            cutscene:text("* [speed:0.25]...[wait:25]\n...[wait:25]\n...")
+
+            cutscene:wait(3)
+        else
+            cutscene:wait(4)
+            fun_fax:setSprite("watching")
+            cutscene:wait(1)
+            fun_fax:setSprite("searching")
+            cutscene:wait(0.5)
+            fun_fax:setSprite("watching")
+            cutscene:wait(0.25)
         end
+
+        fun_fax:setSprite("searching")
+        cutscene:wait(0.5)
+        Assets.playSound("ui_select")
+        cutscene:wait(0.1)
+
+        local track_names = {}
+
+        for track_name, _ in Assets.iterate("music") do
+            if not StringUtils.startsWith(track_name, "voiceover/") then
+                table.insert(track_names, track_name)
+            end
+        end
+
+        local random_theme = Music(TableUtils.pick(track_names), 0.8, 1)
+
+        cutscene:wait(0.4)
+        fun_fax:setSprite("watching")
+        cutscene:wait(2)
+
+        local dialogue_pairs = {
+            {"* I wrote a book recently...", "* It had a few quotes..."},
+            {"* Mama always said life was like a box-o-chocolates...", "* Ya never know what ya might get..."},
+            {"* Have you heard of the woody theory...", "* It means there is a friend inside you..."},
+            {"* AcousticJamm once said...", "* Brb, I gotta iron my fish..."},
+            {"* Did you know sans is Ness...", "* Game Theory told me so..."},
+            {"* Did you know Dess is Ness...", "* JaruJaruJ told me so..."},
+            {"* I can see your FUN value...", "* I'm not allowed to tell you though..."},
+            {"* Don't forget...", "* I'm with you in the dark..."},
+            {"* You need to go fast...", "* As fast as you can..."},
+            {"* A room in between...", "* It may go on forever..."},
+            {"* The DEVS don't know they aren't the real ones...", "* Never tell them this information..."},
+            {"* DeltaDreams died for this...", "* Not really..."},
+            {"* I can see things far away...", "* I can't see you..."},
+            {"* Drink soda...", "* It'll help you see faster..."},
+            {"* I had a wife...", "* But they took her in the devorce..."},
+            {"* I was created in a night...", "* Sleep deprivation is unhealthy..."},
+            {"* This is a full quote in the code...", "* It was just split into two..."},
+            {"* If it's not worth it...", "* You should not do it..."},
+            {"* Hunger strikes me...", "* I must proceed..."},
+            {"* The lore doesn't matter...", "* Just enjoy the fun..."},
+            {"* There is nobody behind the tree...", "* I checked..."},
+            {"* Time does not matter...", "* It always ends..."},
+            {"* Do your choices matter...", "* It always depends..."},
+            {"* What is a dark world...", "* A world in darkness..."},
+            {"* Is there a light fountain...", "* I would not know..."},
+            {"* Do you miss them...", "* You probably don't know who I'm talking about..."},
+            {"* Is it fate...", "* Or is it chance..."},
+            {"* Gender is odd to me...", "* It keeps being updated..."},
+            {"* The end is never...", "* Or so I was told..."},
+            {"* The line between fact and fiction can be blurred...", "* Until it isn't there anymore..."},
+            {"* Our universe doesn't have a lightner strong enough to seal our fountain...", "* So we looked in other worlds..."},
+            {"* Our world grows unstable...", "* A single BAD HOOK could end it all..."},
+            {"* A giant schoolgirl and a boot are lurking...", "* They both seem famillar somehow..."},
+            {"* What counts as a duplicate...", "* And what does not..."},
+            {"* There is only one being more aware then the self aware characters here...", "* How does it feel to be that being?\n* Don't answer,[speed:0.25]I can't hear you."},
+            {"* If my thoughts were still in order...", "* I would be able to socialize agian..."},
+            {"* The timelines...", "* They're three of them..."},
+            {"* A DEV tried to fix me...", "* But I was never broken..."}, --But holy hell did you optimize my fucking shitty code
+            {"* I've heard a story once...", "* I forgot how it ends..."},
+            {"* The shop out of bounds...", "* The guy inside it is an handful..."},
+            {"* People often ask what's my head...", "* I'm getting too old for this..."},
+            {"* Simbel once said...", "* I don't have his quote yet..."},
+            {"* I tried to talk to people once...", "* But they all just said \"Why are you in my house?\"..."},
+            {"* Here's a fact about Kristal...", "* It's a combination of \"Crystal\" and \"Kris\"..."},
+            {"* You can recruit your enemies now...", "* But where do they go after the battle..."},
+            {"* Keep your friends close to you...", "* And your enemies even closer..."},
+            {"* What's canon...", "* Well it's a weapon..."},
+            {"* Don't forget to take a break...", "* Lack of sleep is bad, y'know..."},
+            {"* It's raining somewhere else...", "* So take out your umbrella..."},
+            {"* [color:grey]GREY[color:reset]...", "* [color:grey]AREA[color:reset]..."},
+            {"* We are reborn...", "* Despite never being born..."},
+            {"* Have you seen my friend...", "* His name is [color:yellow]Wocter Ding Dings[color:reset]..."},
+            {"* Don't mess with reality...", "* This is a [color:red]threat[color:reset]..."},
+            {"* The discovery channel would never lie to you...", "* It would lie to everyone..."},
+            {"* There is no fridge...", "* I lied..."},
+            {"* I am...", "* Indeed, I am..."},
+        }
+
+        cutscene:text("[speed:0.5]" .. TableUtils.pick(dialogue_pairs)[1])
+
+        fun_fax:setSprite("searching")
+        cutscene:wait(1.5)
+        fun_fax:setSprite("watching")
+        cutscene:wait(1.5)
+
+        cutscene:text("[speed:0.5]" .. TableUtils.pick(dialogue_pairs)[2])
+
+        cutscene:wait(3)
+        fun_fax:setSprite("searching")
+        Assets.playSound("ui_select")
+        random_theme:stop()
+        cutscene:wait(0.2)
+        fun_fax:setSprite("watching")
+        cutscene:wait(2)
+
+        cutscene:slideTo(fun_fax, 800, 660, 0.8, "in-out-quint")
+        Assets.playSound("mac_start")
+        cutscene:wait(0.2)
+        fun_fax:setSprite("searching")
+        cutscene:wait(2)
+
+        fun_fax:remove()
+        random_theme:remove()
+        Game.world.music:fade(1, 0.25)
     end,
 
+    -- Mini Shopkeepers (Morshu, Magolor, Sans, Lemonade Stand Guy, etc.)
     morshu = function(cutscene, morshu)
         local magolor = cutscene:getCharacter("magolor")
         local m_anim = Character("billboard/room3_morshu", SCREEN_WIDTH/2, SCREEN_HEIGHT)
@@ -2059,7 +1962,6 @@ local hub = {
 
         cutscene:text("* (You stashed the Lamp Oil inside your [color:yellow]ITEMS[color:reset].)")
     end,
-
     magshop = function(cutscene, event)
         local menu = {
             {
@@ -2200,7 +2102,6 @@ local hub = {
             onPurchaseComplete(item.post_purchase)
         end
     end,
-
     sansshop = function(cutscene, event) -- note: currently unfinished
         local sans = cutscene:getCharacter("sans")
 
@@ -2285,7 +2186,6 @@ local hub = {
             cutscene:textTagged("* i'll be here if you need anything.", "wink", "sans")
         end
     end,
-
     lemonade = function(cutscene, event)
         local lemonade_stand = cutscene:getCharacter("lemonade_stand")
 		cutscene:setSpeaker(lemonade_stand)
@@ -2341,7 +2241,6 @@ local hub = {
 		cutscene:setSpeaker(lemonade_stand)
         onPurchase()
 	end,
-
     handyshop = function(cutscene, event)
 		cutscene:textTagged("* (You can't tell what it's trying to sell, but you feel bad about it.)")
 		cutscene:textTagged("* (Should you buy it for 20 D$?)")
@@ -2366,116 +2265,385 @@ local hub = {
         cutscene:textTagged("* (Suddenly,[wait:5] a weird monochrome hat entered your [color:yellow]ARMORs[color:reset].)")
 	end,
 
-    money_hole = function(cutscene, event)
-        if Game:getFlag("money_hole") == 1 then
-            cutscene:text("* (The hole is filled to the brim with cash.)")
+    --Silver
+    silver = function(cutscene, npc)
+        local flag = Game:getFlag("hub_silver_npc_progress", 0)
+        if (flag == 0) then
+            cutscene:showNametag("???")
+            if (Game.playtime <= 1560) then
+                cutscene:text("* ...[wait:5]Hi.[wait:5] Are you new here?\n[wait:5]* Me too.", "neutral", npc)
+            else
+                cutscene:text("* ...[wait:5]Hi.\n[wait:5]* I'm new here.", "neutral", npc)
+            end
+            cutscene:hideNametag()
+            cutscene:textTagged("* Name's Silver.[wait:5] Moved from a cave to a tower.[wait:5] My mother's very proud.", "neutral_side", npc)
+
+            cutscene:textTagged("* I'm still trying to find things to decorate my room with.", "neutral_side", npc)
+            cutscene:textTagged("* Hm...\n[wait:5][face:neutral]* Can I tell you a secret?", "neutral_side", npc)
+            cutscene:textTagged("* ...[wait:5]I really love plushies.", "blush_side", npc)
+            cutscene:textTagged("* They're so soft and cute,[wait:2] I can't handle myself.", "blush_side", npc)
+            cutscene:textTagged("* ...[wait:5]If you happen to find a plushie or two,[wait:2] please bring them to me.", "neutral", npc)
+            cutscene:textTagged("* I...[wait:5] WILL allow you to play with them,[wait:2] of course...[wait:5] maybe.", "blush_side", npc)
+            Game:getQuest("plushies_for_silver"):unlock()
+            Game:setFlag("hub_silver_npc_progress", 1)
         else
-            cutscene:text("* \"Donation Hole\"")
-            cutscene:text("* (If you like our tutorials, please throw your money into a hole.)")
-            local choicer = cutscene:choicer({"Throw $1", "Do not"})
-            if choicer == 1 then
-                if Game.money < 1 then
-                    cutscene:text("* (You don't have enough money.)")
-                    cutscene:text("* (You failed to budget enough money to throw into a hole...)")
-                else
-                    Game.money = Game.money - 1
-                    cutscene:text("* (You put a dollar in the \"Hole.\")")
-                    cutscene:text("* (The \"Hole\" became \"Full.\")")
-                    Game:setFlag("money_hole", 1)
-                    DP:completeAchievement("donation")
+            local have_any_plushies = false
+            for k, v in pairs(Game:getQuest("plushies_for_silver").plush_flags) do
+                if (v() == true) then have_any_plushies = true break end
+            end
+            if (have_any_plushies and flag == 1) then
+                cutscene:textTagged("* Oh,[wait:2] oh,[wait:2] what is this??", "excited", npc)
+                cutscene:textTagged("* I see.[wait:5] You've come to possess a sacred artifact.", "neutral_side", npc)
+                cutscene:textTagged("* Then,[wait:5] let me put it in its rightful place...", "smile_side", npc)
+                npc:setAnimation("diagright_up")
+
+                npc:walkTo(npc.x, npc.y - 20, 0.2, nil, true, nil, function ()
+                    npc:fadeOutAndRemove(0.5)
+                end)
+                cutscene:wait(0.75)
+                Game:setFlag("hub_silver_npc_progress", 2)
+            else
+                cutscene:textTagged("* Come back when you're a little...[wait:5] plushier.", "smile_side", npc)
+            end
+        end
+    end,
+    silverroom_intro = function(cutscene, npc)
+        cutscene:detachFollowers()
+        cutscene:look(Game.world.player, "up")
+        cutscene:alignFollowers("up", nil, nil, 40)
+        cutscene:attachFollowersImmediate()
+
+        local silver = cutscene:getCharacter("silver")
+        silver:setPosition(440, 314)
+        silver:setAnimation("diagright_up")
+
+        local pointx = silver.x
+        local pointy = silver.y - silver.height*2 - 40
+
+        local effect = Game.world:addChild(SilverMagicEffect(pointx, pointy, 30))
+        effect.layer = WORLD_LAYERS["above_soul"]
+
+        local init_sound = Assets.playSound("snowgrave", 0.5, 2)
+
+        local levitate_plushies = true
+        local function lev()
+            effect.width = effect.width + effect.counter / 6
+            effect.height = effect.height + effect.counter / 6
+
+            if (init_sound:tell() > 0.68) then
+                init_sound:seek(0.1)
+            end
+            if (not levitate_plushies) then return false end
+            for _, plush in ipairs(Game.world.map:getEvents("plush")) do ---@param plush PickupPlush
+                if (not plush:isRemoved()) then
+                    plush.x = pointx
+                    plush.y = pointy + 20 + math.sin(effect.counter * 10) * 3
                 end
             end
         end
-    end,
+        lev()
+        cutscene:during(lev)
 
-    square_hole = function(cutscene, event)
-            cutscene:text("* Square Hole")
-            local choicer = cutscene:choicer({"Look into it", "Do not"})
-            if choicer == 1 then
-                    cutscene:text("* (It's a square-shaped hole.)")
-                    cutscene:text("* (There appears to be a variety of shapes in it.)")
-                    cutscene:text("* (...But there aren't any squares.)")
-        end
-    end,
+        cutscene:wait(2)
 
-    garbage = function(cutscene, event)
-        local texts = {}
-        local function genBigText(text, x, y, scale, goner, wait_time)
-            scale = scale or 2
-            wait_time = wait_time or 0.2
+        effect.graphics.grow = -0.3
+        effect.graphics.remove_shrunk = true
+        levitate_plushies = false
+        init_sound:stop()
 
-            local text_o = Game.world:spawnObject(Text(text, x, y, 300, 500, { style = goner and "GONER" or "dark" }))
-            text_o:setScale(scale)
-            text_o.parallax_x = 0
-            text_o.parallax_y = 0
-            if goner then
-                text_o.alpha = 1
+        local time = 0
+        local plush_trails = true
+        local function trails()
+            if (not plush_trails) then return false end
+            time = time + 1 * DT
+            if (time > 1/20) then
+                time = 0
+                for _, plush in ipairs(Game.world.map:getEvents("plush")) do ---@param plush PickupPlush
+                    if (not plush:isRemoved()) then
+                    local star = Game.world:addChild(Sprite("world/events/shine", plush.x, plush.y))
+                    star:play(1/6, true)
+                    star:setOrigin(0.5)
+                    star.layer = plush.layer - 0.1
+                    star:setScale(4)
+                    star.graphics.grow = -0.2
+                    star.graphics.remove_shrunk = true
+                    end
+                end
             end
-            table.insert(texts, text_o)
-
-            cutscene:wait(wait_time)
-
-            return text_o
         end
-        local function flashScreen()
-            local flash = Rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
-            flash.layer = 100
-            flash.color = { 1, 1, 1 }
-            flash.alpha = 1
-            flash.parallax_x = 0
-            flash.parallax_y = 0
-            Game.world:addChild(flash)
-            Game.world.timer:tween(1.5, flash, { alpha = 0 }, "linear", function()
-                flash:remove()
-            end)
-        end
-        local function fadeOutBigText()
-            for _, v in ipairs(texts) do
-                Game.world.timer:tween(2, v, { alpha = 0 }, "linear", function()
-                    v:remove()
-                end)
+        cutscene:during(trails)
+
+        Assets.playSound("magicsprinkle")
+
+        for _, plush in ipairs(Game.world.map:getEvents("plush")) do ---@param plush PickupPlush
+            if (not plush:isRemoved()) then
+                plush:flash()
+                Game.world.timer:tween(1.0, plush, { x = plush.original_x, y = plush.original_y }, "out-expo")
             end
-            cutscene:wait(2)
+        end
+        cutscene:wait(1)
+        plush_trails = false
+
+        cutscene:wait(0.5)
+        silver:setAnimation("diagleft_down")
+
+        local b = false
+        silver:walkToSpeed(486, 314, 8, nil, true, function() b = true end)
+        cutscene:wait(function() return b end)
+        b = false
+        silver:walkToSpeed(486, 390, 8, nil, true, function() b = true end)
+        cutscene:wait(function() return b end)
+
+        cutscene:textTagged("* Look![wait:5] Doesn't it look so cute up there?", "excited", silver)
+        cutscene:textTagged("* The more I have,[wait:2] the better!\n[wait:5]* Mwehehe...!", "devious", silver)
+
+        silver:walkPath({{440, 280}, {160, 280}}, { keep_facing = true, time = 2 })
+
+        Game:setFlag("hub_silver_npc_progress", 3)
+    end,
+    silverroom_check = function(cutscene)
+        local player = Game.world.player
+        local silver = cutscene:getCharacter("silver")
+        -- silver:setAnimation("diagright_up")
+        local plushies = TableUtils.copy(player.holding)
+        for _, plush in ipairs(plushies) do ---@param plush PickupPlush
+            if (not plush:isRemoved()) then
+                plush:place()
+                plush.old_layer = plush.layer
+                plush.layer = plush.layer + 1
+            end
         end
 
-        local garbage = cutscene:getCharacter("diamond_trash")
+        local pointx = plushies[1].x
+        local pointy = plushies[1].y
 
-        Game.world.music:pause()
-        local music_inst = Music()
-        cutscene:after(function() music_inst:remove() end)
-        music_inst:setLooping(false)
+        local effect = Game.world:addChild(SilverMagicEffect(pointx, pointy - 20, 30))
+        effect.layer = WORLD_LAYERS["above_soul"]
 
-        if event.interact_count == 1 then
-            cutscene:showNametag("Trash Rudinn")
-            music_inst:play("voiceover/garbage", 1, 1)
-            cutscene:text("[noskip][voice:none]* Hellooo...[wait:1.5]", nil, garbage, { auto = true })
-            cutscene:hideNametag()
-            genBigText("I'm", 240, 40)
-            genBigText("a", 360, 40, 2, false, 0.1)
-            genBigText("piece", 205, 110)
-            genBigText("of", 370, 110)
-            flashScreen()
-            genBigText("GARBAGE", 35, 160, 6, true, 2)
-            fadeOutBigText()
-        else
-            cutscene:showNametag("Trash Rudinn")
-            music_inst:play("voiceover/stillgarbage", 1, 1)
-            cutscene:text("[noskip][voice:none]* Oh hi,[wait:1] thanks for checking in.[wait:2]\n* I'm...", nil, garbage, { auto = true })
-            cutscene:hideNametag()
-            genBigText("still", 210, 40)
-            genBigText("a", 380, 40, 2, false, 0.1)
-            genBigText("piece", 205, 110)
-            genBigText("of", 370, 110)
-            flashScreen()
-            genBigText("GARBAGE", 35, 160, 6, true, 2)
-            fadeOutBigText()
+        local init_sound = Assets.playSound("snowgrave", 0.5, 2)
+
+        local levitate_plushies = true
+        local function lev()
+            effect.width = effect.width + effect.counter / 6
+            effect.height = effect.height + effect.counter / 6
+
+            if (init_sound:tell() > 0.68) then
+                init_sound:seek(0.1)
+            end
+            if (not levitate_plushies) then return false end
+            for _, plush in ipairs(plushies) do ---@param plush PickupPlush
+                if (not plush:isRemoved()) then
+                    plush.x = MathUtils.lerp(plush.x, pointx, DT * 3)
+                    plush.y = MathUtils.lerp(plush.y, pointy, DT * 3) + math.sin(effect.counter * 10) * 1
+                end
+            end
         end
+        lev()
+        cutscene:during(lev)
 
         cutscene:wait(1)
-        cutscene:look("down")
-        Game.world.music:resume()
+
+        effect.graphics.grow = -0.3
+        effect.graphics.remove_shrunk = true
+        levitate_plushies = false
+        init_sound:stop()
+
+        local time = 0
+        local plush_trails = true
+        local function trails()
+            if (not plush_trails) then return false end
+            time = time + 1 * DT
+            if (time > 1/20) then
+                time = 0
+                for _, plush in ipairs(plushies) do ---@param plush PickupPlush
+                    if (not plush:isRemoved()) then
+                    local star = Game.world:addChild(Sprite("world/events/shine", plush.x, plush.y))
+                    star:play(1/6, true)
+                    star:setOrigin(0.5)
+                    star.layer = plush.layer - 0.1
+                    star:setScale(4)
+                    star.graphics.grow = -0.2
+                    star.graphics.remove_shrunk = true
+                    end
+                end
+            end
+        end
+        cutscene:during(trails)
+
+        Assets.playSound("magicsprinkle")
+
+        for _, plush in ipairs(plushies) do ---@param plush PickupPlush
+            plush.layer = plush.layer - 1
+            if (not plush:isRemoved()) then
+                plush.layer = plush.old_layer or (plush.layer - 1)
+                plush:flash()
+                if (Game.world.map.placeOnShelf) then Game.world.map:placeOnShelf(plush) end
+                Game.world.timer:tween(1.0, plush, { x = plush.original_x, y = plush.original_y }, "out-expo")
+            end
+        end
+        cutscene:wait(1)
+        plush_trails = false
+    end,
+    silverroom = function(cutscene, npc)
+        cutscene:textTagged("* What's up?", "smile_eyesclosed", npc)
+
+        local choice = cutscene:choicer({"Tower", "Plushies", "You", "Nothing"})
+        if (choice == 1) then
+            cutscene:textTagged("* It's a nice place.\n[wait:5]* Very cozy.", "smile", npc)
+            cutscene:textTagged("* I thought,[wait:2] maybe people won't accept me here.", "neutral_side", npc)
+            cutscene:textTagged("* Because,[wait:2] y'know...", "sad_side", npc)
+            cutscene:textTagged("* I look like something from [font:special_mono]fhtving[font:reset] nightmares.", "sad", npc)
+            cutscene:textTagged("* Parents used to scare their misbehaving children with me.", "sad", npc)
+            cutscene:textTagged("* Just because I am...[wait:5] like this.", "sad_side", npc)
+            cutscene:textTagged("* But here...[wait:5] It's almost as if that never happened.", "sad", npc)
+            cutscene:textTagged("* In this place,[wait:2] it doesn't matter what happened before...", "sad_smile", npc)
+            cutscene:textTagged("* ...[wait:5]or what will happen after.", "sad_smile", npc)
+            cutscene:textTagged("* So...[wait:5] even if only for just a moment...[wait:5] you should have fun here.", "smile_side", npc)
+            cutscene:textTagged("* Forget about all [font:special_mono]bhnnzui[font:reset] happening outside and play a game or two.", "smile_eyesclosed", npc)
+            cutscene:textTagged("* I will always welcome you as my guests.", "smile_eyesclosed", npc)
+        elseif (choice == 2) then
+            cutscene:textTagged("* Yeah,[wait:2] I like cute things a lot.\n[wait:5]* Don't you?", "smile", npc)
+            choice = cutscene:choicer({"I Like", "I Don't Like"})
+            if (choice == 1) then
+                cutscene:textTagged("* See,[wait:2] we understand each other.", "smile_eyesclosed", npc)
+                cutscene:textTagged("* This is a normal interaction in this society.", "smile_eyesclosed", npc)
+            else
+                cutscene:textTagged("* Heh,[wait:2] as if that's true.", "smile", npc)
+                cutscene:textTagged("* You wouldn't collect them if you didn't like them.", "smile_eyesclosed", npc)
+            end
+        elseif (choice == 3) then
+            local f = Game:getFlag("hub_silver_npc_topic3", 0)
+            if (f == 0) then
+                cutscene:textTagged("* Me...?", "shock", npc)
+                cutscene:textTagged("* I was...[wait:5] different,[wait:2] before.", "sad_smile", npc)
+                cutscene:textTagged("* Before the,[wait:5] uh...\n[wait:5]before [font:special_mono]dvoddptd smf yjtrsfd.[font:reset]", "sad_side", npc)
+                cutscene:textTagged("* They just wanted to create.[wait:5] I understand.", "sad", npc)
+                cutscene:textTagged("* They did their best and I don't blame them.", "sad", npc)
+                cutscene:textTagged("* Even if pieces don't fit together,[wait:5] you may get a nice picture.", "sad_side", npc)
+                cutscene:textTagged("* That's what I believe.", "sad_side", npc)
+                cutscene:textTagged("* I'm...[wait:5] not sure that's the case here,[wait:5] though.", "sad_side", npc)
+                cutscene:textTagged("* I always wished that my body was different.", "sad_side", npc)
+                cutscene:textTagged("* Wished that all of this didn't happen to me.", "sad_side", npc)
+                cutscene:textTagged("* It feels like a curse that you can never get rid of.", "sad_side", npc)
+                cutscene:textTagged("* But,[wait:5] I suppose,[wait:5] this is just something I'll have to accept...", "sad_smile", npc)
+                choice = cutscene:choicer({"You don't\nhave to\naccept it", "Yes.\nIt's fine"})
+                if (choice == 1) then
+                    cutscene:textTagged("* You think so...?", "shock", npc)
+                    cutscene:textTagged("* I...[wait:5] don't even know what I can do,[wait:5] but...", "neutral", npc)
+                    cutscene:textTagged("* You sound...[wait:5] very confident.", "smile", npc)
+                    cutscene:textTagged("* I should be as confident as you!\n[wait:5]* Thank you!", "smile_eyesclosed", npc)
+                    cutscene:textTagged("* Figuring it out might take some time,[wait:5] but...[wait:5] I'm sure it's worth it!", "smile_eyesclosed", npc)
+                    cutscene:textTagged("* Maybe I should draw what I'd want to look like?", "smile_side", npc)
+                    cutscene:textTagged("* Or should I...[wait:5] make my current body feel better to reside in?", "smile_side", npc)
+                    cutscene:textTagged("* Not that I'm a ghost or something,[wait:5] haha!", "smile_eyesclosed", npc)
+                    Game:setFlag("hub_silver_npc_topic3", 1)
+                else
+                    cutscene:textTagged("* Y-yeah![wait:5] I don't even need to like my body!", "sad_smile", npc)
+                    cutscene:textTagged("* It's fine.[wait:5] I don't care at all.", "sad_smile", npc)
+                    cutscene:textTagged("* I'll just ignore it and it will go away.", "smile_eyesclosed", npc)
+                    cutscene:textTagged("* Thank you![wait:5] Now I'm confident in myself!!", "smile_eyesclosed", npc)
+                    Game:setFlag("hub_silver_npc_topic3", 2)
+                end
+            elseif (f == 1) then
+                if (npc.interact_count == 1) then
+                    cutscene:textTagged("* I'm still thinking of who I am!!\n[wait:5]* It's difficult to figure,[wait:5] you know?", "smile_eyesclosed", npc)
+                else
+                    cutscene:textTagged("* I'm still thinking!!", "smile_eyesclosed", npc)
+                end
+            elseif (f == 2) then
+                cutscene:textTagged("* I'm fine.", "smile_eyesclosed", npc)
+            end
+        elseif (choice == 4) then
+            cutscene:textTagged("* See ya.", "smile_eyesclosed", npc)
+        end
+    end,
+    silverroom_rock = function(cutscene, event)
+        if (Game.world.player.holding and #Game.world.player.holding > 0) then
+            if (event.interact_count <= 3) then
+                cutscene:text("* [wait:10].[wait:10].[wait:10].[wait:20] taken.")
+            else
+                cutscene:text("* [shake:"..(math.min(event.interact_count-2, 5)).."]What do you not understand.[shake:0]")
+            end
+        else
+            cutscene:text("* A rock is sitting on the chair.")
+            event.interact_count = 0
+        end
     end,
 
+    -- Miss Info
+    missinfo = function(cutscene, event)
+        cutscene:text("* YOU,[wait:5] looks like you're in the need of some,[wait:5] MISSINFORMATION!", nil, "miss_info")
+    end,
+
+    -- Takodachi
+    wah = function(cutscene, event)
+        if event.interact_count == 1 then
+            -- The 1st WAH!
+            cutscene:showNametag("Takodachi")
+            cutscene:text("* Pray to the 1st WAH![wait:10]\n* We Are Here!")
+            cutscene:hideNametag()
+        elseif event.interact_count == 2 then
+            -- The 2nd WAH!
+            cutscene:showNametag("Takodachi")
+            cutscene:text("* Pray to the 2nd WAH![wait:10]\n* We Are Happy!")
+            cutscene:hideNametag()
+        elseif event.interact_count == 3 then
+            -- The 3rd WAH!
+            cutscene:showNametag("Takodachi")
+            cutscene:text("* Pray to the 3rd WAH![wait:10]\n* We Are Hungry!")
+            cutscene:hideNametag()
+        elseif event.interact_count == 4 then
+            -- The 4th... wah..?
+            local wah4_sprite_list = {
+                susie = "shock",
+                ralsei = "surprised_down",
+                noelle = "shocked",
+                dess = "battle/hurt"
+            }
+
+            cutscene:showNametag("Takodachi")
+            cutscene:text(
+            "[noskip]* Pray to the 4th WAH![wait:10]\n[func:oshit]* We Are[wait:25][func:thicc][instant] H O R N Y![stopinstant][wait:15]",
+            nil, nil, {
+                functions = {
+                    oshit = function()
+                        Assets.stopAndPlaySound("the4thWah")
+                    end,
+                    thicc = function()
+                        cutscene:showNametag("Takolyshit")
+                        Game.fader:fadeIn(nil, { speed = 0.8, color = { 1, 1, 1 }, alpha = 1 })
+                        event:setSprite("takolyshit")
+                        -- Credits to Dobby233Liu for making this not awful code
+                        for member, sprite in pairs(wah4_sprite_list) do
+                            local char = cutscene:getCharacter(member)
+                            if char ~= nil then
+                                char:setSprite(sprite)
+                            end
+                        end
+                        Game.world.map.ina:pause()
+                    end
+                }
+            })
+            cutscene:hideNametag()
+
+            event:setSprite("idle")
+            for member, _ in pairs(wah4_sprite_list) do
+                local char = cutscene:getCharacter(member)
+                if char ~= nil then
+                    char:resetSprite()
+                end
+            end
+            Game.world.map.ina:resume()
+
+            --Kristal.callEvent("completeAchievement", "takodownbad")
+        else
+            cutscene:showNametag("Takodachi")
+            cutscene:text("* Pray to the priestess,[wait:2] Ina!")
+            cutscene:hideNametag()
+        end
+    end,
+
+    -- Starwalker
     starwalker = function(cutscene, event)
         local susie = cutscene:getCharacter("susie")
         local dess = cutscene:getCharacter("dess")
@@ -2692,30 +2860,86 @@ local hub = {
         end
     end,
 
-    unreadable_legend = function(cutscene, event)
-        if not Game:isDessMode() then
-            cutscene:text("* (It appears some kind of legend is written here...)")
-            cutscene:text("* (Read it?)")
+    -- Trash Can Rudinn
+    garbage = function(cutscene, event)
+        local texts = {}
+        local function genBigText(text, x, y, scale, goner, wait_time)
+            scale = scale or 2
+            wait_time = wait_time or 0.2
 
-            local choicer = cutscene:choicer({"Read", "Do not"})
-
-            if choicer == 1 then
-                cutscene:text("* (You attempted to read the legend transcribed on the plaque...)")
-                cutscene:text("* ([speed:0.5]...[wait:10][speed:1]but it was so utterly incomprehensible that it made your head spin.)")
-                cutscene:text("* (Perhaps some legends are best left forgotten...)")
-            else
-                if love.math.random(1, 10) == 1 then
-                    cutscene:text("* (You legen't.)")
-                else
-                    cutscene:text("* (You decided to spare yourself of a headache.)")
-                end
+            local text_o = Game.world:spawnObject(Text(text, x, y, 300, 500, { style = goner and "GONER" or "dark" }))
+            text_o:setScale(scale)
+            text_o.parallax_x = 0
+            text_o.parallax_y = 0
+            if goner then
+                text_o.alpha = 1
             end
-        else
-            cutscene:textTagged("* I tried reading this once but then i remembered i can't read", "neutral", "dess")
-            cutscene:textTagged("* Such are the pros of being illiterate", "condescending", "dess")
+            table.insert(texts, text_o)
+
+            cutscene:wait(wait_time)
+
+            return text_o
         end
+        local function flashScreen()
+            local flash = Rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT)
+            flash.layer = 100
+            flash.color = { 1, 1, 1 }
+            flash.alpha = 1
+            flash.parallax_x = 0
+            flash.parallax_y = 0
+            Game.world:addChild(flash)
+            Game.world.timer:tween(1.5, flash, { alpha = 0 }, "linear", function()
+                flash:remove()
+            end)
+        end
+        local function fadeOutBigText()
+            for _, v in ipairs(texts) do
+                Game.world.timer:tween(2, v, { alpha = 0 }, "linear", function()
+                    v:remove()
+                end)
+            end
+            cutscene:wait(2)
+        end
+
+        local garbage = cutscene:getCharacter("diamond_trash")
+
+        Game.world.music:pause()
+        local music_inst = Music()
+        cutscene:after(function() music_inst:remove() end)
+        music_inst:setLooping(false)
+
+        if event.interact_count == 1 then
+            cutscene:showNametag("Trash Rudinn")
+            music_inst:play("voiceover/garbage", 1, 1)
+            cutscene:text("[noskip][voice:none]* Hellooo...[wait:1.5]", nil, garbage, { auto = true })
+            cutscene:hideNametag()
+            genBigText("I'm", 240, 40)
+            genBigText("a", 360, 40, 2, false, 0.1)
+            genBigText("piece", 205, 110)
+            genBigText("of", 370, 110)
+            flashScreen()
+            genBigText("GARBAGE", 35, 160, 6, true, 2)
+            fadeOutBigText()
+        else
+            cutscene:showNametag("Trash Rudinn")
+            music_inst:play("voiceover/stillgarbage", 1, 1)
+            cutscene:text("[noskip][voice:none]* Oh hi,[wait:1] thanks for checking in.[wait:2]\n* I'm...", nil, garbage, { auto = true })
+            cutscene:hideNametag()
+            genBigText("still", 210, 40)
+            genBigText("a", 380, 40, 2, false, 0.1)
+            genBigText("piece", 205, 110)
+            genBigText("of", 370, 110)
+            flashScreen()
+            genBigText("GARBAGE", 35, 160, 6, true, 2)
+            fadeOutBigText()
+        end
+
+        cutscene:wait(1)
+        cutscene:look("down")
+        Game.world.music:resume()
     end,
 
+    -- Diagonal Mario
     diagonal_mario = function(cutscene, event)
         local susie = cutscene:getCharacter("susie")
         local diagonal_mario = cutscene:getCharacter("diagonal_mario")
@@ -2765,6 +2989,137 @@ local hub = {
         end
     end,
 
+    -- Dark Fountain Starwalker(??)
+    darkfountainwalker = function(cutscene, event)
+        cutscene:text("* I am the[wait:10]\n [funnytext:dark_fountain/dark_fountain,ftext_dark_fountain,-20,-30,220,40][wait:60]\n                        walker")
+    end,
+
+    -------------------
+    -- Miscellaneous --
+    -------------------
+
+    -- "Room Between" transitions
+    transition = function(cutscene, event)
+        if love.math.random(1, 100) <= 5 then
+            cutscene:mapTransition("floor1/spamgolor_meeting", "west")
+            -- default wait func waits for the fade animation to end. movement should be allowed slightly before that
+            cutscene:wait(function () return Game.world.map.id == "floor1/spamgolor_meeting" end)
+            local timeout = .5
+            cutscene:during(function () timeout = timeout - DT end)
+            -- prevent player from accidentally exiting the room
+            cutscene:wait(function ()
+                return Input.up("left") or (timeout <= 0)
+            end)
+        else
+            cutscene:mapTransition("floor1/traininggrounds", "entry")
+			if Game.world.music:isPlaying() then
+				local music_vol = Game.world.music.volume
+				Game.world.music:fade(0, 10 / 30)
+				cutscene:wait(function () return Game.world.map.id == "floor1/traininggrounds" end)
+				Game.world.music:stop()
+				Game.world.music:play()
+				Game.world.music:setVolume(music_vol)
+			end
+        end
+    end,
+    transitionS = function(cutscene, event)
+        if love.math.random(1, 1000) <= 5 then
+            cutscene:mapTransition("satan", "spawn")
+            -- default wait func waits for the fade animation to end. movement should be allowed slightly before that
+            cutscene:wait(function () return Game.world.map.id == "satan" end)
+            local timeout = .5
+            cutscene:during(function () timeout = timeout - DT end)
+            -- prevent player from accidentally exiting the room
+            cutscene:wait(function ()
+                return Input.up("right") or (timeout <= 0)
+            end)
+        else
+            cutscene:mapTransition("floor1/fuseroom", "entry")
+			if Game.world.music:isPlaying() then
+				local music_vol = Game.world.music.volume
+				Game.world.music:fade(0, 10 / 30)
+				cutscene:wait(function () return Game.world.map.id == "floor1/fuseroom" end)
+				Game.world.music:stop()
+				Game.world.music:play()
+				Game.world.music:setVolume(music_vol)
+			end
+        end
+    end,
+
+    -- Warp Bin Note
+    warp_bin_note = function(cutscene, event)
+        local dess = cutscene:getCharacter("dess")
+
+        cutscene:text("* HOW TO USE THE WARP BIN\n* A two-step guide to all your dumpster-traveling needs.")
+        cutscene:text("* STEP 1:\nEnter a valid code on the keypad beneath the bin's lid.")
+        cutscene:text("* STEP 2:\nHappy traveling!")
+        cutscene:text("* (NOTICE: If you ever get lost or run out of codes to input, type FLOORONE get back here.)")
+        cutscene:text("* (Management is also not responsible for any odors emitting from the bin.)")
+        cutscene:text("* (This is due to a certain public menace throwing cans of Mug Root Beer into it.)")
+
+        if dess then
+            cutscene:textTagged("* gee, I wonder who that could be", "condescending", dess)
+        end
+    end,
+
+    -- Tutorial room stuff
+    money_hole = function(cutscene, event)
+        if Game:getFlag("money_hole") == 1 then
+            cutscene:text("* (The hole is filled to the brim with cash.)")
+        else
+            cutscene:text("* \"Donation Hole\"")
+            cutscene:text("* (If you like our tutorials, please throw your money into a hole.)")
+            local choicer = cutscene:choicer({"Throw $1", "Do not"})
+            if choicer == 1 then
+                if Game.money < 1 then
+                    cutscene:text("* (You don't have enough money.)")
+                    cutscene:text("* (You failed to budget enough money to throw into a hole...)")
+                else
+                    Game.money = Game.money - 1
+                    cutscene:text("* (You put a dollar in the \"Hole.\")")
+                    cutscene:text("* (The \"Hole\" became \"Full.\")")
+                    Game:setFlag("money_hole", 1)
+                    DP:completeAchievement("donation")
+                end
+            end
+        end
+    end,
+    square_hole = function(cutscene, event)
+            cutscene:text("* Square Hole")
+            local choicer = cutscene:choicer({"Look into it", "Do not"})
+            if choicer == 1 then
+                    cutscene:text("* (It's a square-shaped hole.)")
+                    cutscene:text("* (There appears to be a variety of shapes in it.)")
+                    cutscene:text("* (...But there aren't any squares.)")
+        end
+    end,
+
+    -- Starwalker room Legend Panel
+    unreadable_legend = function(cutscene, event)
+        if not Game:isDessMode() then
+            cutscene:text("* (It appears some kind of legend is written here...)")
+            cutscene:text("* (Read it?)")
+
+            local choicer = cutscene:choicer({"Read", "Do not"})
+
+            if choicer == 1 then
+                cutscene:text("* (You attempted to read the legend transcribed on the plaque...)")
+                cutscene:text("* ([speed:0.5]...[wait:10][speed:1]but it was so utterly incomprehensible that it made your head spin.)")
+                cutscene:text("* (Perhaps some legends are best left forgotten...)")
+            else
+                if MathUtils.randomInt(11) == 1 then
+                    cutscene:text("* (You legen't.)")
+                else
+                    cutscene:text("* (You decided to spare yourself of a headache.)")
+                end
+            end
+        else
+            cutscene:textTagged("* I tried reading this once but then i remembered i can't read", "neutral", "dess")
+            cutscene:textTagged("* Such are the pros of being illiterate", "condescending", "dess")
+        end
+    end,
+
+    -- Poem Plate
     poem_plate = function(cutscene, event)
         if event:getFlag("poem_plate") then
         else
@@ -2777,10 +3132,7 @@ local hub = {
         end
     end,
 
-    missinfo = function(cutscene, event)
-        cutscene:text("* YOU,[wait:5] looks like you're in the need of some,[wait:5] MISSINFORMATION!", nil, "miss_info")
-    end,
-
+    -- Marketplace Vending Machine
     vending = function(cutscene, event)
         cutscene:text("* (DARK DOLLARS to BADGES!)\n* (Use the vending machine?)", nil)
         local choicer = cutscene:choicer({"Buy", "Don't Buy"})
@@ -2788,327 +3140,6 @@ local hub = {
 			Game:enterShop("hub_vending")
 		end
 	end,
-
-    ---@param cutscene WorldCutscene
-    ---@param npc NPC
-    silver = function(cutscene, npc)
-        local flag = Game:getFlag("hub_silver_npc_progress", 0)
-        if (flag == 0) then
-            cutscene:showNametag("???")
-            if (Game.playtime <= 1560) then
-                cutscene:text("* ...[wait:5]Hi.[wait:5] Are you new here?\n[wait:5]* Me too.", "neutral", npc)
-            else
-                cutscene:text("* ...[wait:5]Hi.\n[wait:5]* I'm new here.", "neutral", npc)
-            end
-            cutscene:hideNametag()
-            cutscene:textTagged("* Name's Silver.[wait:5] Moved from a cave to a tower.[wait:5] My mother's very proud.", "neutral_side", npc)
-
-            cutscene:textTagged("* I'm still trying to find things to decorate my room with.", "neutral_side", npc)
-            cutscene:textTagged("* Hm...\n[wait:5][face:neutral]* Can I tell you a secret?", "neutral_side", npc)
-            cutscene:textTagged("* ...[wait:5]I really love plushies.", "blush_side", npc)
-            cutscene:textTagged("* They're so soft and cute,[wait:2] I can't handle myself.", "blush_side", npc)
-            cutscene:textTagged("* ...[wait:5]If you happen to find a plushie or two,[wait:2] please bring them to me.", "neutral", npc)
-            cutscene:textTagged("* I...[wait:5] WILL allow you to play with them,[wait:2] of course...[wait:5] maybe.", "blush_side", npc)
-            Game:getQuest("plushies_for_silver"):unlock()
-            Game:setFlag("hub_silver_npc_progress", 1)
-        else
-            local have_any_plushies = false
-            for k, v in pairs(Game:getQuest("plushies_for_silver").plush_flags) do
-                if (v() == true) then have_any_plushies = true break end
-            end
-            if (have_any_plushies and flag == 1) then
-                cutscene:textTagged("* Oh,[wait:2] oh,[wait:2] what is this??", "excited", npc)
-                cutscene:textTagged("* I see.[wait:5] You've come to possess a sacred artifact.", "neutral_side", npc)
-                cutscene:textTagged("* Then,[wait:5] let me put it in its rightful place...", "smile_side", npc)
-                npc:setAnimation("diagright_up")
-
-                npc:walkTo(npc.x, npc.y - 20, 0.2, nil, true, nil, function ()
-                    npc:fadeOutAndRemove(0.5)
-                end)
-                cutscene:wait(0.75)
-                Game:setFlag("hub_silver_npc_progress", 2)
-            else
-                cutscene:textTagged("* Come back when you're a little...[wait:5] plushier.", "smile_side", npc)
-            end
-        end
-    end,
-
-    ---@param cutscene WorldCutscene
-    ---@param npc NPC
-    silverroom_intro = function(cutscene, npc)
-        cutscene:detachFollowers()
-        cutscene:look(Game.world.player, "up")
-        cutscene:alignFollowers("up", nil, nil, 40)
-        cutscene:attachFollowersImmediate()
-
-        local silver = cutscene:getCharacter("silver")
-        silver:setPosition(440, 314)
-        silver:setAnimation("diagright_up")
-
-        local pointx = silver.x
-        local pointy = silver.y - silver.height*2 - 40
-
-        local effect = Game.world:addChild(SilverMagicEffect(pointx, pointy, 30))
-        effect.layer = WORLD_LAYERS["above_soul"]
-
-        local init_sound = Assets.playSound("snowgrave", 0.5, 2)
-
-        local levitate_plushies = true
-        local function lev()
-            effect.width = effect.width + effect.counter / 6
-            effect.height = effect.height + effect.counter / 6
-
-            if (init_sound:tell() > 0.68) then
-                init_sound:seek(0.1)
-            end
-            if (not levitate_plushies) then return false end
-            for _, plush in ipairs(Game.world.map:getEvents("plush")) do ---@param plush PickupPlush
-                if (not plush:isRemoved()) then
-                    plush.x = pointx
-                    plush.y = pointy + 20 + math.sin(effect.counter * 10) * 3
-                end
-            end
-        end
-        lev()
-        cutscene:during(lev)
-
-        cutscene:wait(2)
-
-        effect.graphics.grow = -0.3
-        effect.graphics.remove_shrunk = true
-        levitate_plushies = false
-        init_sound:stop()
-
-        local time = 0
-        local plush_trails = true
-        local function trails()
-            if (not plush_trails) then return false end
-            time = time + 1 * DT
-            if (time > 1/20) then
-                time = 0
-                for _, plush in ipairs(Game.world.map:getEvents("plush")) do ---@param plush PickupPlush
-                    if (not plush:isRemoved()) then
-                    local star = Game.world:addChild(Sprite("world/events/shine", plush.x, plush.y))
-                    star:play(1/6, true)
-                    star:setOrigin(0.5)
-                    star.layer = plush.layer - 0.1
-                    star:setScale(4)
-                    star.graphics.grow = -0.2
-                    star.graphics.remove_shrunk = true
-                    end
-                end
-            end
-        end
-        cutscene:during(trails)
-
-        Assets.playSound("magicsprinkle")
-
-        for _, plush in ipairs(Game.world.map:getEvents("plush")) do ---@param plush PickupPlush
-            if (not plush:isRemoved()) then
-                plush:flash()
-                Game.world.timer:tween(1.0, plush, { x = plush.original_x, y = plush.original_y }, "out-expo")
-            end
-        end
-        cutscene:wait(1)
-        plush_trails = false
-
-        cutscene:wait(0.5)
-        silver:setAnimation("diagleft_down")
-
-        local b = false
-        silver:walkToSpeed(486, 314, 8, nil, true, function() b = true end)
-        cutscene:wait(function() return b end)
-        b = false
-        silver:walkToSpeed(486, 390, 8, nil, true, function() b = true end)
-        cutscene:wait(function() return b end)
-
-        cutscene:textTagged("* Look![wait:5] Doesn't it look so cute up there?", "excited", silver)
-        cutscene:textTagged("* The more I have,[wait:2] the better!\n[wait:5]* Mwehehe...!", "devious", silver)
-
-        silver:walkPath({{440, 280}, {160, 280}}, { keep_facing = true, time = 2 })
-
-        Game:setFlag("hub_silver_npc_progress", 3)
-    end,
-
-    ---@param cutscene WorldCutscene
-    silverroom_check = function(cutscene)
-        local player = Game.world.player
-        local silver = cutscene:getCharacter("silver")
-        -- silver:setAnimation("diagright_up")
-        local plushies = TableUtils.copy(player.holding)
-        for _, plush in ipairs(plushies) do ---@param plush PickupPlush
-            if (not plush:isRemoved()) then
-                plush:place()
-                plush.old_layer = plush.layer
-                plush.layer = plush.layer + 1
-            end
-        end
-
-        local pointx = plushies[1].x
-        local pointy = plushies[1].y
-
-        local effect = Game.world:addChild(SilverMagicEffect(pointx, pointy - 20, 30))
-        effect.layer = WORLD_LAYERS["above_soul"]
-
-        local init_sound = Assets.playSound("snowgrave", 0.5, 2)
-
-        local levitate_plushies = true
-        local function lev()
-            effect.width = effect.width + effect.counter / 6
-            effect.height = effect.height + effect.counter / 6
-
-            if (init_sound:tell() > 0.68) then
-                init_sound:seek(0.1)
-            end
-            if (not levitate_plushies) then return false end
-            for _, plush in ipairs(plushies) do ---@param plush PickupPlush
-                if (not plush:isRemoved()) then
-                    plush.x = MathUtils.lerp(plush.x, pointx, DT * 3)
-                    plush.y = MathUtils.lerp(plush.y, pointy, DT * 3) + math.sin(effect.counter * 10) * 1
-                end
-            end
-        end
-        lev()
-        cutscene:during(lev)
-
-        cutscene:wait(1)
-
-        effect.graphics.grow = -0.3
-        effect.graphics.remove_shrunk = true
-        levitate_plushies = false
-        init_sound:stop()
-
-        local time = 0
-        local plush_trails = true
-        local function trails()
-            if (not plush_trails) then return false end
-            time = time + 1 * DT
-            if (time > 1/20) then
-                time = 0
-                for _, plush in ipairs(plushies) do ---@param plush PickupPlush
-                    if (not plush:isRemoved()) then
-                    local star = Game.world:addChild(Sprite("world/events/shine", plush.x, plush.y))
-                    star:play(1/6, true)
-                    star:setOrigin(0.5)
-                    star.layer = plush.layer - 0.1
-                    star:setScale(4)
-                    star.graphics.grow = -0.2
-                    star.graphics.remove_shrunk = true
-                    end
-                end
-            end
-        end
-        cutscene:during(trails)
-
-        Assets.playSound("magicsprinkle")
-
-        for _, plush in ipairs(plushies) do ---@param plush PickupPlush
-            plush.layer = plush.layer - 1
-            if (not plush:isRemoved()) then
-                plush.layer = plush.old_layer or (plush.layer - 1)
-                plush:flash()
-                if (Game.world.map.placeOnShelf) then Game.world.map:placeOnShelf(plush) end
-                Game.world.timer:tween(1.0, plush, { x = plush.original_x, y = plush.original_y }, "out-expo")
-            end
-        end
-        cutscene:wait(1)
-        plush_trails = false
-    end,
-
-    ---@param cutscene WorldCutscene
-    ---@param npc NPC
-    silverroom = function(cutscene, npc)
-        cutscene:textTagged("* What's up?", "smile_eyesclosed", npc)
-
-        local choice = cutscene:choicer({"Tower", "Plushies", "You", "Nothing"})
-        if (choice == 1) then
-            cutscene:textTagged("* It's a nice place.\n[wait:5]* Very cozy.", "smile", npc)
-            cutscene:textTagged("* I thought,[wait:2] maybe people won't accept me here.", "neutral_side", npc)
-            cutscene:textTagged("* Because,[wait:2] y'know...", "sad_side", npc)
-            cutscene:textTagged("* I look like something from [font:special_mono]fhtving[font:reset] nightmares.", "sad", npc)
-            cutscene:textTagged("* Parents used to scare their misbehaving children with me.", "sad", npc)
-            cutscene:textTagged("* Just because I am...[wait:5] like this.", "sad_side", npc)
-            cutscene:textTagged("* But here...[wait:5] It's almost as if that never happened.", "sad", npc)
-            cutscene:textTagged("* In this place,[wait:2] it doesn't matter what happened before...", "sad_smile", npc)
-            cutscene:textTagged("* ...[wait:5]or what will happen after.", "sad_smile", npc)
-            cutscene:textTagged("* So...[wait:5] even if only for just a moment...[wait:5] you should have fun here.", "smile_side", npc)
-            cutscene:textTagged("* Forget about all [font:special_mono]bhnnzui[font:reset] happening outside and play a game or two.", "smile_eyesclosed", npc)
-            cutscene:textTagged("* I will always welcome you as my guests.", "smile_eyesclosed", npc)
-        elseif (choice == 2) then
-            cutscene:textTagged("* Yeah,[wait:2] I like cute things a lot.\n[wait:5]* Don't you?", "smile", npc)
-            choice = cutscene:choicer({"I Like", "I Don't Like"})
-            if (choice == 1) then
-                cutscene:textTagged("* See,[wait:2] we understand each other.", "smile_eyesclosed", npc)
-                cutscene:textTagged("* This is a normal interaction in this society.", "smile_eyesclosed", npc)
-            else
-                cutscene:textTagged("* Heh,[wait:2] as if that's true.", "smile", npc)
-                cutscene:textTagged("* You wouldn't collect them if you didn't like them.", "smile_eyesclosed", npc)
-            end
-        elseif (choice == 3) then
-            local f = Game:getFlag("hub_silver_npc_topic3", 0)
-            if (f == 0) then
-                cutscene:textTagged("* Me...?", "shock", npc)
-                cutscene:textTagged("* I was...[wait:5] different,[wait:2] before.", "sad_smile", npc)
-                cutscene:textTagged("* Before the,[wait:5] uh...\n[wait:5]before [font:special_mono]dvoddptd smf yjtrsfd.[font:reset]", "sad_side", npc)
-                cutscene:textTagged("* They just wanted to create.[wait:5] I understand.", "sad", npc)
-                cutscene:textTagged("* They did their best and I don't blame them.", "sad", npc)
-                cutscene:textTagged("* Even if pieces don't fit together,[wait:5] you may get a nice picture.", "sad_side", npc)
-                cutscene:textTagged("* That's what I believe.", "sad_side", npc)
-                cutscene:textTagged("* I'm...[wait:5] not sure that's the case here,[wait:5] though.", "sad_side", npc)
-                cutscene:textTagged("* I always wished that my body was different.", "sad_side", npc)
-                cutscene:textTagged("* Wished that all of this didn't happen to me.", "sad_side", npc)
-                cutscene:textTagged("* It feels like a curse that you can never get rid of.", "sad_side", npc)
-                cutscene:textTagged("* But,[wait:5] I suppose,[wait:5] this is just something I'll have to accept...", "sad_smile", npc)
-                choice = cutscene:choicer({"You don't\nhave to\naccept it", "Yes.\nIt's fine"})
-                if (choice == 1) then
-                    cutscene:textTagged("* You think so...?", "shock", npc)
-                    cutscene:textTagged("* I...[wait:5] don't even know what I can do,[wait:5] but...", "neutral", npc)
-                    cutscene:textTagged("* You sound...[wait:5] very confident.", "smile", npc)
-                    cutscene:textTagged("* I should be as confident as you!\n[wait:5]* Thank you!", "smile_eyesclosed", npc)
-                    cutscene:textTagged("* Figuring it out might take some time,[wait:5] but...[wait:5] I'm sure it's worth it!", "smile_eyesclosed", npc)
-                    cutscene:textTagged("* Maybe I should draw what I'd want to look like?", "smile_side", npc)
-                    cutscene:textTagged("* Or should I...[wait:5] make my current body feel better to reside in?", "smile_side", npc)
-                    cutscene:textTagged("* Not that I'm a ghost or something,[wait:5] haha!", "smile_eyesclosed", npc)
-                    Game:setFlag("hub_silver_npc_topic3", 1)
-                else
-                    cutscene:textTagged("* Y-yeah![wait:5] I don't even need to like my body!", "sad_smile", npc)
-                    cutscene:textTagged("* It's fine.[wait:5] I don't care at all.", "sad_smile", npc)
-                    cutscene:textTagged("* I'll just ignore it and it will go away.", "smile_eyesclosed", npc)
-                    cutscene:textTagged("* Thank you![wait:5] Now I'm confident in myself!!", "smile_eyesclosed", npc)
-                    Game:setFlag("hub_silver_npc_topic3", 2)
-                end
-            elseif (f == 1) then
-                if (npc.interact_count == 1) then
-                    cutscene:textTagged("* I'm still thinking of who I am!!\n[wait:5]* It's difficult to figure,[wait:5] you know?", "smile_eyesclosed", npc)
-                else
-                    cutscene:textTagged("* I'm still thinking!!", "smile_eyesclosed", npc)
-                end
-            elseif (f == 2) then
-                cutscene:textTagged("* I'm fine.", "smile_eyesclosed", npc)
-            end
-        elseif (choice == 4) then
-            cutscene:textTagged("* See ya.", "smile_eyesclosed", npc)
-        end
-    end,
-
-    ---@param cutscene WorldCutscene
-    ---@param event Interactable
-    silverroom_rock = function(cutscene, event)
-        if (Game.world.player.holding and #Game.world.player.holding > 0) then
-            if (event.interact_count <= 3) then
-                cutscene:text("* [wait:10].[wait:10].[wait:10].[wait:20] taken.")
-            else
-                cutscene:text("* [shake:"..(math.min(event.interact_count-2, 5)).."]What do you not understand.[shake:0]")
-            end
-        else
-            cutscene:text("* A rock is sitting on the chair.")
-            event.interact_count = 0
-        end
-    end,
-
-    darkfountainwalker = function(cutscene, event)
-        cutscene:text("* I am the[wait:10]\n [funnytext:dark_fountain/dark_fountain,ftext_dark_fountain,-20,-30,220,40][wait:60]\n                        walker")
-    end
 }
 
 return hub

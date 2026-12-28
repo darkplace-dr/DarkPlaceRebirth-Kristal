@@ -34,17 +34,17 @@ return {
                 cutscene:text("* (But you couldn't think of anything to say.)")
             elseif map == "hub_elevator" then
                 cutscene:text("* ...", "neutral_b", "dess")
-            elseif map == "dessstuff/dessstart" then
+            elseif map == "warpbin/dess/start" then
                 cutscene:text("* this is it,[wait:5] the map that started it all", "heckyeah", "dess")
                 cutscene:text("* as we all know Dark Place was so much worse before I came along", "condescending", "dess")
-            elseif map == "dessstuff/dessend" then
+            elseif map == "warpbin/dess/end" then
                 cutscene:text("* okay,[wait:5] let's start killing,[wait:5] some [color:red]UFOs[color:reset]...", "dess.exe", "dess")
             elseif map == "field" then
                 cutscene:hideNametag()
                 cutscene:text("* (You give a moment of silence for those in need...)")
                 cutscene:text("[speed:0.1]* (...)\n[wait:10](...)\n[wait:10](...)")
                 cutscene:text("* (There will always be hope.)")
-            elseif map == "warp_hub/hub" then
+            elseif map == "warpbin/hub" then
                 cutscene:text("* y'know I remember this place being a LOT bigger before", "neutral_b", "dess")
                 cutscene:text("* why is it just a tiny island now?", "eyebrow", "dess")
             elseif map == "floortv/green_room" then
