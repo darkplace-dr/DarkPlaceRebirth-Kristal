@@ -1900,6 +1900,7 @@ local cliffside = {
 
     worse_vents = function (cutscene, event)
         cutscene:detachFollowers()
+
         local walktime,waittime = 0.2, 0.2
         local data = event.data.properties
         local party = Utils.merge({Game.world.player}, Game.world.followers)
@@ -1908,6 +1909,7 @@ local cliffside = {
         local tx,ty = cutscene.world.map:getMarker(data.target and data.target.id or data.marker)
         local center_x = event.x + (event.width/2)
         local center_y = event.y + (event.height/2)
+
         Game.world.timer:script(function (wait)
             for i, chara in pairs(party) do
                 local waiter = (cutscene:walkTo(chara, center_x, center_y, walktime))
@@ -1925,6 +1927,7 @@ local cliffside = {
                 end
             end
         end)
+
         cutscene:wait(function ()
             for i,v in ipairs(waiters) do
                 if not v() then
@@ -1943,67 +1946,77 @@ local cliffside = {
             end
             return #waiters == #party
         end)
+
         cutscene:interpolateFollowers()
         cutscene:attachFollowers()
     end,
+
     blocksintroright = function (cutscene, event)
-         cutscene:fadeOut(0.25, {color = COLORS.black})
-         cutscene:wait(0.5)
+        cutscene:fadeOut(0.25, {color = COLORS.black})
+        cutscene:wait(0.5)
         cutscene:loadMap("grey_cliffside/puzzle_intro_better", "entry1")
         cutscene:wait(0.1)
         if Game:getFlag("Blocks_done", 0) <= 1 then
-        cutscene:getEvent("pushblock").x = 800
-        cutscene:getEvent("pushblock").y = 240
+            cutscene:getEvent("pushblock").x = 800
+            cutscene:getEvent("pushblock").y = 240
         end
+
         cutscene:fadeIn()
         if Game:getFlag("Blocks_done", 0) == 0 then
-        cutscene:detachFollowers()
-        local hero = cutscene:getCharacter("hero")
-        local susie = cutscene:getCharacter("susie")
-        cutscene:walkTo(hero, 720, 200, 2, "left")
-        cutscene:walkTo(susie, 720, 240, 2, "left")
+            cutscene:detachFollowers()
+            local hero = cutscene:getCharacter("hero")
+            local susie = cutscene:getCharacter("susie")
+
+            cutscene:walkTo(hero, 720, 200, 2, "left")
+            cutscene:walkTo(susie, 720, 240, 2, "left")
+            
         	cutscene:setSpeaker(susie)
 			cutscene:text("[noskip]* So,[wait:3] as I was saying, Hero-[wait:8]","small_smile", {auto = true})
             cutscene:wait(0.5)
+            hero.flip_x = true
             hero:setSprite("shock")
-			susie:setSprite("shock_down")
+			susie:setSprite("shock_down_flip")
+			susie.sprite:setFrame(2)
             susie:shake()
             hero:shake()
-            Assets.playSound("closet_impact")
+            Assets.playSound("closet_impact", 0.7)
             Game.world.map:getTileLayer("hideme").visible = false
-            cutscene:shakeCamera(0,8,1)
-            cutscene:text("* WHAT THE-", "shock_down")
-            cutscene:wait(0.7)
-            Assets.playSound("closet_impact")
+            cutscene:shakeCamera(4)
+            
+            cutscene:wait(1)
+            cutscene:text("* ...", "shock_down")
+			susie.sprite:setFrame(1)
+            cutscene:text("* W-[wait:5]what... was that?", "shock_nervous")
+            
+            cutscene:wait(1)
+            susie:setSprite("shock_left")
+            susie:slideTo(760, 240, 0.2)
+            Assets.playSound("sussurprise")
+            Assets.playSound("closet_impact", 0.85, 0.9)
             Game.world.map:getTileLayer("hidemetoo").visible = false
-            cutscene:shakeCamera(0,12,1)
-            cutscene:wait(0.7)
-            Assets.playSound("closet_impact",0.7)
-            Assets.playSound("screenshake",0.6)
-            Assets.playSound("rumble")
+            cutscene:shakeCamera(8)
+
+            cutscene:wait(1)
+            Assets.playSound("explosion", 0.6, 0.8)
+            cutscene:wait(2/30)
+            Assets.playSound("closet_impact", 1, 0.8)
             Game.world.map:getTileLayer("hidemethree").visible = false
-            Game.world.map:getTileLayer("hidemethreetoo").visible = false
-            cutscene:shakeCamera(0,12,1)
-            cutscene:wait(0.2)
-            susie:resetSprite()
+            cutscene:shakeCamera(12)
+
+            cutscene:wait(2.5)
+            hero.flip_x = false
+            susie:setSprite("walk_unhappy")
+            susie:setFacing("left")
             hero:resetSprite()
-            cutscene:walkTo(susie, 690, 280, 0.8, "down")
-            cutscene:text("* WHAT JUST-", "shock_down", {auto = true})
-            cutscene:walkTo(susie, 600, 280, 0.8, "left")
-            cutscene:text("* I'M SORRY???", "sad", {auto = true})
-            cutscene:walkTo(susie, 720, 240, 0.8, "right")
-            cutscene:text("* HOLY CHEESE AND CRACKERS THIS IS JUST LIKE AMOGUS", "shock_down", {auto = true})
-            cutscene:walkTo(susie, 680, 120, 0.8, "up")
-            cutscene:text("* ...Well...", "shock_nervous")
-            cutscene:attachFollowers()
-            cutscene:text("* I guess??? We're stuck???", "shock_nervous")
-            cutscene:text("* Unless you can get us out.", "shock_nervous")
+            cutscene:walkTo(susie, 690, 240, 0.8, "left")
+            cutscene:text("* Oh,[wait:5] well that's just GREAT!!", "angry_b_alt")
+            cutscene:text("* How are we supposed to get out of here now!?", "angry_unsure")
+
             Game:setFlag("Blocks_done", 1)
         else
             Game.world.map:getTileLayer("hideme").visible = false
             Game.world.map:getTileLayer("hidemetoo").visible = false
             Game.world.map:getTileLayer("hidemethree").visible = false
-            Game.world.map:getTileLayer("hidemethreetoo").visible = false
         end
     end,
 
@@ -2015,19 +2028,22 @@ local cliffside = {
     end,
 
     blocksintroleft = function (cutscene, event)
-          cutscene:fadeOut(0.25, {color = COLORS.black})
-         cutscene:wait(0.5)
+        cutscene:fadeOut(0.25, {color = COLORS.black})
+        cutscene:wait(0.5)
         cutscene:loadMap("grey_cliffside/puzzle_intro_better", "entry2")
-                    Game.world.map:getTileLayer("hideme").visible = false
-            Game.world.map:getTileLayer("hidemetoo").visible = false
-            Game.world.map:getTileLayer("hidemethree").visible = false
-            Game.world.map:getTileLayer("hidemethreetoo").visible = false
+
+        Game.world.map:getTileLayer("hideme").visible = false
+        Game.world.map:getTileLayer("hidemetoo").visible = false
+        Game.world.map:getTileLayer("hidemethree").visible = false
+
         cutscene:fadeIn()
     end,
+
     openwall = function (cutscene, event)
         if Game:getFlag("Puzzle_done", 0) == 1 then
         Game.world.map:getHitbox("killme").collidable = false
         end
     end,
 }
+
 return cliffside
