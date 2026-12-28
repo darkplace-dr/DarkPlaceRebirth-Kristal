@@ -1347,7 +1347,19 @@ function Mod:c4lCreateFilterFX(type, properties)
         return HSVShiftFX()
     elseif fxtype == "blue_glows" then
         return ShaderFX("blue_glows")
+    elseif fxtype == "finalhsv" then
+		local hsv_fx = HSVShiftFX(true)
+		hsv_fx.hue_start = 290
+        hsv_fx.hue_target = 230
+        hsv_fx.val_start = 0.8
+        hsv_fx.val_target = 0.9
+		hsv_fx.heartbeat_mode = true
+		return hsv_fx
     elseif fxtype == "prophecyscroll" then
         return ProphecyScrollFX()
     end
+end
+
+function Mod:updateLightBeams(alpha)
+
 end

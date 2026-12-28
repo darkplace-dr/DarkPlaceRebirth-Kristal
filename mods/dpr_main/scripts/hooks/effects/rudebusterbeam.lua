@@ -4,7 +4,7 @@ local RudeBusterBeam, super = HookSystem.hookScript(RudeBusterBeam)
 
 function RudeBusterBeam:init(red, x, y, tx, ty, after)
     super.init(self, red, x, y, tx, ty, after)
-    self.jackenstein = Game.battle.encounter.is_jackenstein or false
+    self.jackenstein = Game.battle and Game.battle.encounter.is_jackenstein or false
 	self.misswritercreated = false
 	if self.jackenstein then
 		self.physics.friction = -5
@@ -15,16 +15,15 @@ end
 function RudeBusterBeam:update()
     self.alpha = MathUtils.approach(self.alpha, 1, 0.25 * DTMULT)
 
-    local dir = Utils.angle(self.x, self.y, self.target_x, self.target_y)
+    local dir = MathUtils.angle(self.x, self.y, self.target_x, self.target_y)
     self.rotation = self.rotation + (MathUtils.angleDiff(dir, self.rotation) / 4) * DTMULT
-
     self.bolt_timer = self.bolt_timer + DTMULT
     if Input.pressed("confirm") and not self.pressed then
         self.pressed = true
         self.chosen_bolt = self.bolt_timer
     end
 
-	if self.x > SCREEN_WIDTH then
+	if self.jackenstein and self.x > SCREEN_WIDTH then
 		self:remove()
         return
 	end
@@ -93,6 +92,7 @@ function RudeBusterBeam:update()
         sprite:fadeOutSpeedAndRemove()
         sprite:setOrigin(0.5, 0.5)
         sprite:setScale(2, 1.8)
+        if self.red then sprite:setScale(2.5) end
         sprite.rotation = self.rotation
         sprite.alpha = self.alpha - 0.2
         sprite.layer = self.layer - 0.01
@@ -101,6 +101,7 @@ function RudeBusterBeam:update()
         sprite:play(1 / 15, true)
         self.parent:addChild(sprite)
     end
+
 
     super.super.update(self)
 end
