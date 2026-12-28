@@ -32,29 +32,33 @@
 -- If you have sumneko's Lua LS you should be able to get nice annonations
 ---@type table<WarpBinCode, WarpBinCodeInfo>
 Kristal.warp_bin_codes = {
-    ["TESTROOM"] = { result = "room1", mod = "dpr_main" },
-    ["00000000"] = { result = "warp_hub/hub", mod = "dpr_main" },
-    ["DESSHERE"] = { result = "dessstuff/dessstart", mod = "dpr_main" },
+    -- Room Codes
+    ["00000000"] = { result = "warpbin/hub",                       mod = "dpr_main" },
+    ["DESSHERE"] = { result = "warpbin/dess/start",                mod = "dpr_main" },
+    ["FLOORONE"] = { result = "floor1/main",                       mod = "dpr_main" },
+    ["SLIDER"]   = { result = "warpbin/slider/start",              mod = "dpr_main" },
+    ["WIFIDOWN"] = { result = "warpbin/googlefield",               mod = "dpr_main" },
+    ["INFINITY"] = { result = "main_outdoors/section_1_landing",   mod = "dpr_main" },
+    ["BOSSRUSH"] = { result = "warpbin/thearena",                  mod = "dpr_main" },
+    ["THEARENA"] = { result = "warpbin/thearena",                  mod = "dpr_main" },
+    ["DARKCADE"] = { result = "warpbin/arcade/outside",            mod = "dpr_main" },
+    ["GAMETIME"] = { result = "gamertime/entrance",                mod = "dpr_main" },
+    ["VESSEL"]   = { result = "warpbin/vesselplace/start",         mod = "dpr_main" },
+
+    ["TESTROOM"] = { result = "_debug/room1",                      mod = "dpr_main" },
+    ["GIMMICK"]  = { result = "_debug/gimmick_test/gimmick_test1", mod = "dpr_main" },
+
+    -- Cutscene Codes
     ["RDMCODE"] = {
         result = function(cutscene)
             cutscene:text("* test uwu.")
         end,
     },
-    ["FLOORONE"] = { result = "floor1/main", mod = "dpr_main" },
-    ["GIMMICK"] = { result = "gimmick_test/gimmick_test1", mod = "dpr_main" },
-    ["SLIDER"] = { result = "slider_start", mod = "dpr_main" },
-    ["WIFIDOWN"] = { result = "googlefield", mod = "dpr_main" },
-    ["INFINITY"] = { result = "main_outdoors/section_1_landing", mod = "dpr_main" },
     ["DEVDINER"] = {
         result = function(cutscene)
             cutscene:text("* This isn't legacy you [shake:5]idiot[shake:1].")
         end,
     },
-    ["BOSSRUSH"] = { result = "thearena", mod = "dpr_main" },
-    ["THEARENA"] = { result = "thearena", mod = "dpr_main" },
-    ["DARKCADE"] = { result = "darkcade/outside", mod = "dpr_main" },
-    ["GAMETIME"] = { result = "gamertime/entrance", mod = "dpr_main" },
-    ["VESSEL"] = { result = "vesselplace/vessel_start", mod = "dpr_main" },
 }
 -- i refuse to lower my softcoding standarts
 package.loaded["src/engine/warps"] = nil
