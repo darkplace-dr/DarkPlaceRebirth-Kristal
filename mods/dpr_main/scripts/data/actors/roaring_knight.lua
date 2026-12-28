@@ -91,7 +91,9 @@ function actor:init()
         ["ball_transition_pose_2"] = {4, 25},
 
         ["ball_transition_reverse"] = {20, 28.5},
-        ["ball_fly"] = {20, 28.5}
+        ["ball_fly"] = {20, 28.5},
+
+        ["idle_overworld_sword"] = {-16, 0}
     }
 end
 
