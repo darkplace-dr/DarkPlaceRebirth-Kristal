@@ -7,7 +7,7 @@ function Knight:init()
 
     self.background = false
 
-    self.music = "knight"
+    self.music = "knightboss_a"
 
     self:addEnemy("knight", 480, 180)
 end
