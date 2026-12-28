@@ -2007,6 +2007,9 @@ local cliffside = {
             cutscene:text("* Oh,[wait:5] well that's just GREAT!!", "angry_b_alt")
             cutscene:text("* How are we supposed to get out of here now!?", "angry_unsure")
 
+            cutscene:interpolateFollowers()
+            cutscene:attachFollowersImmediate()
+
             Game:setFlag("Blocks_done", 1)
         else
             Game.world.map:getTileLayer("hideme").visible = false
@@ -2018,7 +2021,7 @@ local cliffside = {
     blocksintrofinished = function (cutscene, event)
         local susie = cutscene:getCharacter("susie")
         cutscene:setSpeaker(susie)
-        cutscene:text("* Hell yeah we won", "smile")
+        cutscene:text("* Hell yeah you can solve puzzles too.", "smile")
         Game:setFlag("Blocks_done", 2)
     end,
 
