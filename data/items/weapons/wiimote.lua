@@ -52,22 +52,29 @@ function item:init()
 		-- Sword
         hero = true,
         kris = true,
+        calypso = true, -- technically
+        -- ceroba = true,  -- also technically
 		
 		-- Bat
         dess = true,
+
+        -- Wiimote?
+        len = true,
     }
 
     -- Character reactions
     self.reactions = {
 		jamm = "Oh, sweet! I remember this!",
         ["jamm+marcy"] = "You ever use one of these, Marcy?",
+        calypso = "...Yer serious?",
 		dess = {
 			dess = "oh sick",
 			jamm = "The wrist strap! Use the wrist strap!",
 			noel = "It's not like it's a weapon or anything."
 		},
 	    noel = "I don't need control.",
-        ceroba = "Doesn't this need a console?"
+        ceroba = "Doesn't this need a console?",
+        len = "Great, now i just need the wii.",
 	}
 end
 

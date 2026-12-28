@@ -23,26 +23,32 @@ TILE_HEIGHT = 40
 FOLLOW_DELAY = 0.4
 
 BATTLE_LAYERS = {
-    ["bottom"]         = -1000,
-    ["background"]     = -750,
-    ["darkener"]       = -500,
-    ["below_battlers"] = -200,
-    ["battlers"]       = -100,
-    ["above_battlers"] = 0, --┰-- 0
-    ["below_ui"]       = 0, --┙
-    ["ui"]             = 100,
-    ["damage_numbers"] = 150,
-    ["above_ui"]       = 200, --┰-- 200
-    ["below_arena"]    = 200, --┙
-    ["arena"]          = 300,
-    ["above_arena"]    = 400, --┰-- 400
-    ["below_soul"]     = 400, --┙
-    ["soul"]           = 500,
-    ["above_soul"]     = 600, --┰-- 600
-    ["below_bullets"]  = 600, --┙
-    ["bullets"]        = 700,
-    ["above_bullets"]  = 800,
-    ["top"]            = 1000
+    ["bottom"]            = -1000,
+    ["background"]        = -750,
+    ["darkener"]          = -500,
+    ["below_battlers"]    = -200,
+    ["battlers"]          = -100,
+    ["above_battlers"]    = 0, --┰-- 0
+    ["below_ui"]          = 0, --┙
+    ["ui"]                = 100,
+    ["damage_numbers"]    = 150,
+    ["above_ui"]          = 200, --┰-- 200
+    ["below_arena"]       = 200, --┙
+    ["arena"]             = 300,
+    ["above_arena"]       = 400, --┰-- 400
+    ["below_soul"]        = 400, --┙
+    ["soul"]              = 500,
+    ["above_soul"]        = 600, --┰-- 600
+    ["below_tension_bar"] = 600, --┙
+    ["tension_bar"]       = 650,
+    ["above_tension_bar"] = 700, --┰-- 700
+    ["below_bullets"]     = 700, --┙
+    ["bullets"]           = 750,
+    ["above_bullets"]     = 800, --┰-- 800
+    ["below_text"]        = 800, --┙
+    ["text"]              = 900,
+    ["above_text"]        = 950,
+    ["top"]               = 1000
 }
 
 WORLD_LAYERS = {
@@ -170,15 +176,24 @@ FACINGS = { "right", "down", "left", "up" }
 
 -- Different chase types that can be used by ChaserEnemys.
 ---@enum CHASETYPE
-CHASETYPE = { "linear", "multiplier", "flee" }
+CHASETYPE = {
+    "linear",
+    "multiplier",
+    "flee"
+}
 
---- Different pace types that can be used by ChaserEnemys. \
---- `wander`          - Wanders between the enemy spawn point and several markers in a fixed order. \
---- `randomwander`    - Wanders between the enemy spawn point and several markers at random. \
---- `verticalswing`   - Moves along a sinusodial wave on the y-axis. \
---- `horizontalswing` - Moves along a sinusodial wave on the x-axis.
+--- Different pace types that can be used by ChaserEnemys.
 ---@enum PACETYPE
-PACETYPE = { "wander", "randomwander", "verticalswing", "horizontalswing" }
+PACETYPE = {
+    --- Wanders between the enemy spawn point and several markers in a fixed order.
+    "wander",
+    --- Wanders between the enemy spawn point and several markers at random.
+    "randomwander",
+    --- Moves along a sinusodial wave on the y-axis.
+    "verticalswing",
+    --- Moves along a sinusodial wave on the x-axis.
+    "horizontalswing"
+}
 
 -- exposed events called by Kristal
 --
@@ -206,6 +221,8 @@ KRISTAL_EVENT = {
     getDarkMenuButtons = "getDarkMenuButtons", -- optional creation of buttons for custom dark world menu / at: DarkMenu:init() / passes: table:buttons, DarkMenu:self / returns: nil|table
     getUISkin = "getUISkin", --optional default UI skin key / at: UIBox:init(x, y, width, height, skin) / passes: skin:string / returns: nil|string
     onDarkMenuOpen = "onDarkMenuOpen",  -- dark world menu is opened / at: DarkMenu:onAdd(parent) / passes: DarkMenu:self / returns: NONE
+    getConfigOptions = "getConfigOptions", -- dark world config menu is opened, while registering config options / at: DarkConfigMenu:init() / passes: DarkConfigMenu:self, table:options / returns: NONE
+    postConfigOptions = "postConfigOptions", -- dark world config menu is opened, after registering all config options / at: DarkConfigMenu:init() / passes: DarkConfigMenu:self, table:options / returns: NONE
 
     --discordrpc events--
     getPresenceDetails = "getPresenceDetails", -- optional discordRPC detail message at mod start / at: Game:enter(previous_state, save_id, save_name, fade) / passes: NONE / returns: nil|string
@@ -249,6 +266,7 @@ KRISTAL_EVENT = {
     onBattleMenuSelect = "onBattleMenuSelect", -- overrides default menu select / at: Battle:onKeyPressed(key) / passes: string:state_reason, table:menu_item, bool:can_select / returns: bool
     onBattlePartyCancel = "onBattlePartyCancel", -- overrides default party member selection cancellation / at: Battle:onKeyPressed(key) / passes: string:state_reason, int:current_menu_y / returns: bool
     onBattlePartySelect = "onBattlePartySelect", -- overrides default party member select / at: Battle:onKeyPressed(key) / passes: string:state_reason, int:current_menu_y / returns: bool
+    registerActionButtons = "registerActionButtons", -- called when action buttons are registered / passes: NONE / returns: NONE
 
     --text events--
     isTextStyleAnimated = "isTextStyleAnimated", -- determines if `style` is animated text/ at: Text:isStyleAnimated(style) / passes: string:style, Text:self / returns: bool
@@ -269,13 +287,17 @@ KRISTAL_EVENT = {
 
     --map events--
     loadLayer = "loadLayer", -- overrides the map loading the tile layer data on layer depth, when true / at: Map:loadMapData(data) / passes: Map:self, table:layer, number:depth / returns: bool
-    onMapBorder = "onMapBorder", -- intercept game border for this map / at: World:setupMap(map, ...), World:mapTransition(...) / passes: Map:map, string:map_music/ returns: string
+    onMapBorder = "onMapBorder", -- intercept game border for this map / at: World:setupMap(map, ...), World:mapTransition(...) / passes: Map:map, string:map_border / returns: string
     onMapMusic = "onMapMusic", -- intercept game border for this map / at: World:setupMap(map, ...), World:mapTransition(...) / passes: Map:map, string:map_music / returns: string
     loadObject = "loadObject", -- overrides loading an object / at: Map:loadObjects(data) / passes: World:self, name:string, table:data / returns: Event?
 
     --debug events--
     registerDebugContext = "registerDebugContext", -- new debug ContextMenu created / at: DebugSystem:onMousePressed(x, y, button, istouch, presses), DebugSystem:openObjectContext(object) / passes: ContextMenu:context, Object:selected_object / return: NONE
     registerDebugOptions = "registerDebugOptions", -- DebugSystem is ready to recieve custom debug options / passes: DebugSystem:self / returns: NONE
+
+    --collider events--
+    registerColliderTypes = "registerColliderTypes", -- called when collider types are registered / passes: NONE / returns: NONE
+    registerCollisions = "registerCollisions", -- called when collider collisions are registered / passes: NONE / returns: NONE
 
     --asset registration events-- (sorted by execution order)
     onRegisterActors = "onRegisterActors", -- actor scripts finished registering / in: Registry.initActors() / passes: NONE / returns: NONE
@@ -307,6 +329,7 @@ KRISTAL_EVENT = {
     onDPUnlockPartyMember = "onDPUnlockPartyMember", -- player unlocked a new party member / in: Game:unlockPartyMember(member) / passes: string:member / returns: NONE
     onDPWarpBinUsed = "onDPWarpBinUsed", -- player used the warp bin / in: Game:unlockPartyMember(member) / passes: string:code, WarpBinCodeInfo?:action / returns: NONE
     drawScreen = "drawScreen", -- overrides drawing SCREEN_CANVAS and border / in: [HOOK]love.draw(...)J\love.load(args) / passes: Canvas:canvas / returns: bool
+    getPartyNPCProperties = "getPartyNPCProperties" -- get properties for party member NPCs spawned in rooms that allow them / at: Map:spawnPartyNPCs() / passes: Map:map, string:pm_id / returns: table
 }
 
 BUILTIN_DLCS = {"dpr_main", "dpr_light"}

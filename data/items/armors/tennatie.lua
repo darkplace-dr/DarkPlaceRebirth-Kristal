@@ -52,7 +52,9 @@ function item:init()
         noelle = "Look, I'm like a gift!",
         dess = "now i can look stupid",
         jamm = "I'll just... wrap it around my arm.",
-        ceroba = "Guess it can go in my hair..."
+        calypso = "It could... Tie me hair???",
+        ceroba = "Guess it can go in my hair...",
+        len = "Okay... i'll just balance it perfectly on my head then.",
     }
 end
 

@@ -40,6 +40,7 @@ function MainMenu:enter()
     self.subtitle = MainMenuSubtitle(self)
     self.options = MainMenuOptions(self)
     self.credits = MainMenuCredits(self)
+    self.about = MainMenuAbout(self)
     self.mod_list = MainMenuModList(self)
     self.mod_create = MainMenuModCreate(self)
     self.mod_config = MainMenuModConfig(self)
@@ -62,6 +63,7 @@ function MainMenu:enter()
     self.state_manager:addState("SUBTITLE", self.subtitle)
     self.state_manager:addState("OPTIONS", self.options)
     self.state_manager:addState("CREDITS", self.credits)
+    self.state_manager:addState("ABOUT", self.about)
     self.state_manager:addState("MODSELECT", self.mod_list)
     self.state_manager:addState("MODCREATE", self.mod_create)
     self.state_manager:addState("MODCONFIG", self.mod_config)
@@ -309,7 +311,7 @@ function MainMenu:update()
         if v.update then
             local success, msg = pcall(v.update, v)
             if not success then
-                Kristal.Console:warn("preview.lua error in " .. Kristal.Mods.getMod(k).name .. ": " .. msg)
+                Logging.errorNotify("preview.lua error in " .. Kristal.Mods.getMod(k).name .. ": " .. msg)
                 self.mod_list.scripts[k] = nil
             end
         end
@@ -371,7 +373,7 @@ function MainMenu:draw()
             love.graphics.push()
             local success, msg = pcall(script.drawOverlay, script)
             if not success then
-                Kristal.Console:warn("preview.lua error in " .. Kristal.Mods.getMod(modid).name .. ": " .. msg)
+                Logging.errorNotify("preview.lua error in " .. Kristal.Mods.getMod(modid).name .. ": " .. msg)
                 self.mod_list.scripts[modid] = nil
             end
             love.graphics.pop()
@@ -457,7 +459,7 @@ function MainMenu:drawBackground()
             love.graphics.push()
             local success, msg = pcall(script.draw, script)
             if not success then
-                Kristal.Console:warn("preview.lua error in " .. mod.name .. ": " .. msg)
+                Logging.errorNotify("preview.lua error in " .. mod.name .. ": " .. msg)
                 self.mod_list.scripts[mod.id] = nil
             end
             love.graphics.pop()
@@ -518,8 +520,8 @@ function MainMenu:drawVersion()
         end
 
         --[[
-        if self.state == "TITLE" and Kristal.Version.major == 0 then
-            ver_string = ver_string .. " (Unstable)"
+        if (self.state == "TITLE" or self.state == "ABOUT") and Kristal.Version.major == 0 then
+            ver_string = ver_string .. " (In-development)"
         end
         ]]
 

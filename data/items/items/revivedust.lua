@@ -50,7 +50,9 @@ function item:init()
         noelle = "What are you sprinkling?",
 		dess = "jesser we have to cook cocainer",
         jamm = "Dust isn't my favorite, but...",
+        calypso = "It be... Interesting...",
         ceroba = "*cough* *cough* What's that!?",
+        len = "Guys, i have a theory.", -- asriel dust theory oknookno
     }
 end
 
@@ -67,7 +69,7 @@ function item:onBattleUse(user, target)
         if battler.chara:getHealth() <= 0 then
             heal_amount = math.abs(battler.chara:getHealth()) + math.ceil(battler.chara:getStat("health") / 4)
         end
-        battler:heal(Game.battle:applyHealBonuses(heal_amount, user.chara))
+        battler:heal(Game.battle:applyHealBonuses(heal_amount, user.chara, battler.chara))
     end
 end
 

@@ -25,7 +25,7 @@ function badge:update(equipped)
             if not noelle:getFX(OutlineFX) then
                 noelle:addFX(OutlineFX())
             end
-            noelle:getFX(OutlineFX):setColor(Utils.hslToRgb(Kristal.getTime() / 4 % 1, 1, 0.5))
+            noelle:getFX(OutlineFX):setColor(ColorUtils.HSLToRGB(Kristal.getTime() / 4 % 1, 1, 0.5))
         end
     else
         if noelle then
@@ -38,21 +38,18 @@ end
 
 function badge:onBadgeEquipped()
     local noelle = Game:getPartyMember("noelle")
-    noelle.stats.health = noelle.stats.health + 60
-    noelle.stats.attack = noelle.stats.attack + 13
-    noelle.stats.defense = noelle.stats.defense + 6
-    noelle.stats.magic = noelle.stats.magic + 6
+    noelle:increaseStat("health", 60)
+    noelle:increaseStat("attack", 13)
+    noelle:increaseStat("defense", 6)
+    noelle:increaseStat("magic", 6)
 end
 
 function badge:onBadgeRemoved()
     local noelle = Game:getPartyMember("noelle")
-    noelle.stats.health = noelle.stats.health - 60
-    noelle.stats.attack = noelle.stats.attack - 13
-    noelle.stats.defense = noelle.stats.defense - 6
-    noelle.stats.magic = noelle.stats.magic - 6
-    if noelle.health > noelle.stats.health then
-        noelle.health = noelle.stats.health
-    end
+    noelle:increaseStat("health", -60)
+    noelle:increaseStat("attack", -13)
+    noelle:increaseStat("defense", -6)
+    noelle:increaseStat("magic", -6)
 end
 
 return badge

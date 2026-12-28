@@ -64,10 +64,19 @@ function MainMenuTitle:onEnter(old_state)
     self.continue_text:setParent(MainMenu.stage)
 
     self.debounce = false
+
+    -- Spawn uiiai easter egg
+    local rng = love.math.random(1,10)
+    if rng == 1 then
+        local uiiai = Sprite("kristal/uiiai", 20, 20, 16, 16)
+        uiiai:play(1/4, true)
+        MainMenu.stage:addChild(uiiai)
+    end
 end
 
 function MainMenuTitle:onKeyPressed(key, is_repeat)
     if Input.isConfirm(key) and not self.debounce then
+        Assets.stopAndPlaySound("ui_select")
         self.debounce = true
 		self.continue_text:fadeOutAndRemove(0.5)
         MainMenu.stage.timer:tween(

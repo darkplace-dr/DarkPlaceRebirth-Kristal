@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "A phantasm given form in a sharp vessel.\nSometimes visible, sometimes not."
+	-- Fusion description
+	self.fusion_description = "Corrupted"
 
     -- Default shop price (sell price is halved)
     self.price = 1555
@@ -47,6 +49,7 @@ function item:init()
     self.can_equip = {
         kris = true,
         hero = true,
+        len = true,
     }
 
     -- Character reactions
@@ -59,8 +62,10 @@ function item:init()
         brenda = "Does it say something?",
         noel = "no...",
 		jamm = "You know corruption spreads, right?",
+        calypso = "This feels wrong...",
         ceroba = "Don't ask me to equip that.",
         mario = "I'm fucking Mario.",
+        len = "(*pat pat pat*)",
     }
 end
 

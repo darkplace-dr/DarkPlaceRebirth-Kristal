@@ -14,6 +14,8 @@ function Follower:init(chara, x, y, target)
     self.state_manager = StateManager("WALK", self, true)
     self.state_manager:addState("WALK")
     self.state_manager:addState("SLIDE", { enter = self.beginSlide, leave = self.endSlide })
+    self.state_manager:addState("SLIDE_LOCK", { enter = self.beginSlide, leave = self.endSlide })
+    self.state_manager:addState("SLIDE_FREE", { enter = self.beginSlide, leave = self.endSlide })
 
     self.history_time = 0
     self.history = {}
@@ -208,7 +210,7 @@ function Follower:update()
 
     self.state_manager:update()
 
-    local can_blush = self.actor.can_blush
+    local can_blush = self.actor:canBlush()
     local can_move = Game.world and Game.world.player and Game.world.player:isMovementEnabled()
     local using_walk_sprites = self.sprite.sprite == "walk" or self.sprite.sprite == "walk_blush"
 

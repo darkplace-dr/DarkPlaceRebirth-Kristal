@@ -43,6 +43,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         kris = true,
+        len = true,
     }
 
     -- Character reactions
@@ -54,8 +55,10 @@ function item:init()
 	    dess = "I'm not a fucking nerd",
         brenda = "How do you even hurt someone with this?",
 	    jamm = "Ow! Splinter...",
+        calypso = "This be... a stick?",
         noel = "you can only get one of these...",
-        ceroba = "Looks like just a big toy."
+        ceroba = "Looks like just a big toy.",
+        len = "(Could've been useful earlier...)",
     }
 end
 

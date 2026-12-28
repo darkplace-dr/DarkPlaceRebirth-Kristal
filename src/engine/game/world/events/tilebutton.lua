@@ -1,7 +1,9 @@
---- A button that either characters or [`PushBlock`s](lua://PushBlock.init) can activate. \
---- `TileButton` is an [`Event`](lua://Event.init) - naming an object `tilebutton` on an `objects` layer in a map creates this object. \
+--- A button that either characters or [`PushBlock`s](lua://PushBlock.init) can activate.
+---
+--- `TileButton` is an [`Event`](lua://Event.init) - naming an object `tilebutton` on an `objects` layer in a map creates this object.
+---
 --- See this object's Fields for the configurable properties on this object.
---- 
+---
 ---@class TileButton : Event
 ---
 ---@field idle_sprite       string  *[Property `sprite`]* An optional custom sprite to use for this TileButton
@@ -74,7 +76,7 @@ function TileButton:update()
         Object.startCache()
         local collided = nil
         for _,block in ipairs(Game.stage:getObjects(PushBlock)) do
-            if block.press_buttons ~= false and block:collidesWith(self) then
+            if block.press_buttons ~= false and block:meetsObject(self) then
                 collided = block
                 break
             end

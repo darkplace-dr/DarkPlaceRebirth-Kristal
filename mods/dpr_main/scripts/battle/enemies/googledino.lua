@@ -11,13 +11,19 @@ function GoogleDino:init()
     self.defense = 2
     self.max_health = 980
     self.money = 98
-    self.experience = 5
+    self.experience = 0
 
-    self.spare_points = 10	
+    self.spare_points = 10
     self.tired_percentage = 0.25
 	self.service_mercy = 5
     self.milestone = true
 	self.boss = true
+
+    self.resistances = {
+        FIRE = 0.5,
+        ICE = 1.5,
+        STAR = 0.2,
+    }
 
 
     self.waves = {
@@ -59,7 +65,7 @@ function GoogleDino:onShortAct(battler, name)
         elseif battler.chara.id == "brenda" then
             return "* Brenda did an epic noscope!"
         elseif battler.chara.id == "jamm" then
-			if Game:getFlag("marcy_joined") then
+			if battler.chara:hasMarcy() then
 				return "* Marcy jumped onto Jamm's head!"
 			end
             return "* Jamm slinged a rock at a cactus!"
@@ -123,7 +129,7 @@ function GoogleDino:onAct(battler, name)
         elseif battler.chara.id == "jamm" then
             --S-Action text
             self:addMercy(5)
-			if Game:getFlag("marcy_joined") then
+			if battler.chara:hasMarcy() then
 				return "* Marcy jumped onto Jamm's head.\n* The Dino is encouraged!"
 			end
             return "* Jamm slinged a rock at a distant cactus.\n* The Dino is grateful!"

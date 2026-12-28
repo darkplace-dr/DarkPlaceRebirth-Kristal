@@ -12,8 +12,7 @@ function character:init()
     self:setDarkTransitionActor("kris_dark_transition")
 
     -- Display level (saved to the save file)
-    self.love = 1
-    self.level = self.love
+    self.level = 1
     -- Default title / class (saved to the save file)
     if Game.chapter == 1 then
         self.title = "Leader\nCommands the party\nwith various ACTs."
@@ -21,8 +20,10 @@ function character:init()
         self.title = "Tactician\nCommands the party\nby ACTs. Sometimes."
     elseif Game.chapter == 3 then
         self.title = "Tactician\nCommands the party\nby ACTs."
-    else
+    elseif Game.chapter == 4 then
         self.title = "Dark Hero\nCarries out fate\nwith the blade."
+    elseif Game.chapter >= 5 then
+        self.title = "Blue Rose\nQuiet, yet\nflirtatious."
     end
 
     -- Determines which character the soul comes from (higher number = higher priority)
@@ -42,68 +43,84 @@ function character:init()
     self.xact_name = "K-Action"
 
     -- Current health (saved to the save file)
-    if Game.chapter == 1 then
+    if Game:getConfig("partyStats") == 1 then
         self.health = 90
-    elseif Game.chapter == 2 then
+    elseif Game:getConfig("partyStats") == 2 then
         self.health = 120
-    elseif Game.chapter == 3 then
+    elseif Game:getConfig("partyStats") == 3 then
         self.health = 160
-    else
+    elseif Game:getConfig("partyStats") == 4 then
         self.health = 200
+    elseif Game:getConfig("partyStats") >= 5 then
+        self.health = 240
     end
 
     -- Base stats (saved to the save file)
-    if Game.chapter == 1 then
+    if Game:getConfig("partyStats") == 1 then
         self.stats = {
             health = 90,
             attack = 10,
             defense = 2,
             magic = 0
         }
-    elseif Game.chapter == 2 then
+    elseif Game:getConfig("partyStats") == 2 then
         self.stats = {
             health = 120,
             attack = 12,
             defense = 2,
             magic = 0
         }
-    elseif Game.chapter == 3 then
+    elseif Game:getConfig("partyStats") == 3 then
         self.stats = {
             health = 160,
             attack = 14,
             defense = 2,
             magic = 0
         }
-    else
+    elseif Game:getConfig("partyStats") == 4 then
         self.stats = {
             health = 200,
             attack = 17,
             defense = 2,
             magic = 0
         }
-
+    elseif Game:getConfig("partyStats") >= 5 then
+        self.stats = {
+            health = 240,
+            attack = 17,
+            defense = 2,
+            magic = 0
+        }
     end
+
     -- Max stats from level-ups
-    if Game.chapter == 1 then
+    if Game:getConfig("partyStats") == 1 then
         self.max_stats = {
             health = 120
         }
-    elseif Game.chapter == 2 then
+    elseif Game:getConfig("partyStats") == 2 then
         self.max_stats = {
             health = 160
         }
-    elseif Game.chapter == 3 then
+    elseif Game:getConfig("partyStats") == 3 then
         self.max_stats = {
-            health = 200
+            health = 200,
+            attack = 16
         }
-    else
+    elseif Game:getConfig("partyStats") == 4 then
         self.max_stats = {
-            health = 240
+            health = 240,
+            attack = 19
+        }
+    elseif Game:getConfig("partyStats") >= 5 then
+        self.max_stats = {
+            health = 280,
+            attack = 19
         }
     end
     -- For some reason, we emptied the max_stats table. This preserves that old behavior.
     self.max_stats = {}
-    
+
     -- Party members which will also get stronger when this character gets stronger, even if they're not in the party
     self.stronger_absent = {"kris","susie","ralsei"}
 
@@ -121,10 +138,14 @@ function character:init()
         self:setWeapon("mechasaber")
         self:setArmor(1, "amber_card")
         self:setArmor(2, "glowwrist")
-    elseif Game.chapter >= 4 then
+    elseif Game.chapter == 4 then
         self:setWeapon("saber10")
         self:setArmor(1, "gingerguard")
         self:setArmor(2, "glowwrist")
+    elseif Game.chapter >= 5 then
+        self:setWeapon("winglade")
+        self:setArmor(1, "gingerguard")
+        self:setArmor(2, "gingerguard")
     end
 
     -- Default light world equipment item IDs (saves current equipment)
@@ -132,9 +153,12 @@ function character:init()
         self.lw_weapon_default = "light/pencil"
     elseif Game.chapter == 3 then
         self.lw_weapon_default = "light/mech_pencil"
-    elseif Game.chapter >= 4 then
+    elseif Game.chapter == 4 then
         self.lw_weapon_default = "light/cactusneedle"
+    elseif Game.chapter >= 5 then
+        self.lw_weapon_default = "light/quillpen"
     end
+
     self.lw_armor_default = "light/bandage"
 
     -- Character color (for action box outline and hp bar)
@@ -147,12 +171,13 @@ function character:init()
     self.attack_box_color = {0, 0, 1}
     -- X-Action color (for the color of X-Action menu items) (defaults to the main color)
     self.xact_color = {0.5, 1, 1}
-	-- highlight color A
-    self.highlight_color = ColorUtils.hexToRGB("#00A2E8FF")
-		-- highlight color B
-    self.highlight_color_alt = ColorUtils.hexToRGB("#526ACDFF")
 
-    self.icon_color = {0, 162/255, 232/255}
+	-- highlight color A
+    self.highlight_color = ColorUtils.hexToRGB("#00A2E8")
+	-- highlight color B
+    self.highlight_color_alt = ColorUtils.hexToRGB("#526ACD")
+
+    self.icon_color = { 0, 162 / 255, 232 / 255 }
 
     -- Head icon in the equip / power menu
     self.menu_icon = "party/kris/head"
@@ -175,6 +200,19 @@ function character:init()
     -- Menu icon position offset (optional)
     self.menu_icon_offset = nil
 
+	-- Rhythm icon position offset (optional)
+	self.rhythm_icon_offset = 21
+	-- Note colors (optional)
+	self.note_colors = {
+		ColorUtils.hexToRGB("#01EA9E"),
+		ColorUtils.hexToRGB("#17EEFF"),
+		COLORS.orange,
+		ColorUtils.hexToRGB("#00ABAB"),
+		ColorUtils.hexToRGB("#4BC9FF")
+    }
+	-- Rhythm Game instrument
+	self.rhythm_instrument = "lead"
+
     -- Message shown on gameover (optional)
     self.gameover_message = nil
 
@@ -184,17 +222,26 @@ function character:init()
     }
 end
 
+function character:getFountainLevelStats(level)
+    local stats = {
+        health = 40 + (40 * level),
+        attack = 8 + (2 * level),
+        defense = 2,
+        magic = 0
+    }
+
+    if level == 1 then
+        stats.health = 90
+    elseif level == 4 or level == 5 then
+        stats.attack = 17
+    end
+
+    return stats
+end
+
 function character:onLevelUp(level)
     self:increaseStat("health", 2)
     if level % 10 == 0 then
-        self:increaseStat("attack", 1)
-    end
-end
-
-function character:onLevelUpLVLib(level)
-    self:increaseStat("health", 5)
-    self:increaseStat("defense", 1)
-    if level % 2 == 0 then
         self:increaseStat("attack", 1)
     end
 end
@@ -208,7 +255,13 @@ function character:onPowerSelect(menu)
 end
 
 function character:drawPowerStat(index, x, y, menu)
-    if index == 1 and menu.kris_dog then
+    local dog_index = 1
+
+    if Game.chapter == 4 then
+        dog_index = 2
+    end
+
+    if index == dog_index and menu.kris_dog then
         local frames = Assets.getFrames("misc/dog_sleep")
         local frame = math.floor(Kristal.getTime()) % #frames + 1
         love.graphics.print("Dog:", x, y)

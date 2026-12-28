@@ -53,7 +53,9 @@ function item:init()
 		dess = "boringggg but ok",
         noel = "Nice try...",
         jamm = "Now how do I use this...",
-        ceroba = "I... suppose I can use that?"
+        calypso = "Can't explain meself, but...",
+        ceroba = "I... suppose I can use that?",
+        len = "Fitting!",
     }
 end
 

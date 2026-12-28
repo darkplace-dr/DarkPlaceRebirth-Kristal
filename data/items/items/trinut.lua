@@ -14,9 +14,9 @@ function item:init()
     self.icon = nil
 
     -- Battle description
-    self.effect = "Heals\n60HP 2x"
+    self.effect = "Heals\n60HP 3x"
     -- Shop description
-    self.shop = "Double the\nnut.\n60HP 2x"
+    self.shop = "Double the\nnut.\n60HP 3x"
     -- Menu description
     self.description = "An overly large Trinut\nwith three Nuts inside. +60HP. Triple the crunch!"
 
@@ -24,7 +24,8 @@ function item:init()
     self.heal_amount = 60
     -- Amount this item heals for specific characters in the overworld (optional)
     self.world_heal_amounts = {
-        ["noelle"] = 80
+        ["noelle"] = 80,
+        ["len"] = 57,
     }
 
     -- Default shop price (sell price is halved)
@@ -56,7 +57,9 @@ function item:init()
         ralsei = "NUTJOKE",
         noelle = "Erm, maybe give Susie the rest?",
         jamm = "It just keeps going...!",
+        calypso = "That be a lot...",
         ceroba = "Two MORE?",
+        len = "(OWWW)",
     }
 end
 

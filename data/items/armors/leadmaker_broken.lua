@@ -46,9 +46,10 @@ function item:init()
 
     -- Character reactions
     self.reactions = {
-        suzy = "Look! It's my hard work!",
 		jamm = "Well, what did I expect?",
-        ceroba = "Well that's trash now."
+        calypso = "Ye got greedy...",
+        ceroba = "Well that's trash now.",
+        len = "Time to make... broken lead!",
     }
 end
 

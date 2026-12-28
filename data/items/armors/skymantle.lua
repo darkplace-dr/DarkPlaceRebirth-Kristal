@@ -21,7 +21,7 @@ function item:init()
     -- Default shop price (sell price is halved)
     self.price = 1
     -- Whether the item can be sold
-    self.can_sell = true
+    self.can_sell = false
 
     -- Consumable target mode (ally, party, enemy, enemies, or none)
     self.target = "none"
@@ -49,8 +49,13 @@ function item:init()
     self.reactions = {
 		dess = "nonfunctional lol",
         noel = "I just don't want it.",
-        jamm = "Huh, like when I was a kid.",
+        jamm = {
+            jamm = "Huh, like when I was a kid.",
+            calypso = "You always knew how to make me laugh..."
+        },
+        calypso = "Aye, it wraps well...",
         ceroba = "Kind of like Asgore's...",
+        len = "It should've been called HolyMantle.",
     }
 
 end

@@ -29,9 +29,11 @@ function item:init()
 		["dess"] = 20,
         ["brenda"] = 20,
 		["jamm"] = 20,
+        ["calypso"] = 20,
         ["noel"] = 20,
         ["ceroba"] = 20,
         ["hero"] = 20,
+        ["len"] = 21,
 	}
 
     -- Default shop price (sell price is halved)
@@ -50,16 +52,18 @@ function item:init()
 
     -- Character reactions (key = party member id)
 
-    self.reactions = { -- can't think of any rn. feel free to add some.
-        susie = "",
-        ralsei = "",
-        noelle = "",
+    self.reactions = { -- feel free to add some.
+        susie = "Huh? That's it?",
+        ralsei = "I'm feeling refreshed!",
+        noelle = "A classic!",
 		dess = "",
         brenda = "",
 		jamm = "So, is this fresh from the lemon?",
+        calypso = "Not the worst.",
 		noel = "",
-        ceroba = "",
+        ceroba = "It's good.",
         hero = "",
+        len = "*sip* *sip* *sip* Wow this is!... decent.",
 	}
 end
 

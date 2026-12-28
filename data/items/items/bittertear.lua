@@ -21,7 +21,7 @@ function item:init()
     -- Default shop price (sell price is halved)
     self.price = 0
     -- Whether the item can be sold
-    self.can_sell = true
+    self.can_sell = false
 
     -- Consumable target mode (ally, party, enemy, enemies, or none)
     self.target = "ally"
@@ -38,11 +38,20 @@ function item:init()
         noelle = "It's like when we ate snow.",
         ceroba = "Not much difference from water.",
         jamm = "So... it's water.",
+        calypso = {
+            calypso = "It be the same as the sea.",
+            jamm = "(Have you tasted seawater?)",
+        },
         berdly = "Quite a creative water rebrand, I must say.",
+        len = "It's...",
     }
 end
 
 function item:getHealAmount(id)
+    if id == "len" then
+        return 0
+    end
+    
     local party_member = Game:getPartyMember(id)
 
     if not party_member then

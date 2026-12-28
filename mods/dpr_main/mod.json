@@ -14,7 +14,7 @@
     // The Deltarune chapter you'd like to base your mod off of.
     // Do keep in mind that you can control chapter-specific features
     // one by one using the config below.
-    "chapter": 4,
+    "chapter": 5,
 
     // The map that you start in when first starting the mod.
     "map": "nothing",
@@ -23,7 +23,7 @@
     "party": ["hero"],
 
     // The inventory. Contains three darkburgers, a cell phone and a shadow crystal by default.
-    "inventory": {
+    "darkInventory": {
         "items": [],
         "key_items": []
     },
@@ -38,7 +38,6 @@
 		"SPAMTON": "[style:GONER][spacing:3.2]GET YOUR OWN [Account\nName] YOU [!@?#]!!!",
 		"SOAMTON": "[style:GONER][spacing:3.2]YOU KNOW WHAT? I'LL\n[[Accept Terms &\nAgreements]] THIS TIME...",
 		"SANS": "[font:sans][spacing:3.2]nope.",
-		"YOU": "[spacing:3.2]*croak*",
 		"DESS": "[spacing:3.2]fat chance, lmao.",
 		"FRISKTWO": "[spacing:3.2]i feel just like john\nwick",
 		"MORSHU": "[style:GONER][spacing:3.2]SORRY. I CAN'T LET YOU USE\nMY NAME! COME BACK WHEN\nYOU'RE A LITTLE...\nMMMMMM...ORIGINAL!",
@@ -52,7 +51,7 @@
 		"BELLA": "[style:GONER][spacing:3.2]WOW, THIS PERSON IS\nSO COOL... I WISH\nCANADIANS WERE REAL.",
 		"BRENDA": "[style:GONER][spacing:3.2]WOW, THIS PERSON IS\nSO COOL... I WISH\nCANADIANS WERE REAL.",
 		"JARU": "[style:GONER][spacing:3.2]NOT TO BE CONFUSED WITH\nA CERTAIN DELTARUNE\nTHEORIST.",
-		"CHARA":"[spacing:3.2]Why would I make you do this\n(Not be able to use my name)",
+		"CHARA":"[spacing:3.2]Why would I make you\ndo this\n(Not be able to use my name)",
 		// Agent 7? ~~(Would her Dess% speedrun be invalid just for this change)~~
 		"LUCY": "[style:GONER][spacing:3.2]HEY, THAT'S ME!",
 		"JAMM": "[style:GONER][spacing:3.2]AS IN THAT ASSHAT WHO\nMADE 16 BITS OF CANNED\nSPAM?",
@@ -149,10 +148,14 @@
         "seqwaves": {},
         "chapter4lib": {},
         "offseteditor": {},
+        "lz3d": {},
+        "featherfall": {},
         "kristal": {
-            "growStronger": false,
+            "growStronger": true,
 			"newShopSpaceUI": true,
-			"shopSpaceUIFont": "8bit"
+			"shopSpaceUIFont": "8bit",
+			"newChoicers": true,
+			"partyStats": 1,
 		},
     }
 }

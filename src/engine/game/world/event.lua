@@ -83,8 +83,7 @@ Event.onInteract = nil
 
 --- *(Override)* Called every frame the player and event are colliding with each other
 ---@param player    Player
----@param DT        number
-function Event:onCollide(player, DT)
+function Event:onCollide(player)
     -- Do stuff every frame the player collides with the object
 end
 
@@ -154,8 +153,9 @@ function Event:getUniqueID()
     end
 end
 
---- Sets the value of the flag named `flag` to `value` \
---- This variant of `Game:setFlag()` interacts with flags specific to this event's unique id
+--- Sets the value of the flag named `flag` to `value`.
+---
+--- This variant of `Game:setFlag()` interacts with flags specific to this event's unique id.
 ---@param flag  string
 ---@param value any
 function Event:setFlag(flag, value)
@@ -165,8 +165,9 @@ function Event:setFlag(flag, value)
     end
 end
 
---- Gets the value of the flag named `flag`, returning `default` if the flag does not exist \
---- This variant of `Game:getFlag()` interacts with flags specific to this event's unique id
+--- Gets the value of the flag named `flag`, returning `default` if the flag does not exist
+---
+--- This variant of `Game:getFlag()` interacts with flags specific to this event's unique id.
 ---@param flag      string
 ---@param default?  any
 function Event:getFlag(flag, default)
@@ -178,8 +179,9 @@ function Event:getFlag(flag, default)
     end
 end
 
---- Adds `amount` to a numeric flag named `flag` (or defines it if it does not exist) \
---- This variant of `Game:addFlag()` interacts with flags specific to this event's unique id
+--- Adds `amount` to a numeric flag named `flag` (or defines it if it does not exist).
+---
+--- This variant of `Game:addFlag()` interacts with flags specific to this event's unique id.
 ---@param flag      string  The name of the flag to add to
 ---@param amt?      number  (Defaults to `1`)
 ---@return number? new_value
@@ -265,10 +267,14 @@ function Event:flash(sprite, offset_x, offset_y, layer, color)
     return sprite_to_use:flash(offset_x, offset_y, layer, color)
 end
 
+function Event:drawDebug()
+    self.collider:draw(1, 0, 1)
+end
+
 function Event:draw()
     super.draw(self)
     if DEBUG_RENDER then
-        self.collider:draw(1, 0, 1)
+        self:drawDebug()
     end
 end
 

@@ -1,5 +1,7 @@
---- An Overworld region that sets a flag when the player steps into it. \
---- `SetFlagEvent` is an [`Event`](lua://Event.init) - naming an object `setflag` on an `objects` layer in a map creates this object. \
+--- An Overworld region that sets a flag when the player steps into it.
+---
+--- `SetFlagEvent` is an [`Event`](lua://Event.init) - naming an object `setflag` on an `objects` layer in a map creates this object.
+---
 --- See this object's Fields for the configurable properties on this object.
 ---@class SetFlagEvent : Event
 ---
@@ -36,7 +38,7 @@ end
 function SetFlagEvent:onEnter(chara)
     if chara.is_player then
         if self.flag == nil then
-            Kristal.Console:warn("SetFlagEvent is missing a flag, ignoring")
+            Logging.warn("SetFlagEvent is missing a flag, ignoring")
             return
         end
 

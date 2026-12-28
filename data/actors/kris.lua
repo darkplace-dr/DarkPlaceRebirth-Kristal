@@ -38,7 +38,7 @@ function actor:init()
     -- Table of sprite animations
     self.animations = {
         -- Movement animations
-        ["slide"]               = {"slide", 4/30, true},
+        ["slide"]               = {"slide_new", 4/30, true},
 
         -- Battle animations
         ["battle/idle"]         = {"battle/idle", 1/6, true},
@@ -70,15 +70,19 @@ function actor:init()
         -- Cutscene animations
         ["jump_fall"]           = {"fall", 1/5, true},
         ["jump_ball"]           = {"ball", 1/15, true},
+        ["jump_ball_slow"]      = {"ball", 4/30, true},
 
+        -- ACTs
         ["dance"]               = {"dance", 1/6, true},
-
         ["pirouette"]           = {"pirouette", 4/30, true},
+		
+		-- Rhythm Game
+        ["rhythm_game/idle"]           = {"rhythm_game/idle", 0, false},
+        ["rhythm_game/ready"]          = {"rhythm_game/ready", 0, false},
+        ["rhythm_game/play"]           = {"rhythm_game/guitar", 1/15, false},
+        ["rhythm_game/play_high"]      = {"rhythm_game/guitar_high", 1/15, false},
+        ["rhythm_game/play_high_hold"] = {"rhythm_game/guitar_high_hold", 1/15, false},
     }
-
-    if Game.chapter == 1 then
-        self.animations["battle/transition"] = {"walk/right", 0, true}
-    end
 
     -- Tables of sprites to change into in mirrors
     self.mirror_sprites = {
@@ -99,6 +103,8 @@ function actor:init()
         ["walk_blush/down"] = {0, 0},
 
         ["slide"] = {0, 0},
+        ["slide_animated"] = {-5, -2},
+        ["slide_new"] = {-5, -2},
 
         -- Battle offsets
         ["battle/idle"] = {-5, -1},
@@ -117,6 +123,18 @@ function actor:init()
 
         ["battle/intro"] = {-8, -9},
         ["battle/victory"] = {-3, 0},
+
+        -- Climb offsets
+        ["climb/climbing"] = {-5, -15},
+        ["climb/fall"] = {-3, -14},
+        ["climb/charge"] = {-4, -12},
+        ["climb/charge_right"] = {-4, -12},
+        ["climb/charge_left"] = {-4, -12},
+        ["climb/slip_right"] = {-3, -13},
+        ["climb/slip_left"] = {-2, -13},
+        ["climb/jump_up"] = {-4, -13},
+        ["climb/land_right"] = {-4, -13},
+        ["climb/land_left"] = {-4, -13},
 
         -- Cutscene offsets
         ["pose"] = {-4, -2},
@@ -149,12 +167,35 @@ function actor:init()
         ["run/right"] = {0, 0},  -- I dunno the offsets and neither where to find them in DR code
         --["run/up"] = {0, 0}, -- not existing, might be added in the future(?)
         ["run/down"] = {0, 0},
+		
+		-- Rhythm Game
+        ["rhythm_game/idle"]             = {0, 1},
+        ["rhythm_game/ready"]            = {0, 1},
+        ["rhythm_game/guitar"]           = {0, 1},
+        ["rhythm_game/guitar_high"]      = {1, -1},
+        ["rhythm_game/guitar_high_hold"] = {1, -3},
     }
 
     -- Table of sprites to be used as taunts for the Taunt/Parry mechanic.
     self.taunt_sprites = {"pose", "peace", "t_pose", "sit"}
 
     self.menu_anim = "pose"
+
+    if Game.chapter <= 2 then
+        self.animations["slide"] = {"slide", 4/30, true}
+    elseif Game.chapter == 3 then
+        self.animations["slide"] = {"slide_animated", 4/30, true}
+    end
+
+    if Game.chapter == 1 then
+        self.animations["battle/transition"] = {"walk/right", 0, true}
+    end
+
+    -- The x and y offsets of the "target" sprite
+    self.target_offset = { -2, -1 }
+
+    -- The x and y offsets of the ReviveSong spotlight
+    self.spotlight_offset = { -2, -5 }
 end
 
 return actor

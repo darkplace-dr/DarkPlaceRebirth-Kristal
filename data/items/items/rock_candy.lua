@@ -19,6 +19,7 @@ function item:init()
         ["dess"] = 50,
         ["ceroba"] = nil,
         ["jamm"] = 20,
+        ["len"] = 5,
     }
 
     self.price = 35
@@ -43,6 +44,11 @@ function item:init()
         dess = "mmm yummy rocks",
         ceroba = "That's. A rock.",
         jamm = "I think I chipped my tooth...",
+        calypso = {
+            calypso = "...I've tasted better rocks...",
+            jamm = "(Callie???)",
+        },
+        len = "I... im only eating the sugar.",
     }
 end
 

@@ -1,0 +1,10 @@
+{
+    "auto": false,
+    "sprites": "sheary_long",
+    "text_bounds": {
+        "left": 20,
+        "top": 13,
+        "width": 100,
+        "height": 80
+    }
+}

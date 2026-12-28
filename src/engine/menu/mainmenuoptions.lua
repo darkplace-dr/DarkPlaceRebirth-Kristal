@@ -35,18 +35,16 @@ function MainMenuOptions:init(menu)
 
     self.state_manager = StateManager("MENU", self, true)
     self.state_manager:addState("MENU", { enter = self.onEnterMenu, keypressed = self.onKeyPressedMenu })
-    self.state_manager:addState("VOLUME",
-                                {
-                                    enter = self.onEnterSubOption,
-                                    keypressed = self.onKeyPressedVolume,
-                                    update = self.updateVolume
-                                })
+    self.state_manager:addState("VOLUME", {
+        enter = self.onEnterSubOption,
+        keypressed = self.onKeyPressedVolume,
+        update = self.updateVolume
+    })
     self.state_manager:addState("BORDER", { enter = self.onEnterSubOption, keypressed = self.onKeyPressedBorder })
     self.state_manager:addState("FPS", { enter = self.onEnterSubOption, keypressed = self.onKeyPressedFPS })
     self.state_manager:addState("WINDOWSCALE", {
         enter = self.onEnterSubOption,
-        keypressed = self
-            .onKeyPressedWindowScale
+        keypressed = self.onKeyPressedWindowScale
     })
 
     self.options = {}
@@ -204,7 +202,7 @@ function MainMenuOptions:draw()
         Draw.drawWrapped(self.clouds_2, true, false, (self.clouds2_x - 640), 270, 0, 1, 1)
     end
     if not self.retro then
-        Draw.draw(self.dog[math.floor(self.dog_talk_frame % 2) + 1], 556, 296 + offset, 0, 2, 2)
+        Draw.draw(self.dog[math.floor(self.dog_talk_frame % 2) + 1], 566, 296 + offset, 0, 2, 2)
 	end
     if self.retro then
         Draw.drawWrapped(self.clouds_1, true, false, (self.clouds1_x - 640), 260, 0, 1, 1)
@@ -212,7 +210,7 @@ function MainMenuOptions:draw()
         Draw.draw(self.dialogue_bubble, 560, 330 + math.floor(offset / 2) * 2, 0, -2, 2)
     else
         Draw.drawWrapped(self.clouds_1, true, false, (self.clouds1_x - 640), 380, 0, 1, 1)
-        Draw.draw(self.dialogue_bubble, 556, 330 + offset, 0, -1, 1)
+        Draw.draw(self.dialogue_bubble, 566, 330 + offset, 0, -1, 1)
     end
 
     if self.retro then
@@ -224,7 +222,7 @@ function MainMenuOptions:draw()
 	else
         love.graphics.setFont(Assets.getFont("plain"))
         Draw.setColor(COLORS.black)
-        love.graphics.print(self:getOptionText() or "test FUCKING\noptions\ndialogue", 414, 332 + offset)
+        love.graphics.print(self:getOptionText() or "test FUCKING\noptions\ndialogue", 424, 332 + offset)
         Draw.setColor(COLORS.white)
         love.graphics.setFont(Assets.getFont("main"))
     end
@@ -407,6 +405,8 @@ function MainMenuOptions:onKeyPressedVolume(key, is_repeat)
     if Input.isCancel(key) or Input.isConfirm(key) then
         Kristal.setVolume(MathUtils.round(Kristal.getVolume() * 100) / 100)
 
+        Kristal.saveConfig()
+
         Assets.stopAndPlaySound("ui_select")
         self:setState("MENU")
     end
@@ -416,6 +416,8 @@ function MainMenuOptions:onKeyPressedBorder(key, is_repeat)
     if Input.isCancel(key) or Input.isConfirm(key) then
         Assets.stopAndPlaySound("ui_select")
         self:setState("MENU")
+
+        Kristal.saveConfig()
     end
 
     local types = Kristal.getBorderTypes()
@@ -457,6 +459,8 @@ function MainMenuOptions:onKeyPressedFPS(key, is_repeat)
 
         Assets.stopAndPlaySound("ui_select")
         self:setState("MENU")
+
+        Kristal.saveConfig()
     end
 
     if Input.is("left", key) then
@@ -502,9 +506,12 @@ function MainMenuOptions:onKeyPressedWindowScale(key, is_repeat)
     if Input.isCancel(key) or Input.isConfirm(key) then
         Assets.stopAndPlaySound("ui_select")
         self:setState("MENU")
+
+        Kristal.saveConfig()
     end
 
-    local scale = Kristal.Config["windowScale"]
+    local old_scale = Kristal.getWindowScale()
+    local scale = old_scale
 
     if Input.is("right", key) then
         if scale < 1 then
@@ -527,11 +534,15 @@ function MainMenuOptions:onKeyPressedWindowScale(key, is_repeat)
         end
     end
 
-    if Kristal.Config["windowScale"] ~= scale then
+    if old_scale ~= scale then
         Assets.stopAndPlaySound("ui_move")
 
         Kristal.Config["fullscreen"] = false
         Kristal.Config["windowScale"] = scale
+
+        if Kristal.Config["autoWindowScale"] then
+            Kristal.Config["autoWindowScale"] = false
+        end
 
         Kristal.resetWindow()
     end
@@ -639,6 +650,7 @@ function MainMenuOptions:registerConfigOption(page, name, config, callback)
             if callback then
                 callback(Kristal.Config[config])
             end
+            Kristal.saveConfig()
         end
     )
 end
@@ -665,6 +677,10 @@ function MainMenuOptions:initializeOptions()
     self:registerOptionsPage("engine", "ENGINE")
     self:registerOptionsPage("gameplay", "GAMEPLAY")
 
+    if not RELEASE_MODE then
+        self:registerOptionsPage("developer", "DEVELOPER")
+    end
+
     ---------------------
     -- General Options
     ---------------------
@@ -689,35 +705,51 @@ function MainMenuOptions:initializeOptions()
 
     self:registerConfigOption("general", "Auto-Run", "autoRun")
 
-    self:registerConfigOption("general", "Discord RPC", "discordRPC", function(toggled)
-        if DISCORD_RPC_AVAILABLE then
+    if DISCORD_RPC_AVAILABLE then
+        self:registerConfigOption("general", "Discord RPC", "discordRPC", function(toggled)
             if toggled then
                 DiscordRPC.initialize(DISCORD_RPC_ID, true)
                 DiscordRPC.updatePresence(Kristal.getPresence())
             else
                 DiscordRPC.shutdown()
             end
-        end
-    end)
+        end)
+    end
 
     ---------------------
     -- Graphics Options
     ---------------------
 
-    self:registerConfigOption({ "general", "graphics" }, "Fullscreen", "fullscreen", function(toggled)
-        love.window.setFullscreen(toggled)
-    end)
+    if not Kristal.isForcedFullscreen() then
+        self:registerOption({ "general", "graphics" }, "Fullscreen", function()
+            return Kristal.isFullscreen() and "ON" or "OFF"
+        end, function()
+            Kristal.toggleFullscreen()
+        end)
 
-    self:registerOption(
-        { "general", "graphics" },
-        "Window Scale",
-        function()
-            return tostring(Kristal.Config["windowScale"]) .. "x"
-        end,
-        function()
-            self:setState("WINDOWSCALE")
-        end
-    )
+        self:registerOption(
+            { "general", "graphics" },
+            "Window Scale",
+            function()
+                return tostring(Kristal.getWindowScale()) .. "x"
+            end,
+            function()
+                self:setState("WINDOWSCALE")
+            end
+        )
+
+        self:registerOption({ "general", "graphics" }, "Auto Scale Window", function()
+                return Kristal.Config["autoWindowScale"] and "ON" or "OFF"
+            end, function()
+                local old_scale = Kristal.getWindowScale()
+                Kristal.Config["autoWindowScale"] = not Kristal.Config["autoWindowScale"]
+                if old_scale ~= Kristal.getWindowScale() then
+                    Kristal.setFullscreen(false)
+                end
+                Kristal.saveConfig()
+            end
+        )
+    end
 
     self:registerOption(
         { "general", "graphics" },
@@ -762,21 +794,11 @@ function MainMenuOptions:initializeOptions()
 
     self:registerConfigOption("graphics", "Frame Skip", "frameSkip")
 
-    self:registerConfigOption(
-        "graphics",
-        "Broken Menu Boxes",
-        "brokenMenuBoxes",
-        function(toggled)
-            self.menu.mod_list:buildModList()
-        end
-    )
-
     ---------------------
     -- Engine Options
     ---------------------
 
     self:registerConfigOption("engine", "Skip Intro", "skipIntro")
-    self:registerConfigOption("engine", "Display FPS", "showFPS")
 
     self:registerOption(
         "engine",
@@ -801,6 +823,22 @@ function MainMenuOptions:initializeOptions()
     self:registerConfigOption("engine", "Always Show Mouse", "alwaysShowCursor", function() Kristal.updateCursor() end)
     self:registerConfigOption("engine", "Instant Quit", "instantQuit")
 
+    ---------------------
+    -- Developer Options
+    ---------------------
+
+    if not RELEASE_MODE then
+        self:registerConfigOption("developer", "Display FPS", "showFPS")
+        self:registerConfigOption("developer", "Verbose Loader", "verboseLoader")
+        self:registerOption("developer", "Logger Popups", function()
+                return Kristal.Config["loggerOnlyWarns"] and "WARNS" or "SHOW ALL"
+            end, function()
+                Kristal.Config["loggerOnlyWarns"] = not Kristal.Config["loggerOnlyWarns"]
+                Kristal.saveConfig()
+            end
+        )
+    end
+
     self:registerConfigOption("gameplay", "Prefer Goner Keybd.", "prefersGonerKeyboard")
     self:registerConfigOption("gameplay", "Enable Shatter", "enableShatter")
     self:registerOption("gameplay", "Plugins", function ()
@@ -819,7 +857,7 @@ function MainMenuOptions:initializeOptions()
         self.menu:pushState("plugins")
     end)
 
-    self:registerConfigOption("gameplay", "Descriptive Loading", "dLoad")
+    self:registerConfigOption("gameplay", "Show File Loaded", "dLoad")
     self:registerConfigOption("gameplay", "Alt Attack Style", "altAttack")
     self:registerConfigOption("gameplay", "Run Animations", "runAnimations")
     self:registerConfigOption("gameplay", "Silly RTX Mode", "silly_mode")
@@ -828,66 +866,54 @@ function MainMenuOptions:initializeOptions()
 end
 
 function MainMenuOptions:getOptionText()
-    local text = nil
-    local page_1 = {
-        "change how\nloud the\ngame is",
-        "change what\nkeys do what\nactions",
-        "change what\ncontroller\nbuttons\ndo what\nactions",
-        "change\nwhether you\nrun by\ndefault",
-        "if enabled,\ngives a\ncustom\ndiscord\nstatus",
-        "toggles\nfullscreen",
-        "change the\nwindow scale\nfor windowed\nmode",
-        "whether or\nnot the game\nwill have\na border",
-        "simplifies\nvisual fx for\nthose with\nphoto-\nsensitivity",
-        "i have no\nidea what\nthis does \n\nlol",
-        "go back\nto the\nmain menu"
-    }
-    local page_2 = {
-        "toggles\nfullscreen",
-        "change the\nwindow scale\nfor windowed\nmode",
-        "whether or\nnot the game\nwill have\na border",
-        "simplifies\nvisual fx for\nthose with\nphoto-\nsensitivity",
-        "sets the\ntarget fps",
-        "toggles\nvsync",
-        "toggles\nframe skip",
-        "does some-\nthing and\nbreaks the\noptions\nmusic",
-        "go back\nto the\nmain menu"
-    }
-    local page_3 = {
-        "toggles\nskipping the\nintro when\nopening\nthe game",
-        "toggles\ndisplaying\nthe current\nfps count",
-        "change the\ndefault name\nfor save\nfiles",
-        "toggles\nskipping the\nsave file\nname entry",
-        "i have no\nidea what\nthis does \n\nlol",
-        "change what\nloading sys-\ntem to use",
-        "show the\nsystem's\nmouse cursor\ninstead of\nkristal's",
-        "show the\nmouse cursor\nalways",
-        "instantly\nclose the\ngame when\npressing\nESC",
-        "go back\nto the\nmain menu"
-    }
-    local page_4 = {
-        "whether to\nuse the\ngoner key-\nboard when\ntyping",
-        "enables\nshatter\nif it's\ninstalled",
-        "manage\ninstalled\nplugins",
-        "i have no\nidea what\nthis does \n\nlol",
-        "when\nattacking,\nuse z, x,\nand c instead\nof just z",
-        "wheter to\nuse special\nanimations\nwhen running",
-        "enable an\nungodly\namount of\nbloom",
-        "vibrato the\ngame music\nwhen everyone\nhas low hp",
-        "go back\nto the\nmain menu"
+    local texts = {
+        ["Master Volume"] = "adjust the\noverall\nvolume of\nmusic and\nsound fx",
+        ["Keyboard Controls"] = "change what\nkeys do what\nactions",
+        ["Gamepad Controls"] = "change what\ncontroller\nbuttons\ndo what\nactions",
+        ["Auto-Run"] = "change\nwhether you\nrun by\ndefault",
+        ["Discord RPC"] = "if enabled,\ngives a\ncustom\ndiscord\nstatus",
+        ["Fullscreen"] = "toggles\nfullscreen",
+        ["Window Scale"] = "change the\nwindow scale\nfor windowed\nmode",
+        ["Auto Scale Window"] = "automatically\nscales the\nwindow to\nfit your\ndisplay size",
+        ["Border"] = "adds a border\nto the game\ngood for\nwidescreen\ndisplays",
+        ["Simplify VFX"] = "simplifies\nvisual fx for\nthose with\nphoto-\nsensitivity",
+        ["Auto-Reload DLC"] = "automatically\nreload the\ndlc list when\nentering the\ndlc menu",
+        ["Target FPS"] = "sets the\ntarget fps",
+        ["VSync"] = "reduces\nscreen tear\nbut may\nincrease\ninput lag",
+        ["Frame Skip"] = "skip frames\ninstead of\nslowing down\nwhen game is\nlagging",
+        ["Broken Menu Boxes"] = "does some-\nthing and\nbreaks the\noptions\nmusic",
+        ["Skip Intro"] = "toggles\nskipping the\nintro when\nstarting\nthe game",
+        ["Display FPS"] = "toggles\ndisplaying\nthe current\nfps count",
+        ["Default Name"] = "change the\ndefault name\nfor save\nfiles",
+        ["Skip Name Entry"] = "toggles\nskipping the\nsave file\nname entry",
+        ["Verbose Loader"] = "asset loader\nlogs more\ninformation\nwhen enabled",
+        ["Loader Mode"] = "change what\nloading sys-\ntem to use\nsemi-lazy is\nrecommended",
+        ["Use System Mouse"] = "show the\nsystem's\nmouse cursor\ninstead of\nkristal's",
+        ["Always Show Mouse"] = "show the\nmouse cursor\nalways",
+        ["Instant Quit"] = "instantly\nclose the\ngame when\npressing\nESC",
+        ["Prefer Goner Keybd."] = "whether to\nuse the\ngoner key-\nboard when\ntyping",
+        ["Enable Shatter"] = "enables\nshatter\nif it's\ninstalled",
+        ["Plugins"] = "manage\ninstalled\nplugins",
+        ["Show File Loaded"] = "top-left\nmessage shows\nwhen loading\na save file",
+        ["Alt Attack Style"] = "when\nattacking,\nuse z, x,\nand c instead\nof just z",
+        ["Run Animations"] = "wheter to\nuse special\nanimations\nwhen running",
+        ["Silly RTX Mode"] = "enable an\nungodly\namount of\nbloom",
+        ["Low-Health Music"] = "vibrato the\ngame music\nwhen everyone\nhas low hp",
+        ["Logger Popups"] = "show all\ndebug\nmessages or\njust warnings\nin top-left",
+        ["Back"] = "go back\nto the\nmain menu"
     }
 
-    if self.selected_page == 1 then
-        text = page_1[self.selected_option]
-    elseif self.selected_page == 2 then
-        text = page_2[self.selected_option]
-    elseif self.selected_page == 3 then
-        text = page_3[self.selected_option]
-    elseif self.selected_page == 4 then
-        text = page_4[self.selected_option]
+    local page = self.pages[self.selected_page]
+    local options = self.options[page] and self.options[page].options
+    if options == nil then return nil end
+    local option_id
+    if self.selected_option == #options + 1 then
+        option_id = "Back"
+    else
+        local option = options and options[self.selected_option]
+        option_id = option and option.name
     end
-
-    return text
+    return texts[option_id]
 end
 
 -------------------------------------------------------------------------------

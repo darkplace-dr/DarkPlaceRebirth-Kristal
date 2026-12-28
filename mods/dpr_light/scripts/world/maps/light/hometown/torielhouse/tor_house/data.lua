@@ -1,7 +1,7 @@
 return {
   version = "1.11",
   luaversion = "5.1",
-  tiledversion = "1.11.2",
+  tiledversion = "1.12.1",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -9,8 +9,8 @@ return {
   height = 12,
   tilewidth = 40,
   tileheight = 40,
-  nextlayerid = 10,
-  nextobjectid = 53,
+  nextlayerid = 15,
+  nextobjectid = 71,
   properties = {
     ["border"] = "leaves",
     ["inside"] = true,
@@ -45,6 +45,158 @@ return {
     {
       type = "objectgroup",
       draworder = "topdown",
+      id = 14,
+      name = "objects_below",
+      class = "",
+      visible = true,
+      opacity = 1,
+      offsetx = 0,
+      offsety = 0,
+      parallaxx = 1,
+      parallaxy = 1,
+      properties = {},
+      objects = {
+        {
+          id = 39,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 886,
+          y = 196,
+          width = 230,
+          height = 60,
+          rotation = 0,
+          opacity = 1,
+          gid = 74,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 40,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 474,
+          y = 158,
+          width = 52,
+          height = 50,
+          rotation = 0,
+          opacity = 1,
+          gid = 77,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 41,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 630,
+          y = 158,
+          width = 52,
+          height = 50,
+          rotation = 0,
+          opacity = 1,
+          gid = 77,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 51,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 944,
+          y = 310,
+          width = 112,
+          height = 140,
+          rotation = 0,
+          opacity = 1,
+          gid = 73,
+          visible = true,
+          properties = {}
+        }
+      }
+    },
+    {
+      type = "objectgroup",
+      draworder = "topdown",
+      id = 10,
+      name = "objects_rain_windows",
+      class = "",
+      visible = false,
+      opacity = 1,
+      offsetx = 0,
+      offsety = 0,
+      parallaxx = 1,
+      parallaxy = 1,
+      properties = {},
+      objects = {
+        {
+          id = 54,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 886,
+          y = 196,
+          width = 230,
+          height = 60,
+          rotation = 0,
+          opacity = 1,
+          gid = 193,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 62,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 474,
+          y = 158,
+          width = 52,
+          height = 50,
+          rotation = 0,
+          opacity = 1,
+          gid = 196,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 63,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 630,
+          y = 158,
+          width = 52,
+          height = 50,
+          rotation = 0,
+          opacity = 1,
+          gid = 196,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 65,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 1222,
+          y = 400,
+          width = 134,
+          height = 288,
+          rotation = 0,
+          opacity = 1,
+          gid = 197,
+          visible = true,
+          properties = {}
+        }
+      }
+    },
+    {
+      type = "objectgroup",
+      draworder = "topdown",
       id = 7,
       name = "objects_night_below",
       class = "",
@@ -66,7 +218,59 @@ return {
           width = 134,
           height = 288,
           rotation = 0,
+          opacity = 1,
           gid = 72,
+          visible = true,
+          properties = {
+            ["night"] = 1
+          }
+        },
+        {
+          id = 68,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 886,
+          y = 196,
+          width = 230,
+          height = 60,
+          rotation = 0,
+          opacity = 1,
+          gid = 75,
+          visible = true,
+          properties = {
+            ["night"] = 1
+          }
+        },
+        {
+          id = 69,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 630,
+          y = 158,
+          width = 52,
+          height = 50,
+          rotation = 0,
+          opacity = 1,
+          gid = 76,
+          visible = true,
+          properties = {
+            ["night"] = 1
+          }
+        },
+        {
+          id = 70,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 474,
+          y = 158,
+          width = 52,
+          height = 50,
+          rotation = 0,
+          opacity = 1,
+          gid = 76,
           visible = true,
           properties = {
             ["night"] = 1
@@ -77,10 +281,10 @@ return {
     {
       type = "objectgroup",
       draworder = "topdown",
-      id = 8,
-      name = "objects_below",
+      id = 11,
+      name = "objects_rain_windows_night",
       class = "",
-      visible = true,
+      visible = false,
       opacity = 1,
       offsetx = 0,
       offsety = 0,
@@ -89,18 +293,72 @@ return {
       properties = {},
       objects = {
         {
-          id = 51,
+          id = 57,
           name = "",
           type = "",
           shape = "rectangle",
-          x = 944,
-          y = 310,
-          width = 112,
-          height = 140,
+          x = 886,
+          y = 196,
+          width = 230,
+          height = 60,
           rotation = 0,
-          gid = 73,
+          opacity = 1,
+          gid = 194,
           visible = true,
-          properties = {}
+          properties = {
+            ["night"] = 1
+          }
+        },
+        {
+          id = 59,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 630,
+          y = 158,
+          width = 52,
+          height = 50,
+          rotation = 0,
+          opacity = 1,
+          gid = 195,
+          visible = true,
+          properties = {
+            ["night"] = 1
+          }
+        },
+        {
+          id = 60,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 474,
+          y = 158,
+          width = 52,
+          height = 50,
+          rotation = 0,
+          opacity = 1,
+          gid = 195,
+          visible = true,
+          properties = {
+            ["night"] = 1
+          }
+        },
+        {
+          id = 66,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 1222,
+          y = 400,
+          width = 134,
+          height = 288,
+          rotation = 0,
+          opacity = 1,
+          gid = 198,
+          visible = true,
+          properties = {
+            ["night"] = 1
+          }
         }
       }
     },
@@ -128,6 +386,7 @@ return {
           width = 44,
           height = 236,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -141,6 +400,7 @@ return {
           width = 42,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -154,6 +414,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           polygon = {
             { x = 0, y = 0 },
@@ -172,6 +433,7 @@ return {
           width = 228,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -185,6 +447,7 @@ return {
           width = 134,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -198,6 +461,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           polygon = {
             { x = 0, y = 0 },
@@ -216,6 +480,7 @@ return {
           width = 40,
           height = 62,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -229,6 +494,7 @@ return {
           width = 290,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -242,6 +508,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           polygon = {
             { x = 0, y = 0 },
@@ -260,6 +527,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           polygon = {
             { x = 0, y = 0 },
@@ -279,6 +547,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           polygon = {
             { x = 0, y = 0 },
@@ -297,6 +566,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           polygon = {
             { x = 0, y = 0 },
@@ -315,6 +585,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           polygon = {
             { x = 0, y = 0 },
@@ -333,6 +604,7 @@ return {
           width = 40,
           height = 236,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -346,6 +618,7 @@ return {
           width = 1112,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -359,6 +632,7 @@ return {
           width = 308,
           height = 16,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -372,6 +646,7 @@ return {
           width = 282,
           height = 18,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -401,6 +676,7 @@ return {
           width = 40,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["exit_delay"] = 0.3,
@@ -421,6 +697,7 @@ return {
           width = 40,
           height = 42,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["exit_delay"] = 0.3,
@@ -441,6 +718,7 @@ return {
           width = 66,
           height = 36,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["exit_delay"] = 0.3,
@@ -460,6 +738,7 @@ return {
           width = 44,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["text"] = "* It's a landline phone.\n[wait:5]* But you already have a cell phone."
@@ -475,6 +754,7 @@ return {
           width = 76,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["text1"] = "* It's a sink. You could wash your hands here.",
@@ -491,6 +771,7 @@ return {
           width = 82,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["cutscene"] = "tor_home.oven"
@@ -506,6 +787,7 @@ return {
           width = 80,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["text"] = "* (Cookie cutters for gingerbread monsters and gingerbread humans.)"
@@ -521,6 +803,7 @@ return {
           width = 44,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["cutscene"] = "tor_home.fridge"
@@ -536,6 +819,7 @@ return {
           width = 94,
           height = 46,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["solid"] = true,
@@ -552,6 +836,7 @@ return {
           width = 830,
           height = 94,
           rotation = 0,
+          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -566,6 +851,7 @@ return {
           width = 52,
           height = 18,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["solid"] = true,
@@ -582,6 +868,7 @@ return {
           width = 44,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["text"] = "* It's a trashcan.\n[wait:5]* Somehow,[wait:5] its floral scent has increased."
@@ -597,6 +884,7 @@ return {
           width = 94,
           height = 104,
           rotation = 0,
+          opacity = 1,
           gid = 39,
           visible = true,
           properties = {}
@@ -611,53 +899,12 @@ return {
           width = 88,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["cutscene"] = "tor_home.chairiel",
             ["solid"] = true
           }
-        },
-        {
-          id = 39,
-          name = "",
-          type = "",
-          shape = "rectangle",
-          x = 886,
-          y = 196,
-          width = 230,
-          height = 60,
-          rotation = 0,
-          gid = 74,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 40,
-          name = "",
-          type = "",
-          shape = "rectangle",
-          x = 474,
-          y = 158,
-          width = 52,
-          height = 50,
-          rotation = 0,
-          gid = 77,
-          visible = true,
-          properties = {}
-        },
-        {
-          id = 41,
-          name = "",
-          type = "",
-          shape = "rectangle",
-          x = 630,
-          y = 158,
-          width = 52,
-          height = 50,
-          rotation = 0,
-          gid = 77,
-          visible = true,
-          properties = {}
         }
       }
     },
@@ -667,63 +914,14 @@ return {
       id = 6,
       name = "objects_night",
       class = "",
-      visible = false,
+      visible = true,
       opacity = 1,
       offsetx = 0,
       offsety = 0,
       parallaxx = 1,
       parallaxy = 1,
       properties = {},
-      objects = {
-        {
-          id = 43,
-          name = "",
-          type = "",
-          shape = "rectangle",
-          x = 886,
-          y = 196,
-          width = 230,
-          height = 60,
-          rotation = 0,
-          gid = 75,
-          visible = true,
-          properties = {
-            ["night"] = 1
-          }
-        },
-        {
-          id = 44,
-          name = "",
-          type = "",
-          shape = "rectangle",
-          x = 474,
-          y = 158,
-          width = 52,
-          height = 50,
-          rotation = 0,
-          gid = 76,
-          visible = true,
-          properties = {
-            ["night"] = 1
-          }
-        },
-        {
-          id = 45,
-          name = "",
-          type = "",
-          shape = "rectangle",
-          x = 630,
-          y = 158,
-          width = 52,
-          height = 50,
-          rotation = 0,
-          gid = 76,
-          visible = true,
-          properties = {
-            ["night"] = 1
-          }
-        }
-      }
+      objects = {}
     },
     {
       type = "objectgroup",
@@ -749,6 +947,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -762,6 +961,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -775,6 +975,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -784,7 +985,7 @@ return {
       type = "objectgroup",
       draworder = "topdown",
       id = 9,
-      name = "controllers",
+      name = "objects_overlay",
       class = "",
       visible = true,
       opacity = 1,
@@ -804,6 +1005,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }

@@ -53,8 +53,10 @@ function item:init()
         noelle = "Such a soothing sound...",
 		dess = "kickass",
 		jamm = "Ooh! Spine tingling, I love it!",
+        calypso = "Feels like I be at sea again...", -- TODO: Synth for Calypso
 		noel = "The Meat Factory.",
         ceroba = "Huh? That sounds familiar...",
+        len = "Mysterious.",
     }
 
     self.sounds = {
@@ -62,11 +64,11 @@ function item:init()
         ["susie"] = "synthsoda/susie",
         ["ralsei"] = "synthsoda/ralsei",
         ["noelle"] = "synthsoda/noelle",
-		["YOU"] = "synthsoda/you",
 		["brenda"] = "synthsoda/brenda",
 		["dess"] = "synthsoda/dess",
 		["jamm"] = "synthsoda/jamm",
 		["noel"] = "synthsoda/noel",
+        ["len"] = "synthsoda/len",
     }
 end
 

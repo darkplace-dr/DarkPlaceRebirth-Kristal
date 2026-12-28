@@ -51,8 +51,10 @@ function item:init()
         dess = "alr how do you spell a swear",
         jamm = "Spells \"Memory...\"",
         ["jamm+marcy"] = "Spells \"Family.\"",
+        calypso = "It be saying \"Adventure.\"",
         noel = "This isn't very useful.",
         ceroba = "\"Justice\", huh?",
+        len = "It spells \"C\"-uh \"Can't forget\"...",
     }
 end
 

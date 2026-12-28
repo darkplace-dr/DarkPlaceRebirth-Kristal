@@ -1,7 +1,7 @@
 return {
-  version = "1.10",
+  version = "1.11",
   luaversion = "5.1",
-  tiledversion = "1.10.2",
+  tiledversion = "1.12.1",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 7,
-  nextobjectid = 17,
+  nextobjectid = 20,
   properties = {
     ["border"] = "leaves",
     ["inside"] = true,
@@ -41,7 +41,7 @@ return {
       id = 3,
       name = "collision",
       class = "",
-      visible = true,
+      visible = false,
       opacity = 1,
       offsetx = 0,
       offsety = 0,
@@ -59,6 +59,7 @@ return {
           width = 40,
           height = 118,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -72,6 +73,7 @@ return {
           width = 238,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -85,6 +87,7 @@ return {
           width = 40,
           height = 344,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -98,6 +101,7 @@ return {
           width = 640,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -111,6 +115,7 @@ return {
           width = 40,
           height = 344,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -124,6 +129,7 @@ return {
           width = 40,
           height = 118,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -137,6 +143,7 @@ return {
           width = 240,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -150,6 +157,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           polygon = {
             { x = 0, y = 0 },
@@ -168,6 +176,7 @@ return {
           width = 40,
           height = 58,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -181,6 +190,7 @@ return {
           width = 358,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -194,6 +204,7 @@ return {
           width = 284,
           height = 32,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -207,6 +218,7 @@ return {
           width = 120,
           height = 122,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -220,6 +232,7 @@ return {
           width = 120,
           height = 244,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -233,6 +246,7 @@ return {
           width = 560,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -262,11 +276,54 @@ return {
           width = 82,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["facing"] = "down",
             ["map"] = "light/hometown/town_mid",
             ["marker"] = "entrydiner"
+          }
+        },
+        {
+          id = 17,
+          name = "npc",
+          type = "",
+          shape = "point",
+          x = 280,
+          y = 217.455,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["actor"] = "goku"
+          }
+        },
+        {
+          id = 19,
+          name = "interactable",
+          type = "",
+          shape = "polygon",
+          x = 202.667,
+          y = 181.333,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          polygon = {
+            { x = 0, y = 0 },
+            { x = 117, y = 0.333333 },
+            { x = 117.303, y = 70.3939 },
+            { x = 39.3333, y = 70.3333 },
+            { x = 39.3333, y = 38.3333 },
+            { x = -0.666667, y = 38.3333 }
+          },
+          properties = {
+            ["text1"] = "* Hi, I'm Goku!",
+            ["text2"] = "* The bunny lady holding this place needed help due to a sudden influx of customers",
+            ["text3"] = "* So I'm helping her.[wait:5]\n\n* That makes me very happy."
           }
         }
       }
@@ -295,6 +352,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }

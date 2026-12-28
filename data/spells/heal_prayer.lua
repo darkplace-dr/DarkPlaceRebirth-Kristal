@@ -28,18 +28,26 @@ function spell:init()
 end
 
 function spell:onCast(user, target)
-    local base_heal = user.chara:getStat("magic") * 5
-    local heal_amount = Game.battle:applyHealBonuses(base_heal, user.chara)
+    local _, yellowhat_count = user.chara:checkArmor("yellowhat")
+
+    local base_heal = user.chara:getStat("magic") * (5 + yellowhat_count)
+    local heal_amount = Game.battle:applyHealBonuses(base_heal, user.chara, target.chara)
 
     target:heal(heal_amount)
 end
 
-function spell:hasWorldUsage(chara)
+function spell:hasWorldUsage(user)
     return true
 end
 
-function spell:onWorldCast(chara)
-    Game.world:heal(chara, 100)
+function spell:onWorldCast(user, target)
+    --Game.world:heal(target, 100)
+
+    local _, yellowhat_count = user:checkArmor("yellowhat")
+
+    local heal = user:getStat("magic") * (5 + yellowhat_count)
+
+    Game.world:heal(target, heal)
 end
 
 return spell

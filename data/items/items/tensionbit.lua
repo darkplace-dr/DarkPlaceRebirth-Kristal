@@ -47,7 +47,16 @@ function item:init()
     self.can_equip = {}
 
     -- Character reactions
-    self.reactions = {}
+    self.reactions = {
+        len = "How tense...",
+    }
+end
+
+function item:getDescription()
+    if Game:getFlag("tension_storage", false) then
+        return "Raises TP by 32%."
+    end
+    return self.description
 end
 
 return item

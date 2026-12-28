@@ -12,8 +12,7 @@ function character:init()
     self:setActor("ralsei")
 
     -- Display level (saved to the save file)
-    self.love = 1
-    self.level = self.love
+    self.level = 1
     -- Default title / class (saved to the save file)
     if Game.chapter == 1 then
         self.title = "Lonely Prince\nDark-World being.\nHas no subjects."
@@ -21,8 +20,10 @@ function character:init()
         self.title = "Dark Prince\nDark-World being.\nHas friends now."
     elseif Game.chapter == 3 then
         self.title = "Dark Prince\nDark-World being.\nHas friends."
-    else
+    elseif Game.chapter == 4 then
         self.title = "Dark Hero\nRecords and faces\nthe fate."
+    elseif Game.chapter >= 5 then
+        self.title = "Artemisia\nGoes well with tea."
     end
 
     -- Determines which character the soul comes from (higher number = higher priority)
@@ -44,66 +45,89 @@ function character:init()
     -- Spells
     self:addSpell("pacify")
     self:addSpell("heal_prayer")
+    if Game.chapter >= 5 then
+        self:addSpell("revivesong")
+    end
 
     -- Current health (saved to the save file)
-    if Game.chapter == 1 then
+    if Game:getConfig("partyStats") == 1 then
         self.health = 70
-    elseif Game.chapter == 2 then
+    elseif Game:getConfig("partyStats") == 2 then
         self.health = 100
-    elseif Game.chapter == 3 then
+    elseif Game:getConfig("partyStats") == 3 then
         self.health = 140
-    else
+    elseif Game:getConfig("partyStats") == 4 then
         self.health = 180
+    elseif Game:getConfig("partyStats") >= 5 then
+        self.health = 210
     end
 
     -- Base stats (saved to the save file)
-    if Game.chapter == 1 then
+    if Game:getConfig("partyStats") == 1 then
         self.stats = {
             health = 70,
             attack = 8,
             defense = 2,
             magic = 7,
         }
-    elseif Game.chapter == 2 then
+    elseif Game:getConfig("partyStats") == 2 then
         self.stats = {
             health = 100,
             attack = 10,
             defense = 2,
-            magic = 9,
+            magic = 9
         }
-    elseif Game.chapter == 3 then
+    elseif Game:getConfig("partyStats") == 3 then
         self.stats = {
             health = 140,
             attack = 12,
             defense = 2,
-            magic = 11,
+            magic = 11
         }
-    else
+    elseif Game:getConfig("partyStats") == 4 then
         self.stats = {
             health = 180,
             attack = 15,
             defense = 2,
-            magic = 14,
+            magic = 14
+        }
+    elseif Game:getConfig("partyStats") >= 5 then
+        self.stats = {
+            health = 210,
+            attack = 15,
+            defense = 2,
+            magic = 14
         }
     end
     -- Max stats from level-ups
-    if Game.chapter == 1 then
+    if Game:getConfig("partyStats") == 1 then
         self.max_stats = {
             health = 100,
         }
-    elseif Game.chapter == 2 then
+    elseif Game:getConfig("partyStats") == 2 then
         self.max_stats = {
             health = 140,
         }
-    elseif Game.chapter == 3 then
+    elseif Game:getConfig("partyStats") == 3 then
         self.max_stats = {
             health = 180,
+            attack = 14,
+            magic = 13
         }
-    else
+    elseif Game:getConfig("partyStats") == 4 then
         self.max_stats = {
             health = 210,
+            attack = 17,
+            magic = 16
+        }
+    elseif Game:getConfig("partyStats") >= 5 then
+        self.max_stats = {
+            health = 244,
+            attack = 17,
+            magic = 16
         }
     end
+
     -- For some reason, we emptied the max_stats table. This preserves that old behavior.
     self.max_stats = {}
 
@@ -124,10 +148,14 @@ function character:init()
         self:setWeapon("fiberscarf")
         self:setArmor(1, "amber_card")
         self:setArmor(2, "glowwrist")
-    elseif Game.chapter >= 4 then
+    elseif Game.chapter == 4 then
         self:setWeapon("flexscarf")
         self:setArmor(1, "gingerguard")
         self:setArmor(2, "glowwrist")
+    elseif Game.chapter >= 5 then
+        self:setWeapon("flexscarf")
+        self:setArmor(1, "gingerguard")
+        self:setArmor(2, "gingerguard")
     end
 
     -- Default light world equipment item IDs (saves current equipment)
@@ -144,10 +172,11 @@ function character:init()
     self.attack_box_color = { 0, 0.5, 0 }
     -- X-Action color (for the color of X-Action menu items) (defaults to the main color)
     self.xact_color = { 0.5, 1, 0.5 }
+
 	-- highlight color A
-    self.highlight_color = ColorUtils.hexToRGB("#B5E61DFF")
-		-- highlight color B
-    self.highlight_color_alt = ColorUtils.hexToRGB("#4A6ACAFF")
+    self.highlight_color = ColorUtils.hexToRGB("#B5E61D")
+	-- highlight color B
+    self.highlight_color_alt = ColorUtils.hexToRGB("#4A6ACA")
 
     self.icon_color = { 181 / 255, 230 / 255, 29 / 255 }
 
@@ -176,6 +205,19 @@ function character:init()
     -- Menu icon position offset (optional)
     self.menu_icon_offset = nil
 
+	-- Rhythm icon position offset (optional)
+	self.rhythm_icon_offset = 30
+	-- Note colors (optional)
+	self.note_colors = {
+		COLORS.green,
+		ColorUtils.hexToRGB("#B5E61D"),
+        COLORS.lime,
+        COLORS.green,
+        ColorUtils.hexToRGB("#B5E61D")
+    }
+	-- Rhythm Game instrument
+	self.rhythm_instrument = "vocals"
+
     -- Message shown on gameover (optional)
     self.gameover_message = {
         "This is not\nyour fate...!",
@@ -186,6 +228,27 @@ function character:init()
         "DARK",
         "MAGIC"
     }
+end
+
+function character:getFountainLevelStats(level)
+    local stats = {
+        health = 20 + (40 * level),
+        attack = 6 + (2 * level),
+        defense = 2,
+        magic = 5 + (2 * level)
+    }
+
+    if level == 1 then
+        stats.health = 70
+    elseif level == 4 or level == 5 then
+        if level == 5 then
+            stats.health = 210
+        end
+        stats.attack = 15
+        stats.magic = 14
+    end
+
+    return stats
 end
 
 function character:getTitle()
@@ -260,15 +323,6 @@ function character:drawPowerStat(index, x, y, menu)
             Draw.draw(icon, x + 90, y + 6, 0, 2, 2)
         end
         return true
-    end
-end
-
-function character:onLevelUpLVLib(level)
-    self:increaseStat("health", 5)
-    self:increaseStat("magic", 1)
-    if level % 2 == 0 then
-        self:increaseStat("defense", 1)
-        self:increaseStat("attack", 1)
     end
 end
 

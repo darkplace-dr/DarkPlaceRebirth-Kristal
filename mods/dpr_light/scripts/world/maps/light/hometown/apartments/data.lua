@@ -1,7 +1,7 @@
 return {
   version = "1.11",
   luaversion = "5.1",
-  tiledversion = "1.11.2",
+  tiledversion = "1.12.1",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -10,13 +10,27 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 7,
-  nextobjectid = 13,
+  nextobjectid = 17,
   properties = {
     ["border"] = "leaves",
     ["light"] = true,
-    ["music"] = "hometown"
+    ["music"] = "hometown",
+    ["no_shadows"] = true
   },
-  tilesets = {},
+  tilesets = {
+    {
+      name = "hometownobjects",
+      firstgid = 1,
+      filename = "../../../../tilesets/hometownobjects.tsx",
+      exportfilename = "../../../../tilesets/hometownobjects.lua"
+    },
+    {
+      name = "hometownshadowsobjects",
+      firstgid = 205,
+      filename = "../../../../tilesets/hometownshadowsobjects.tsx",
+      exportfilename = "../../../../tilesets/hometownshadowsobjects.lua"
+    }
+  },
   layers = {
     {
       type = "imagelayer",
@@ -58,6 +72,7 @@ return {
           width = 160,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -71,6 +86,7 @@ return {
           width = 40,
           height = 360,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -84,6 +100,7 @@ return {
           width = 40,
           height = 360,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -93,7 +110,7 @@ return {
       type = "objectgroup",
       draworder = "topdown",
       id = 4,
-      name = "objects",
+      name = "objects_party",
       class = "",
       visible = true,
       opacity = 1,
@@ -113,6 +130,7 @@ return {
           width = 160,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["facing"] = "down",
@@ -130,6 +148,7 @@ return {
           width = 44,
           height = 52,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["solid"] = true,
@@ -146,6 +165,7 @@ return {
           width = 44,
           height = 52,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["solid"] = true,
@@ -162,6 +182,7 @@ return {
           width = 42,
           height = 52,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["solid"] = true,
@@ -178,6 +199,7 @@ return {
           width = 42,
           height = 50,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["solid"] = true,
@@ -194,6 +216,7 @@ return {
           width = 42,
           height = 50,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["solid"] = true,
@@ -210,10 +233,34 @@ return {
           width = 40,
           height = 14,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["solid"] = true,
             ["text"] = "* (It's a saucer of milk.)"
+          }
+        },
+        {
+          id = 13,
+          name = "npc",
+          type = "",
+          shape = "point",
+          x = 280,
+          y = 200,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["actor"] = "colorguy",
+            ["talk"] = true,
+            ["talksprite"] = "talk",
+            ["text1_1"] = "* Look at those FLOWERS![wait:5] Aren't they so colorful and full of life?",
+            ["text1_2"] = "* Who would dare put them in trash cans??",
+            ["text2_1"] = "* My friends say I care too much about colors...",
+            ["text2_2"] = "* Well it's their PROBLEM if they want to be monochrome!",
+            ["text3_1"] = "* Keep your colors, kid.[wait:5]\n* You never know when you'll lose them."
           }
         }
       }
@@ -242,6 +289,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -251,7 +299,7 @@ return {
       type = "objectgroup",
       draworder = "topdown",
       id = 6,
-      name = "controllers",
+      name = "objects_overlay",
       class = "",
       visible = true,
       opacity = 1,
@@ -271,6 +319,21 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 16,
+          name = "hometowndaynight",
+          type = "",
+          shape = "point",
+          x = 160,
+          y = 0,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }

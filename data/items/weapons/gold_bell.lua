@@ -44,6 +44,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         ostarwalker = true,
+        len = true,
     }
 
     -- Character reactions
@@ -53,9 +54,21 @@ function item:init()
         noelle = "I prefer jingle bells...",
         ostarwalker = "The original                   bell",
         ceroba = "Hits with a jingle?",
-        jamm = "...You're kidding, right?"
+        jamm = {
+            jamm = "...You're kidding, right?",
+            calypso = "Don't ring it in me ear!"
+        },
+        calypso = "...Yer kidding, right?",
+        len = "*Ring*",
     }
 end
 
+function item:onEquip(character, replacement)
+    if character.id == "len" then
+        Assets.playSound("bell")
+    end
+
+    super.onEquip(self, character, replacement)
+end
 
 return item

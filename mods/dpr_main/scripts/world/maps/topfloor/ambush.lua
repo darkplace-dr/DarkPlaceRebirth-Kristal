@@ -1,7 +1,7 @@
 return {
   version = "1.11",
   luaversion = "5.1",
-  tiledversion = "1.11.2",
+  tiledversion = "1.12.1",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 9,
-  nextobjectid = 41,
+  nextobjectid = 44,
   properties = {
     ["border"] = "titan",
     ["music"] = "topfloor",
@@ -54,6 +54,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -153,6 +154,7 @@ return {
           width = 240,
           height = 120,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -166,6 +168,7 @@ return {
           width = 240,
           height = 120,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -179,6 +182,7 @@ return {
           width = 400,
           height = 240,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -192,6 +196,7 @@ return {
           width = 480,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -205,6 +210,7 @@ return {
           width = 480,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -235,6 +241,7 @@ return {
           width = 100,
           height = 120,
           rotation = 0,
+          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -249,6 +256,7 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
+          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -263,6 +271,7 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
+          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -277,6 +286,7 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
+          opacity = 1,
           gid = 41,
           visible = true,
           properties = {}
@@ -291,6 +301,7 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
+          opacity = 1,
           gid = 41,
           visible = true,
           properties = {}
@@ -305,6 +316,7 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
+          opacity = 1,
           gid = 41,
           visible = true,
           properties = {}
@@ -332,10 +344,11 @@ return {
           type = "",
           shape = "rectangle",
           x = 50,
-          y = 240,
+          y = 220,
           width = 100,
           height = 40,
           rotation = 0,
+          opacity = 1,
           gid = 42,
           visible = true,
           properties = {}
@@ -346,10 +359,11 @@ return {
           type = "",
           shape = "rectangle",
           x = 330,
-          y = 120,
+          y = 100,
           width = 100,
           height = 40,
           rotation = 0,
+          opacity = 1,
           gid = 42,
           visible = true,
           properties = {}
@@ -360,10 +374,11 @@ return {
           type = "",
           shape = "rectangle",
           x = 570,
-          y = 120,
+          y = 100,
           width = 100,
           height = 40,
           rotation = 0,
+          opacity = 1,
           gid = 42,
           visible = true,
           properties = {}
@@ -376,8 +391,9 @@ return {
           x = 50,
           y = 280,
           width = 100,
-          height = 40,
+          height = 60,
           rotation = 0,
+          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -390,8 +406,9 @@ return {
           x = 330,
           y = 160,
           width = 100,
-          height = 40,
+          height = 60,
           rotation = 0,
+          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -404,8 +421,9 @@ return {
           x = 570,
           y = 160,
           width = 100,
-          height = 40,
+          height = 60,
           rotation = 0,
+          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -416,10 +434,11 @@ return {
           type = "",
           shape = "rectangle",
           x = 450,
-          y = 360,
+          y = 340,
           width = 100,
           height = 40,
           rotation = 0,
+          opacity = 1,
           gid = 42,
           visible = true,
           properties = {}
@@ -432,8 +451,9 @@ return {
           x = 450,
           y = 480,
           width = 100,
-          height = 120,
+          height = 140,
           rotation = 0,
+          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -464,6 +484,7 @@ return {
           width = 60,
           height = 20,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -477,6 +498,7 @@ return {
           width = 60,
           height = 20,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -490,6 +512,7 @@ return {
           width = 60,
           height = 20,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -503,6 +526,7 @@ return {
           width = 40,
           height = 160,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["map"] = "topfloor/elevator",
@@ -519,6 +543,7 @@ return {
           width = 40,
           height = 80,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -532,6 +557,7 @@ return {
           width = 40,
           height = 80,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["map"] = "topfloor/corridor1",
@@ -548,6 +574,7 @@ return {
           width = 140,
           height = 160,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -561,6 +588,7 @@ return {
           width = 140,
           height = 80,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -574,6 +602,7 @@ return {
           width = 140,
           height = 80,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -587,6 +616,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -600,6 +630,7 @@ return {
           width = 40,
           height = 80,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["default_state"] = true
@@ -615,6 +646,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["actor"] = "voidspawn",
@@ -637,6 +669,7 @@ return {
           width = 40,
           height = 160,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["cutscene"] = "topfloor.ambush",
@@ -669,6 +702,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -682,6 +716,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -695,6 +730,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -708,6 +744,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }

@@ -1,6 +1,9 @@
---- The class that all Battle bullets in Kristal originate from. \
---- Generic bullets can be spawned into a wave with `Wave:spawnBullet(texture, x, y)` \
---- Files in `scripts/battle/bullets` will also be loaded as bullets and should Extend this class. 
+--- The class that all Battle bullets in Kristal originate from.
+---
+--- Generic bullets can be spawned into a wave with `Wave:spawnBullet(texture, x, y)`
+---
+--- Files in `scripts/battle/bullets` will also be loaded as bullets and should Extend this class.
+---
 --- Extension bullets can be spawned into a wave with `Wave:spawnBullet(id, ...)` - their `id` defaults to their filepath, starting from `scripts/battle/bullets`. Additional arguments `...` are passed into the bullet type's init function.
 ---
 ---@class Bullet : Object
@@ -15,7 +18,7 @@
 ---@field time_bonus        number
 ---
 ---@field damage            number
----@field inv_timer         number
+---@field inv_frames        number
 ---@field destroy_on_hit    boolean
 ---
 ---@field grazed            boolean
@@ -55,8 +58,8 @@ function Bullet:init(x, y, texture)
 
     -- Damage given to the player when hit by this bullet (Defaults to 5x the attacker's attack stat)
     self.damage = nil
-    -- Invulnerability timer to apply to the player when hit by this bullet
-    self.inv_timer = Game:getConfig("defaultInvulnTime") / 30
+    -- Invulnerability frames to apply to the player when hit by this bullet
+    self.inv_frames = Game:getDefaultInvulnFrames()
     -- Whether this bullet gets removed on collision with the player (Defaults to `true`)
     self.destroy_on_hit = true
 
@@ -86,7 +89,8 @@ function Bullet:getDamage()
     return self.damage or (self.attacker and self.attacker.attack * 5) or 0
 end
 
---- *(Override)* Whether this bullet should swoon the battler if they are downed by it. \
+--- *(Override)* Whether this bullet should swoon the battler if they are downed by it.
+---
 --- Defaults to `false`.
 ---@param damage number # The amount of damage the bullet will deal
 ---@param target PartyBattler|"ANY"|"ALL"|number # The target of the bullet
@@ -96,13 +100,32 @@ function Bullet:shouldSwoon(damage, target, soul)
     return false
 end
 
---- Get the invulnerability time that will be applied to the soul upon this bullet hitting it.
----@return number
+--- Get the invulnerability time (in seconds) that will be applied to the soul upon this bullet hitting it.
+---@return number?
+---@deprecated Override `Bullet:getInvulnFrames()` instead, as invulnerability time is now calculated in frames rather than seconds.
 function Bullet:getInvulnTime()
+    -- DEPRECATED in 0.11.0
+    ---@diagnostic disable-next-line: undefined-field
     return self.inv_timer
 end
 
---- *(Override)* Called when the bullet hits the player's soul without invulnerability frames. \
+--- Get the invulnerability frames that will be applied to the soul upon this bullet hitting it.
+---@return number frames # The length of invulnerability frames from this bullet.
+function Bullet:getInvulnFrames()
+    -- DEPRECATED in 0.11.0
+    ---@diagnostic disable-next-line: deprecated
+    local deprecated_time = self:getInvulnTime()
+
+    if deprecated_time ~= nil then
+        Logging.warnNotify("Deprecated use of \"inv_time\" or \"getInvulnTime\". Use \"inv_frames\" or \"getInvulnFrames\" instead.")
+        return deprecated_time * 30
+    end
+
+    return self.inv_frames
+end
+
+--- *(Override)* Called when the bullet hits the player's soul without invulnerability frames.
+---
 --- Not calling `super.onDamage()` here will stop the normal damage logic from occurring.
 ---@param soul Soul
 ---@return table<PartyBattler> battlers_hit
@@ -111,8 +134,19 @@ function Bullet:onDamage(soul)
     if damage > 0 then
         local target = self:getTarget()
         local battlers = Game.battle:hurt(damage, false, target, self:shouldSwoon(damage, target, soul))
-        soul.inv_timer = self:getInvulnTime()
+
+        local inv_frames = self:getInvulnFrames()
+
+        -- TODO: Option to disable Invuln Bonus accuracy?
+        -- Equipment invulnerability bonuses are only applied for single-target damage as of Chapter 5
+        if target ~= "ALL" then
+            inv_frames = Game:applyInvulnBonuses(inv_frames)
+        end
+
+        Game:setInvulnFrames(inv_frames)
+
         soul:onDamage(self, damage)
+
         return battlers
     end
     return {}
@@ -121,7 +155,7 @@ end
 --- *(Override)* Called when the bullet collides with the player's soul, before invulnerability checks.
 ---@param soul Soul
 function Bullet:onCollide(soul)
-    if soul.inv_timer == 0 then
+    if not Game:hasInvulnerability() then
         self:onDamage(soul)
     end
 
@@ -133,7 +167,7 @@ end
 ---@param wave Wave
 function Bullet:onWaveSpawn(wave) end
 
----@param texture?      string|love.Image   The new texture or path to the texture to set on the sprite (Removes the bullet's sprite if undefined) 
+---@param texture?      string|love.Image   The new texture or path to the texture to set on the sprite (Removes the bullet's sprite if undefined)
 ---@param speed?        number              The time between frames of the sprite, in seconds (Defaults to 1/30th second)
 ---@param loop?         boolean             Whether the sprite should continuously loop. (Defaults to `true`)
 ---@param on_finished?  fun(Sprite)         A function that is called when the animation finishes.

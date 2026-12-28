@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "A square charm that increases\ndropped money by 5%"
+	-- Fusion description
+	self.fusion_description = "$ Gained +5%"
 
     -- Default shop price (sell price is halved)
     self.price = 200
@@ -51,13 +53,19 @@ function item:init()
         noelle = "It goes with my watch!",
         dess = "chaching",
         jamm = "(Did they max it out...?)",
+        calypso = "(This be a lot o' power...)",
         noel = "How do I use one of these?",
         ceroba = "Wasn't this amber??",
+        len = "Powerful. but... not so useful.",
     }
 end
 
-function item:applyMoneyBonus(gold)
-    return gold * 1.05
+function item:calculateBattleMoney(money, base_money, num_equipped)
+    return money * (1 + (0.05 * num_equipped))
+end
+
+function item:calculateBattleMoneyPriority()
+    return 0.3
 end
 
 return item

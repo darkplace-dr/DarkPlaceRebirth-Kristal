@@ -44,6 +44,7 @@ function item:init()
     self.can_equip = {
         brenda = true,
 		pauling = true,
+        len = true,
     }
 
     -- Character reactions
@@ -55,7 +56,9 @@ function item:init()
 		dess = "so retro",
         brenda = "Let's-a go!",
 		jamm = "Never thought I'd see one of these again...",
-        ceroba = "It's looking quite familiar..."
+        calypso = "This be... a game controller?",
+        ceroba = "It's looking quite familiar...",
+        len = "*triggers the safety*",
     }
 end
 

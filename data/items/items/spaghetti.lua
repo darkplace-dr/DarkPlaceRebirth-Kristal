@@ -19,19 +19,20 @@ function item:init()
     self.description = "A plate of spaghetti. It smells terrible. Maybe someone will like it?"
 
     -- Amount this item heals for specific characters
-	-- !! This item is specifically for Jamm. Please don't raise your number too much. !!
+	-- !! This item is specifically for Jamm. Please don't raise your number too much. !!   -- what
     self.heal_amounts = {
         ["kris"] = 0,
         ["susie"] = 0,
         ["ralsei"] = 0,
         ["noelle"] = 0,
-        ["YOU"] = 0,
         ["dess"] = 0,
         ["brenda"] = 0,
 		["jamm"] = 0,
 		["mario"] = 999,
         ["pauling"] = 0,
         ["ceroba"] = 0,
+        ["calypso"] = 0,
+        ["len"] = -1,
 	}
 
     -- Default shop price (sell price is halved)
@@ -54,8 +55,10 @@ function item:init()
 		dess = "who taught that guy how to cook?",
 		jamm = "I finally understand Gordon Ramsay...",
         ["jamm+marcy"] = "You don't like it either, do you? It's okay!",
+        calypso = "I thought it couldn't get worse...",
 		mario = "That's-a so nice!",
-        ceroba = "What's this even made from?!"
+        ceroba = "What's this even made from?!",
+        len = "Ew, Ew, Ew, Ewww.",
 	}
 end
 
@@ -64,7 +67,9 @@ end
 function item:onBattleUse(user, target)
 	if target.chara.id == "mario" then
 		target:heal(999)
-	else
+    elseif target.id == "len" then
+        target:hurt(1)
+    else
 		target:hurt(999)
 	end
 end

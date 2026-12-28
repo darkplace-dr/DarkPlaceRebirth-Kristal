@@ -11,11 +11,7 @@ function Pebblin:init()
     self.attack = 3
     self.defense = 5
     self.money = 15
-    if Game.world.map.id == "grey_cliffside/cliffside_right_3" then
-        self.experience = 10
-    else
-        self.experience = 3
-    end
+    self.experience = 0
 
     self.killable = true
 

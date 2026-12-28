@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "For those whose dreams are nightmares."
+	-- Fusion description
+	self.fusion_description = "Fun"
 
     -- Default shop price (sell price is halved)
     self.price = 800
@@ -43,11 +45,14 @@ function item:init()
     self.bonus_icon = "ui/menu/icon/smile"
 
     -- Equippable characters (default true for armors, false for weapons)
-    self.can_equip = {}
+    self.can_equip = {
+        noel = false,
+    }
 
     -- Character reactions
     self.reactions = {
-
+        noel = "I have no dreams.",
+        len = "Personally, I like dreams and nightmares equally... altough I prefer dreams.",
     }
 end
 

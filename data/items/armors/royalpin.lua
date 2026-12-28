@@ -17,6 +17,8 @@ function item:init()
     self.shop = "Luxurious\nbrooch."
     -- Menu description
     self.description = "A brooch engraved with Queen's face.\nCareful of the sharp part."
+	-- Fusion description
+	self.fusion_description = "Defense+"
 
     -- Default shop price (sell price is halved)
     self.price = 1000
@@ -51,8 +53,10 @@ function item:init()
         noelle = "Queen... gave this to me.",
         dess = "I'm Wing Desster, the royal scientist!",
         jamm = "Not that I'm a part of her fan club, but...",
+        calypso = "Only since it be defensive...",
         noel = "Ow! MOTHERFU-",
         ceroba = "\"Royal\", huh?",
+        len = "(Carefull... carefull... ok, there.)",
     }
 end
 

@@ -1,11 +1,12 @@
---- The cutscene class for cutscenes playing in the world, their scripts should be located in `scripts/world/cutscenes`. \
+--- The cutscene class for cutscenes playing in the world, their scripts should be located in `scripts/world/cutscenes`.
+---
 --- These cutscene scripts will receive a WorldCutscene as their first argument.
 ---
 ---@class WorldCutscene : Cutscene
 ---
 ---@field textbox           Textbox     The current Textbox object, if it is active.
----@field textbox_actor     Actor       The current speaker in the cutscene. 
----@field textbox_speaker   ActorSprite The ActorSprite of the current speaker.  
+---@field textbox_actor     Actor       The current speaker in the cutscene.
+---@field textbox_speaker   ActorSprite The ActorSprite of the current speaker.
 ---@field textbox_top       boolean     Whether the textbox should display at the top of the screen instead of the bottom.
 ---
 ---@field choicebox Choicebox   The current choicer object, if it is active.
@@ -106,7 +107,7 @@ end
 
 --- Gets a specific event present in the current map.
 ---@param id string|number  The unique numerical id of an event OR the text id of an event type to get the first instance of.
----@return Event event The event instance, or `nil` if it was not found. 
+---@return Event event The event instance, or `nil` if it was not found.
 function WorldCutscene:getEvent(id)
     return self.world.map:getEvent(id)
 end
@@ -126,14 +127,19 @@ function WorldCutscene:getMarker(name)
     return self.world.map:getMarker(name)
 end
 
---- Unlocks the player's movement. \
---- Happens automatically at the end of cutscenes.
+--- Unlocks the player's movement.
+---
+--- This function is deprecated, and will be removed in the future. See [this page](https://kristal.cc/wiki/cutscenes#cutscene-abuse) for information on what to do in certain situations instead.
+---@deprecated
 function WorldCutscene:enableMovement()
+    Kristal.markDeprecated(2, "WorldCutscene:enableMovement", "method", "noreplacement")
     Game.lock_movement = false
 end
 
---- Locks the player's movement. \
---- Happens automatically at the start of cutscenes.
+--- Locks the player's movement, if not already locked.
+---
+--- This function is deprecated, and will be removed in the future. See [this page](https://kristal.cc/wiki/cutscenes#cutscene-abuse) for information on what to do in certain situations instead.
+---@deprecated
 function WorldCutscene:disableMovement()
     Game.lock_movement = true
 end
@@ -174,8 +180,9 @@ function WorldCutscene:alignFollowers(facing, x, y, dist)
     self.world.player:alignFollowers(facing, x, y, dist)
 end
 
---- Adds all followers' current positions to their movement history. \
---- If followers are added or moved by the cutscene, call this at the end to prevent them from warping. 
+--- Adds all followers' current positions to their movement history.
+---
+--- If followers are added or moved by the cutscene, call this at the end to prevent them from warping.
 function WorldCutscene:interpolateFollowers()
     self.world.player:interpolateFollowers()
 end
@@ -200,7 +207,7 @@ end
 
 --- Makes a character look in a specific direction.
 ---@param chara?    Character|string    The Character or id of the character that should face down. (Defaults to the player)
----@param dir?      string              The direction the character should face. Must be either "up", "dowm", "left", or "right". (Defaults to "down")
+---@param dir?      string              The direction the character should face. Must be either "up", "down", "left", or "right". (Defaults to "down")
 function WorldCutscene:look(chara, dir)
     if not dir then
         ---@diagnostic disable-next-line: cast-local-type
@@ -309,7 +316,7 @@ function WorldCutscene:setSprite(chara, sprite, speed)
     end
 end
 
---- Sets the animation of a particular character. 
+--- Sets the animation of a particular character.
 ---@param chara string|Character        The Character or character id to change the animation of.
 ---@param anim? string                  The name of the animation to be set.
 ---@return fun() : boolean finished A function that returns `true` once the animation has finished.
@@ -472,15 +479,15 @@ end
 --- Creates an alert bubble above a character.
 ---@param chara     string|Character    The character or character id to trigger an alert bubble for.
 ---@param ...       unknown             Arguments to be passed to Character:alert().
+---@return fun()    finished            A function that returns `true` once the alert icon has disappeared.
 ---@return Sprite   alert_icon          The result alert icon created above the character's head.
----@return fun()    finished            A function that returns `true` once the alert icon has disappeared. \
 ---@see Character.alert for details on the arguments to pass to this function.
 function WorldCutscene:alert(chara, ...)
     if type(chara) == "string" then
         chara = self:getCharacter(chara)
     end
     local function waitForAlertRemoval() return chara.alert_icon == nil or chara.alert_timer == 0 end
-    return chara:alert(...), waitForAlertRemoval
+    return waitForAlertRemoval, chara:alert(...)
 end
 
 --- Detaches the camera from the player character.
@@ -625,7 +632,7 @@ end
 ---@overload fun(self: WorldCutscene, map: string, ...: any) : finished: fun(): boolean
 ---@param ... any   Additional arguments that will be passed into World:loadMap()
 ---@see World.loadMap for the arguments to pass into World:loadMap().
----@return fun() : boolean finished A function that returns true once the map transition has finished. \
+---@return fun() : boolean finished A function that returns true once the map transition has finished.
 function WorldCutscene:mapTransition(...)
     self.world:mapTransition(...)
     return function() return self.world.state ~= "FADING" end
@@ -697,7 +704,7 @@ end
 
 -- DOC Note: WorldCutscene:text() is a chunky function (for good reason) but
 -- there's two optional properties - "functions" and "reactions", that are
--- woefully large (and honestly i just copied and tweaked the GitHub wiki 
+-- woefully large (and honestly i just copied and tweaked the GitHub wiki
 -- descriptions) and they don't just appear here (see BattleCutscene:text())
 -- we could do with somewhere dedicated to these two because it REALLY feels like
 -- they aren't done justice here. Seeing their relation with text - it'd be nice
@@ -705,7 +712,9 @@ end
 -- up in these functions.
 
 local function waitForTextbox(self) return not self.textbox or self.textbox:isDone() end
---- Creates a new textbox and starts typing the given `text` into it. \
+
+--- Creates a new textbox and starts typing the given `text` into it.
+---
 --- Will pause the cutscene until the textbox is closed, unless otherwise specified via `options`.
 ---@overload fun(self: WorldCutscene, text: string|string[], options: table?) : (finished:(fun():boolean), textbox: Textbox?)
 ---@overload fun(self: WorldCutscene, text: string|string[], portrait: string?, options: table?) : (finished:(fun():boolean), textbox: Textbox?)
@@ -713,7 +722,7 @@ local function waitForTextbox(self) return not self.textbox or self.textbox:isDo
 ---@param portrait string?                  The name of the character portrait to use for this textbox.
 ---@param actor    Character|Actor|string?  The Character/Actor to be used for voice bytes and portraits, overriding the active cutscene speaker.
 ---@param options  table?                   A table definining additional properties to control the textbox.
----|"talk"      # If a `Character` instance is attached to the textbox, whether they should use their talk sprite in world. 
+---|"talk"      # If a `Character` instance is attached to the textbox, whether they should use their talk sprite in world.
 ---|"top"       # Override for the default textbox position, defining whether the textbox should appear at the top of the screen.
 ---|"x"         # The x-offset of the dialgoue portrait.
 ---|"y"         # The y-offset of the dialogue portrait.
@@ -758,6 +767,9 @@ function WorldCutscene:text(text, portrait, actor, options)
     local speaker = self.textbox_speaker
     if not speaker and isClass(actor) and actor:includes(Character) then
         speaker = actor.sprite
+    end
+    if (actor ~= nil and self.textbox_actor ~= nil) and self.textbox_actor.id ~= (isClass(actor) and actor.id or actor) then
+        speaker = nil
     end
 
     if options["talk"] ~= false then
@@ -858,7 +870,7 @@ local function waitForChoicer(self) return self.choicebox.done, self.choicebox.s
 ---|"highlight" # The color to highlight the selected choice in, or a table of colors to highlight different choices in when selected. (Defaults to `COLORS.yellow`)
 ---|"wait"      # Whether the cutscene should automatically suspend itself until the player makes their choice. (Defaults to `true`)
 ---@return number|function selected The index of the selected item if the cutscene has been set to wait for the choicer, otherwise a boolean that states whether the player has made their choice.
----@return Choicebox? choicer The choicebox object for this choicer. Only returned if wait is `false`. 
+---@return Choicebox? choicer The choicebox object for this choicer. Only returned if wait is `false`.
 function WorldCutscene:choicer(choices, options)
     self:closeText()
 
@@ -903,7 +915,7 @@ local function waitForTextChoicer(self) return not self.textchoicebox or self.te
 ---@param portrait? string?                  The name of the character portrait to use for this textbox.
 ---@param actor?    Character|Actor|string?  The Character/Actor to be used for voice bytes and portraits, overriding the active cutscene speaker.
 ---@param options?  table                       A table definining additional properties to control the textbox.
----|"talk"      # If a `Character` instance is attached to the textbox, whether they should use their talk sprite in world. 
+---|"talk"      # If a `Character` instance is attached to the textbox, whether they should use their talk sprite in world.
 ---|"top"       # Override for the default textbox position, defining whether the textbox should appear at the top of the screen.
 ---|"x"         # The x-offset of the dialgoue portrait.
 ---|"y"         # The y-offset of the dialogue portrait.
@@ -1016,7 +1028,8 @@ function WorldCutscene:textChoicer(text, choices, portrait, actor, options)
     end
 end
 
---- Starts an encounter within the current cutscene. \
+--- Starts an encounter within the current cutscene.
+---
 --- The cutscene will resume at the end of the encounter, once the transition out from battle is complete.
 ---@param encounter     Encounter|string    The encounter id or instance to use for this battle.
 ---@param transition?   boolean|string      Whether to start in the transition state (Defaults to `true`). As a string, represents the state to start the battle in.

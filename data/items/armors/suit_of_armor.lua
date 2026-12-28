@@ -43,6 +43,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
 		noelle = false,
+        calypso = false,
 	}
 
     -- Character reactions
@@ -51,10 +52,31 @@ function item:init()
         ralsei = "*huff* Now I'm protected! *puff*",
         noelle = "No way can I wear that!",
         brenda = "Y'know I wore a suit of armor before, actually.",
-	    jamm = "No different than the Halloween I went as a knight.",
+	    jamm = {
+            jamm = "No different than the Halloween I went as a knight.",
+            calypso = "M-Maybe you can be... N-nevermind..."
+        },
+        calypso = "Aye, I need to be flexible...",
         noel = "I totally get it now.",
-        ceroba = "(I don't remember assigning for the royal guard.)"
+        ceroba = "(I don't remember assigning for the Royal Guard.)",
+        len = "This is... heavy.",
     }
+end
+
+function item:onEquip(character, replacement)
+    if character.id == "len" then
+        character:increaseStat("attack", -5)
+    end
+
+    return true
+end
+
+function item:onUnequip(character, replacement)
+    if character.id == "len" then
+        character:increaseStat("attack", 5)
+    end
+
+    return true
 end
 
 return item

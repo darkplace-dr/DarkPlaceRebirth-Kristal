@@ -55,8 +55,10 @@ function item:init()
         },
         noelle = "Mints? I love mints!",
 		dess = "jesser we have to cook methm",
-        jamm = "And we used it here, why?",
+        jamm = "Minty...",
+        calypso = "It be a cold taste...",
         ceroba = "Mints are alright, I suppose.",
+        len = "Finally taking my pills.",
     }
 end
 
@@ -72,7 +74,7 @@ function item:onBattleUse(user, target)
     else
         heal_amount = math.ceil(target.chara:getStat("health") / 2)
     end
-    target:heal(Game.battle:applyHealBonuses(heal_amount, user.chara))
+    target:heal(Game.battle:applyHealBonuses(heal_amount, user.chara, target.chara))
 end
 
 return item

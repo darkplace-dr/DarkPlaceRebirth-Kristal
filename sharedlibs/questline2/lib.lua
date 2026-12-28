@@ -39,7 +39,20 @@ function lib:initQuests()
     end
 end
 
+local function isPlatformTransitioning()
+    return Featherfall
+        and Featherfall.isTransitioning
+        and Featherfall:isTransitioning()
+end
+
+local function isPlatformingActive()
+    return Featherfall
+        and Featherfall.isPlatformModeActive
+        and Featherfall:isPlatformModeActive()
+end
+
 function lib:onKeyPressed(key)
+	if isPlatformTransitioning() or isPlatformingActive() then return end
     if Game.world and Game.world.state == "GAMEPLAY" and Input.is("quest", key) and not Game.battle and not Game.shop then
 		Game.world:openMenu(QuestMenu())
 	end

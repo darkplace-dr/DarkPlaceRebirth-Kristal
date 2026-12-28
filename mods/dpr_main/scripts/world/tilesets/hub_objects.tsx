@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.11" tiledversion="1.12.1" name="hub_objects" tilewidth="130" tileheight="120" tilecount="15" columns="0">
+<tileset version="1.11" tiledversion="1.12.1" name="hub_objects" tilewidth="130" tileheight="120" tilecount="16" columns="0">
  <editorsettings>
   <export target="hub_objects.lua" format="lua"/>
  </editorsettings>
@@ -62,5 +62,8 @@
  </tile>
  <tile id="17">
   <image source="../../../assets/sprites/world/maps/hub/warphub_door_edge.png" width="80" height="60"/>
+ </tile>
+ <tile id="18">
+  <image source="../../../assets/sprites/world/maps/hub/maliusworkbench.png" width="39" height="27"/>
  </tile>
 </tileset>

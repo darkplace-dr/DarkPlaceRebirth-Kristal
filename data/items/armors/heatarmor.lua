@@ -46,6 +46,7 @@ function item:init()
     -- Character reactions
     self.reactions = {
 		jamm = "Toasty...",
+        calypso = "Where be this on me voyages?",
 		mario = {
 			mario = "But I can just use a fire flower.",
             noel = "do it bitch.",
@@ -53,7 +54,8 @@ function item:init()
 		},
         noel = "A heated blanket would do a better job.",
         dess = "i remember you're firegraves",
-        ceroba = "Warm and... Not really cozy."
+        ceroba = "Warm and... Not really cozy.",
+        len = "Finally! it was really chilly in here.",
     }
 end
 

@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 11,
-  nextobjectid = 57,
+  nextobjectid = 67,
   properties = {
     ["music"] = "mainhub"
   },
@@ -117,10 +117,10 @@ return {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 109, 110, 111, 0, 0, 109, 110, 111, 0, 0, 109, 110, 111, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 126, 127, 128, 0, 0, 126, 127, 128, 0, 0, 126, 127, 128, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 143, 144, 145, 0, 0, 143, 144, 145, 0, 0, 143, 144, 145, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 160, 161, 162, 0, 0, 160, 161, 162, 0, 0, 160, 161, 162, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 109, 110, 111, 0, 0, 109, 110, 111, 0, 0, 109, 110, 111, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 126, 127, 128, 0, 0, 126, 127, 128, 0, 0, 126, 127, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 143, 144, 145, 0, 0, 143, 144, 145, 0, 0, 143, 144, 145, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 160, 161, 162, 0, 0, 160, 161, 162, 0, 0, 160, 161, 162, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -243,20 +243,6 @@ return {
       parallaxy = 1,
       properties = {},
       objects = {
-        {
-          id = 2,
-          name = "",
-          type = "",
-          shape = "rectangle",
-          x = 192,
-          y = 760,
-          width = 856,
-          height = 200,
-          rotation = 0,
-          opacity = 1,
-          visible = true,
-          properties = {}
-        },
         {
           id = 3,
           name = "",
@@ -426,6 +412,48 @@ return {
           properties = {
             ["flagcheck"] = "!arlee_quest"
           }
+        },
+        {
+          id = 59,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 200,
+          y = 760,
+          width = 680,
+          height = 200,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 60,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 880,
+          y = 760,
+          width = 80,
+          height = 160,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 61,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 960,
+          y = 760,
+          width = 80,
+          height = 200,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
         }
       }
     },
@@ -443,22 +471,6 @@ return {
       parallaxy = 1,
       properties = {},
       objects = {
-        {
-          id = 41,
-          name = "sprite",
-          type = "",
-          shape = "rectangle",
-          x = 269,
-          y = 880,
-          width = 102,
-          height = 80,
-          rotation = 0,
-          opacity = 1,
-          visible = true,
-          properties = {
-            ["texture"] = "world/maps/floor2/door_spamgolor"
-          }
-        },
         {
           id = 43,
           name = "",
@@ -486,6 +498,21 @@ return {
           rotation = 0,
           opacity = 1,
           gid = 175,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 58,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 820,
+          y = 960,
+          width = 165,
+          height = 162,
+          rotation = 0,
+          opacity = 1,
+          gid = 189,
           visible = true,
           properties = {}
         }
@@ -520,22 +547,6 @@ return {
           properties = {
             ["map"] = "floor2/main_1",
             ["marker"] = "entry_apartments_right"
-          }
-        },
-        {
-          id = 42,
-          name = "interactable",
-          type = "",
-          shape = "rectangle",
-          x = 269,
-          y = 944,
-          width = 102,
-          height = 16,
-          rotation = 0,
-          opacity = 1,
-          visible = true,
-          properties = {
-            ["cutscene"] = "floor2.spamgolor"
           }
         },
         {
@@ -574,21 +585,20 @@ return {
           }
         },
         {
-          id = 56,
-          name = "npc",
+          id = 66,
+          name = "transition",
           type = "",
-          shape = "point",
-          x = 1000.33,
-          y = 977.333,
-          width = 0,
-          height = 0,
+          shape = "rectangle",
+          x = 883.333,
+          y = 916.333,
+          width = 74,
+          height = 40,
           rotation = 0,
           opacity = 1,
           visible = true,
           properties = {
-            ["actor"] = "zenore",
-            ["cutscene"] = "apartments/zenore.room",
-            ["facing"] = "down"
+            ["map"] = "floor2/apartments/zenore",
+            ["marker"] = "spawn"
           }
         }
       }
@@ -665,7 +675,7 @@ return {
         },
         {
           id = 31,
-          name = "",
+          name = "zenore",
           type = "",
           shape = "point",
           x = 920,

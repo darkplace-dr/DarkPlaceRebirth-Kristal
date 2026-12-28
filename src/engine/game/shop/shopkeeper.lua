@@ -1,4 +1,5 @@
---- An object that controls the visual representation of a Shopkeeper in a shop. \
+--- An object that controls the visual representation of a Shopkeeper in a shop.
+---
 --- The values for this object should be edited from within a Shop type as Shopkeepers do not have their own files.
 ---
 ---@class Shopkeeper : Object
@@ -28,7 +29,7 @@ function Shopkeeper:getActor()
     return self.actor or (self.sprite and self.sprite.actor)
 end
 
----@param actor Actor|string 
+---@param actor Actor|string
 ---@return Sprite
 function Shopkeeper:setActor(actor)
     if type(actor) == "string" then

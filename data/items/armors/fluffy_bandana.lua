@@ -16,7 +16,7 @@ function item:init()
     -- Shop description
     self.shop = "Abandoned\nscarf"
     -- Menu description
-    self.description = "A bandana made of fluff"
+    self.description = "A bandana made of comfortable fluff."
 
     -- Default shop price (sell price is halved)
     self.price = 300
@@ -45,16 +45,62 @@ function item:init()
 
     -- Character reactions
     self.reactions = {
-        susie = "Its red, nice.",
-        ralsei = "Do i look good on red?",
+        susie = "Pretty comfy, I guess.",
+        ralsei = "Do I look good on red?",
         noelle = "It's like a comfy bed!",
         dess = "Yummy red",
-        jamm = "How do i even put this on?",
+        jamm = "How do I even put this on?",
+        calypso = "It be very fluffy...",
         brenda = "Its soo red!",
-        mario = "Lets a go!",
+        mario = "Lets-a-go!",
         noel = "This isn't stolen ... right?",
         ceroba = "Red's nice...",
+        len = "Fluffy, and somehow comforting.",
     }
+end
+
+---@param character PartyMember
+function item:onEquip(character, replacement)
+    if character.id == "len" then
+        local resolution = Game:getFlag("ken_quest_resolution")
+        if resolution == 3 then
+            Game:setFlag("ken_quest_gaveBandana", false)
+        end
+    end
+
+    return true
+end
+
+---@param character Character
+function item:onUnequip(character, replacement)
+    if character.id == "len" then
+        local resolution = Game:getFlag("ken_quest_resolution")
+        if resolution == 3 then
+            return false
+        end
+    end
+
+    return true
+end
+
+function item:getReaction(user_id, reactor_id, miniparty)
+    if reactor_id == "len" then
+        local resolution = Game:getFlag("ken_quest_resolution")
+        if resolution == 3 then
+            return "I think it'll be safer with me..."
+        end
+    end
+end
+
+function item:onPedestalSelect()
+    return not Game:getQuest("delivering_a_bandana"):isCompleted()
+end
+
+---@param cutscene WorldCutscene
+function item:onPedestalUse(cutscene)
+    Game.inventory:removeItem(self)
+    Game:getQuest("delivering_a_bandana"):addProgress(1)
+    cutscene:text("* ([color:yellow]" .. self:getName() .. "[color:reset] has been delivered correctly.)")
 end
 
 return item

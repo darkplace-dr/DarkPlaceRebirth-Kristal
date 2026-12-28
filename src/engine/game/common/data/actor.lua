@@ -1,4 +1,13 @@
---- Actors are a type of data class that represent the visuals of a character - anything that is some type of character, be it the player, an NPC, or an enemy in battle, it will require an actor. \
+--- Actors are a type of data class that represent the visuals of a character - anything that is some type of character, be it the player, an NPC, or an enemy in battle, it will require an actor.
+---
+--- Actors are NOT objects! You cannot spawn an actor, it is *only* data.
+--- If you would like to spawn an actor's sprite, use [`ActorSprite`](lua://ActorSprite) instead.love.filesystem.getAppdataDirectory
+---
+--- Most of the time, though, you'll want to instead create:
+--- - A [`Character`](lua://Character), which is a generic character for cutscenes.
+--- - A [`Follower`](lua://Follower), which is a character that follows the player around in the overworld.
+--- - An [`NPC`](lua://NPC), which is a character that can be interacted with in the overworld.
+---
 --- As a data class, actors are stored in `scripts/data/actors/`, and extend this class. Their filepath starting from here becomes their id, unless an id is specified as an argument to `Class()`.
 ---@class Actor : Class
 ---@overload fun(...) : Actor
@@ -76,6 +85,12 @@ function Actor:init()
 
     -- Table of sprite offsets (indexed by sprite name)
     self.offsets = {}
+
+    -- The x and y offsets of the "target" sprite
+    self.target_offset = { 0, 0 }
+
+    -- The x and y offsets of the ReviveSong spotlight
+    self.spotlight_offset = { 0, 0 }
 
     self.walk_anim_speed = 1
 end
@@ -166,9 +181,20 @@ function Actor:getAnimation(anim) return self.animations[anim] end
 function Actor:getMirrorSprites() return self.mirror_sprites end
 function Actor:getMirrorSprite(sprite) return self:getMirrorSprites()[sprite] end
 
+function Actor:getEveningShadowSprites() return self.evening_shadow_sprites end
+function Actor:getEveningShadowSprite(sprite) return self:getEveningShadowSprites()[sprite] end
+
+function Actor:getEveningFloorShadowSprites() return self.evening_shadow_floor_sprites end
+function Actor:getEveningFloorShadowSprite(sprite) return self:getEveningFloorShadowSprites()[sprite] end
+
 function Actor:hasOffset(sprite) return self.offsets[sprite] ~= nil end
 function Actor:getOffset(sprite) return unpack(self.offsets[sprite] or { 0, 0 }) end
 function Actor:onTextSound(node, state) end
+
+function Actor:getTargetSpriteOffset() return unpack(self.target_offset) end
+function Actor:getReviveSongSpotlightOffset() return unpack(self.spotlight_offset) end
+
+function Actor:canBlush() return self.can_blush end
 
 -- Misc Functions
 function Actor:createSprite()

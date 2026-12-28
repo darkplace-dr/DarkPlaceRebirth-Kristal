@@ -17,6 +17,8 @@ function item:init()
     self.shop = "Gamble\nafter battle"
     -- Menu description
     self.description = "A unique casino-styled card.\nTurns every battle into a gamble."
+	-- Fusion description
+	self.fusion_description = "$ Gained +/-???%"
 
     -- Default shop price (sell price is halved)
     self.price = 100
@@ -52,7 +54,9 @@ function item:init()
         dess = "aw dang it",
         jamm = "No stranger to this.",
         ["jamm+marcy"] = "I gamble in moderation, Marcy.",
-        ceroba = "Gambling is bad, children." -- but she'll do it anyway lol
+        calypso = "I take risks in me life anyway.",
+        ceroba = "Gambling is bad, children.", -- but she'll do it anyway lol
+        len = "Lets go gambling!",
     }
 end
 

@@ -41,7 +41,9 @@ function item:init()
     self.bonus_icon = nil
 
     -- Equippable characters (default true for armors, false for weapons)
-    self.can_equip = {}
+    self.can_equip = {
+        len = true,
+    }
 
     -- Character reactions
     self.reactions = {
@@ -51,9 +53,13 @@ function item:init()
         dess = "ermmm possible chuck-e-cheese reference?",
         jamm = "This brings back memories.",
         ["jamm+marcy"] = "Marcy wants to go there! // Maybe soon, Marcy.",
+        calypso = {
+            calypso = "This skull be deformed...",
+            jamm = "It's... Not a skull...",
+        },
         noel = "Is this from a resturant?",
-        ceroba = "Isn't that just a normal coin?",
-        suzy = "Rest In Pepperonis",
+        ceroba = "Looks like a normal coin.",
+        len = "Please insert a coin.",
     }
 end
 

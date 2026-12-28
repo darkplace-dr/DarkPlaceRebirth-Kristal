@@ -234,7 +234,7 @@ function SaveMenu:draw()
         -- Header
         Draw.setColor(PALETTE["world_text"])
         love.graphics.print(data.name, 120, 120)
-        love.graphics.print("LV " .. data.level, 352, 120)
+        love.graphics.print("LV " .. Game.fountain_level, 352, 120)
 
         local hours = math.floor(data.playtime / 3600)
         local minutes = math.floor(data.playtime / 60 % 60)

@@ -14,7 +14,7 @@
     // The Deltarune chapter you'd like to base your mod off of.
     // Do keep in mind that you can control chapter-specific features
     // one by one using the config below.
-    "chapter": 4,
+    "chapter": 5,
 
     // The map that you start in when first starting the mod.
     "map": "light/hometown/town_shelter",
@@ -39,8 +39,9 @@
     // These config values can control chapter-specific features as well.
     "config": {
         "kristal": {
-            // End of config
+			"newChoicers": true,
         },
+        "chapter4lib": {},
         "magical-glass": {
             "savepoint_style": "deltarune"
         }

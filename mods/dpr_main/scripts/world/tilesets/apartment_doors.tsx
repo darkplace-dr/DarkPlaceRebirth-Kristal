@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.12.1" name="apartment_doors" tilewidth="192" tileheight="256" tilecount="8" columns="0">
+<tileset version="1.10" tiledversion="1.12.1" name="apartment_doors" tilewidth="192" tileheight="256" tilecount="9" columns="0">
  <editorsettings>
   <export target="apartment_doors.lua" format="lua"/>
  </editorsettings>
@@ -27,5 +27,8 @@
  </tile>
  <tile id="7">
   <image source="../../../assets/sprites/world/apartment_doors/ken.png" width="120" height="160"/>
+ </tile>
+ <tile id="18">
+  <image source="../../../assets/sprites/world/apartment_doors/zenore.png" width="165" height="162"/>
  </tile>
 </tileset>

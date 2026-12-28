@@ -17,7 +17,9 @@ function item:init()
     self.shop = "Classy\nmeal for\nbig shots\nHP+140"
     -- Menu description
     self.description = "A TV Dinner for high-ranking contestants.\nComes with detachable antennas. +140 HP."
-
+	-- Fusion description
+	self.fusion_description = "Heal 140 HP"
+	
     -- Amount healed (HealItem variable)
     self.heal_amount = 140
 
@@ -42,7 +44,9 @@ function item:init()
         noelle = "I'm, um, an alien?",
         ceroba = "Uh... What do I do with these?",
         jamm = "I always hated the accessories.",
-        ["jamm+marcy"] = "They look cute on you, Marcy!"
+        calypso = "It be very extravagant...",
+        ["jamm+marcy"] = "They look cute on you, Marcy!",
+        len = "(These kinda look like my...)",
     }
 end
 

@@ -1,8 +1,11 @@
 ---@class Utils
 ---
---- A collection of various utility functions. \
---- This has been deprecated in favor of more specific utility modules. \
---- Not everything has been moved, so you may still use this module for now. \
+--- A collection of various utility functions.
+---
+--- This has been deprecated in favor of more specific utility modules.
+---
+--- Not everything has been moved, so you may still use this module for now.
+---
 --- Before using this module, check if there is a method in a more specific utility module that does what you need.
 ---
 local Utils = {}
@@ -103,7 +106,8 @@ function Utils.clear(tbl)
 end
 
 ---
---- Returns the name of a given class, using the name of the global variable for the class. \
+--- Returns the name of a given class, using the name of the global variable for the class.
+---
 --- If it cannot find a global variable associated with the class, it will instead return the name of the class it extends, along with the class's ID.
 ---
 ---@param class table           # The class instance to check.
@@ -127,7 +131,8 @@ function Utils.dump(o)
 end
 
 ---
---- Returns every numerically indexed value of a table. \
+--- Returns every numerically indexed value of a table.
+---
 --- This fixes the issue with `unpack()` not returning `nil` values.
 ---
 ---@generic T
@@ -140,8 +145,10 @@ function Utils.unpack(t)
 end
 
 ---
---- Splits a string into a new table of strings using a single character as a separator. \
---- More optimized than `Utils.split()`, at the cost of lacking features. \
+--- Splits a string into a new table of strings using a single character as a separator.
+---
+--- More optimized than `Utils.split()`, at the cost of lacking features.
+---
 --- **Note**: This function uses `gmatch`, so special characters must be escaped with a `%`.
 ---
 ---@param input string     # The string to separate.
@@ -154,7 +161,8 @@ function Utils.splitFast(input, separator)
 end
 
 ---
---- Splits a string into a new table of strings using a substring as a separator. \
+--- Splits a string into a new table of strings using a substring as a separator.
+---
 --- Less optimized than `Utils.splitFast()`, but allows separating with multiple characters, and is more likely to work for *any* string.
 ---
 ---@param input string          # The string to separate.
@@ -168,8 +176,10 @@ function Utils.split(input, separator, remove_empty)
 end
 
 ---
---- Replaces a function within a class with a new function. \
---- Also allows calling the original function, allowing you to add code to the beginning or end of existing functions. \
+--- Replaces a function within a class with a new function.
+---
+--- Also allows calling the original function, allowing you to add code to the beginning or end of existing functions.
+---
 --- `Utils.hook()` should always be called in `Mod:init()`. An example of how to hook a function is as follows:
 --- ```lua
 --- -- this code will hook 'Object:setPosition(x, y)', and will be run whenever that function is called
@@ -177,7 +187,7 @@ end
 --- Utils.hook(Object, "setPosition", function(orig, obj, x, y)
 ---     -- calls the original code (setting its position as normal)
 ---     orig(obj, x, y)
----     
+---
 ---     -- sets 'new_x' and 'new_y' variables for the object instance
 ---     obj.new_x = x
 ---     obj.new_y = y
@@ -207,7 +217,8 @@ function Utils.hookScript(include)
 end
 
 ---
---- Returns a function that calls a new function, giving it an older function as an argument. \
+--- Returns a function that calls a new function, giving it an older function as an argument.
+---
 --- Essentially, it's a version of `Utils.hook()` that works with local functions.
 ---
 ---@generic T : function
@@ -449,7 +460,8 @@ function Utils.containsValue(tbl, val)
 end
 
 ---
---- Rotates the values of a 2-dimensional array. \
+--- Rotates the values of a 2-dimensional array.
+---
 --- As an example, the following table:
 --- ```lua
 --- {
@@ -493,7 +505,8 @@ function Utils.rotateTable(tbl, ccw)
 end
 
 ---
---- Flips the values of a 2-dimensional array, such that its columns become its rows, and vice versa. \
+--- Flips the values of a 2-dimensional array, such that its columns become its rows, and vice versa.
+---
 --- As an example, the following table:
 --- ```lua
 --- {
@@ -637,7 +650,8 @@ function Utils.sign(num)
 end
 
 ---
---- Moves the specified value towards a target value by a specified amount, without exceeding the target. \
+--- Moves the specified value towards a target value by a specified amount, without exceeding the target.
+---
 --- If the target is less than the value, then the amount will be subtracted from the value instead to approach it.
 ---
 ---@param val number     # The initial value.
@@ -651,7 +665,8 @@ function Utils.approach(val, target, amount)
 end
 
 ---
---- Moves the specified angle towards a target angle by a specified amount, properly accounting for wrapping around. \
+--- Moves the specified angle towards a target angle by a specified amount, properly accounting for wrapping around.
+---
 --- Will always approach in the direction with the shorter distance.
 ---
 ---@param val number     # The initial angle.
@@ -665,7 +680,8 @@ function Utils.approachAngle(val, target, amount)
 end
 
 ---
---- Returns a value between two numbers, determined by a percentage from 0 to 1. \
+--- Returns a value between two numbers, determined by a percentage from 0 to 1.
+---
 --- If given a table, it will lerp between each value in the table.
 ---
 ---@generic T : number|table
@@ -859,37 +875,6 @@ function Utils.between(val, a, b, include)
     end
 end
 
-local performance_stack = {}
-
-function Utils.pushPerformance(name)
-    table.insert(performance_stack, 1, { love.timer.getTime(), name })
-end
-
-function Utils.popPerformance()
-    local c = love.timer.getTime()
-    local t = table.remove(performance_stack, 1)
-    local name = t[2]
-    if PERFORMANCE_TEST then
-        PERFORMANCE_TEST[name] = PERFORMANCE_TEST[name] or {}
-        table.insert(PERFORMANCE_TEST[name], c - t[1])
-    end
-end
-
-function Utils.printPerformance()
-    for k, times in pairs(PERFORMANCE_TEST) do
-        if k ~= "Total" and #times > 0 then
-            local n = 0
-            for _, v in ipairs(times) do
-                n = n + v
-            end
-            Kristal.Console:log("[" .. PERFORMANCE_TEST_STAGE .. "] " .. k .. " | " .. #times .. " calls | " .. (n / #times) .. " | Total: " .. n)
-        end
-    end
-    if PERFORMANCE_TEST["Total"] then
-        Kristal.Console:log("[" .. PERFORMANCE_TEST_STAGE .. "] Total: " .. PERFORMANCE_TEST["Total"][1])
-    end
-end
-
 ---
 --- Merges two colors based on a percentage between 0 and 1.
 ---
@@ -903,22 +888,15 @@ function Utils.mergeColor(start_color, end_color, amount)
     return ColorUtils.mergeColor(start_color, end_color, amount)
 end
 
----@alias point number[]
----@alias edge {[1]:point, [2]:point, ["angle"]:number}
-
 ---
 --- Returns a table of line segments based on a set of polygon points.
 ---
 ---@param points point[] # An array of tables with two number values each, defining the points of a polygon.
 ---@return edge[] edges  # An array of tables containing four values each, defining line segments describing the edges of a polygon.
 ---
+---@deprecated Use `ShapeUtils.getPolygonEdges` instead
 function Utils.getPolygonEdges(points)
-    local edges = {}
-    for i = 1, #points do
-        local p1, p2 = points[i], points[(i % #points) + 1]
-        table.insert(edges, { p1, p2, angle = math.atan2(p2[2] - p1[2], p2[1] - p1[1]) })
-    end
-    return edges
+    return ShapeUtils.getPolygonEdges(points)
 end
 
 ---
@@ -927,21 +905,10 @@ end
 ---@param points point[]  # An array of tables with two number values each, defining the points of a polygon.
 ---@return boolean result # Whether the polygon is clockwise or not.
 ---
+---@deprecated Use `ShapeUtils.isPolygonClockwise` instead
 function Utils.isPolygonClockwise(points)
-    local edges = Utils.getPolygonEdges(points)
-    local sum = 0
-    for _, edge in ipairs(edges) do
-        sum = sum + ((edge[2][1] - edge[1][1]) * (edge[2][2] + edge[1][2]))
-    end
-    return sum > 0
+    return ShapeUtils.isPolygonClockwise(points)
 end
-
---- @alias linefailure
----| "The lines are parallel."
----| "The lines don't intersect."
----| "The lines are the same."
-
--- TODO: Language server will complain about the second return value here
 
 ---
 --- Returns the point at which two lines intersect.
@@ -959,52 +926,9 @@ end
 ---@return number|boolean x     # If the lines intersected, this will be the horizontal position of the intersection; otherwise, this value will be `false`.
 ---@return number|linefailure y # If the lines intersected, this will be the vertical position of the intersection; otherwise, this will be a string describing why the lines did not intersect.
 ---
+---@deprecated Use `ShapeUtils.getLineIntersect` instead
 function Utils.getLineIntersect(x1, y1, x2, y2, x3, y3, x4, y4, seg1, seg2)
-    -- Get the slopes of the lines
-    local m1 = (y1 - y2) / (x1 - x2)
-    local m2 = (y3 - y4) / (x3 - x4)
-
-    -- Get the offsets of the lines
-    local b1 = -(m1 * x1 - y1) or y1
-    local b2 = -(m2 * x3 - y3) or y3
-
-    -- Make x and y variables
-    local x = nil
-    local y = nil
-
-    -- Check whether any of the lines are vertical
-    if (x1 - x2) == 0 then
-        -- Find x and y
-        x = x1
-        y = m2 * x + b2
-    elseif (x3 - x4) == 0 then
-        -- Find x and y
-        x = x3
-        y = m1 * x + b1
-    else
-        -- Find x and y
-        x = (b2 - b1) / (m1 - m2)
-        y = m1 * x + b1
-    end
-
-    -- Check if the lines are parallel or the same
-    if m1 == m2 and b1 ~= b2 then
-        return false, "The lines are parallel."
-    elseif m1 == m2 and b1 == b2 then
-        return false, "The lines are the same."
-    end
-
-    -- Check if x and y are out of the segment bounds
-    if seg1 or seg2 then
-        local min, max = math.min, math.max
-        if seg1 and (x < min(x1, x2) or x > max(x1, x2) or y < min(y1, y2) or y > max(y1, y2)) then
-            return false, "The lines don't intersect."
-        end
-        if seg2 and (x < min(x3, x4) or x > max(x3, x4) or y < min(y3, y4) or y > max(y3, y4)) then
-            return false, "The lines don't intersect."
-        end
-    end
-    return x, y
+    return ShapeUtils.getLineIntersect(x1, y1, x2, y2, x3, y3, x4, y4, seg1, seg2)
 end
 
 ---
@@ -1014,39 +938,9 @@ end
 ---@param dist number    # The distance to offset the points by. If this value is negative, the points will be offset inwards.
 ---@return point[] A     # new polygon array.
 ---
+---@deprecated Use `ShapeUtils.getPolygonOffset` instead
 function Utils.getPolygonOffset(points, dist)
-    -- Get the sign of the polygon's winding direction
-    local sign = Utils.isPolygonClockwise(points) and 1 or -1
-
-    local function offsetPoint(x, y, angle, dist)
-        return x + math.cos(angle) * dist, y + math.sin(angle) * dist
-    end
-
-    -- Loop through all the edges of the polygon
-    local edges = Utils.getPolygonEdges(points)
-    local new_polygon = {}
-    for i = 1, #edges do
-        -- Get the current and the next edge, wrapping around
-        -- to the first edge if we're at the last one
-        local e1, e2 = edges[i], edges[(i % #edges) + 1]
-
-        -- Offset the points of the edges by the given distance
-        local p1x, p1y = offsetPoint(e1[1][1], e1[1][2], e1.angle + sign * (math.pi / 2), dist)
-        local p2x, p2y = offsetPoint(e1[2][1], e1[2][2], e1.angle + sign * (math.pi / 2), dist)
-        local p3x, p3y = offsetPoint(e2[1][1], e2[1][2], e2.angle + sign * (math.pi / 2), dist)
-        local p4x, p4y = offsetPoint(e2[2][1], e2[2][2], e2.angle + sign * (math.pi / 2), dist)
-
-        -- Add the intersection point of the two offset edges to the new polygon
-        local ix, iy = Utils.getLineIntersect(p1x, p1y, p2x, p2y, p3x, p3y, p4x, p4y)
-        if ix then
-            table.insert(new_polygon, { ix, iy })
-        end
-    end
-
-    -- Move the last point to the start of the table
-    table.insert(new_polygon, 1, table.remove(new_polygon, #new_polygon))
-
-    return new_polygon
+    return ShapeUtils.getPolygonOffset(points, dist)
 end
 
 ---
@@ -1055,15 +949,9 @@ end
 ---@param points point[] # An array of tables with two number values each, defining the points of a polygon.
 ---@return number ...    # A series of numbers describing the horizontal and vertical positions of each point in the polygon.
 ---
+---@deprecated Use `ShapeUtils.unpackPolygon` instead
 function Utils.unpackPolygon(points)
-    local line = {}
-    for _, point in ipairs(points) do
-        table.insert(line, point[1])
-        table.insert(line, point[2])
-    end
-    table.insert(line, points[1][1])
-    table.insert(line, points[1][2])
-    return unpack(line)
+    return ShapeUtils.unpackPolygon(points)
 end
 
 --- Returns the bounds of a rectangle containing every point of a polygon.
@@ -1074,13 +962,36 @@ end
 ---@return number width  # The width of the bounds.
 ---@return number height # The height of the bounds.
 ---
+---@deprecated Use `ShapeUtils.getPolygonBounds` instead
 function Utils.getPolygonBounds(points)
-    local min_x, min_y, max_x, max_y
-    for _, point in ipairs(points) do
-        min_x, min_y = math.min(min_x or point[1], point[1]), math.min(min_y or point[2], point[2])
-        max_x, max_y = math.max(max_x or point[1], point[1]), math.max(max_y or point[2], point[2])
-    end
-    return min_x, min_y, (max_x - min_x), (max_y - min_y)
+    return ShapeUtils.getPolygonBounds(points)
+end
+
+--- Returns the bounding box of a line segment.
+---@param x1 number # The X coordinate of the first point of the line segment.
+---@param y1 number # The Y coordinate of the first point of the line segment.
+---@param x2 number # The X coordinate of the second point of the line segment.
+---@param y2 number # The Y coordinate of the second point of the line segment.
+---@return number x # The X coordinate of the bounding box.
+---@return number y # The Y coordinate of the bounding box.
+---@return number width # The width of the bounding box.
+---@return number height # The height of the bounding box.
+---@deprecated Use `ShapeUtils.getLineBounds` instead
+function Utils.getLineBounds(x1, y1, x2, y2)
+    return ShapeUtils.getLineBounds(x1, y1, x2, y2)
+end
+
+--- Returns the bounding box of a circle.
+---@param x number # The X coordinate of the center of the circle.
+---@param y number # The Y coordinate of the center of the circle.
+---@param radius number # The radius of the circle.
+---@return number x # The X coordinate of the bounding box.
+---@return number y # The Y coordinate of the bounding box.
+---@return number width # The width of the bounding box.
+---@return number height # The height of the bounding box.
+---@deprecated Use `ShapeUtils.getCircleBounds` instead
+function Utils.getCircleBounds(x, y, radius)
+    return ShapeUtils.getCircleBounds(x, y, radius)
 end
 
 ---
@@ -1098,10 +1009,14 @@ function Utils.unpackColor(color)
 end
 
 ---
---- Returns a randomly generated decimal value. \
---- If no arguments are provided, the value is between 0 and 1. \
---- If `a` is provided, the value is between 0 and `a`. \
---- If `a` and `b` are provided, the value is between `a` and `b`. \
+--- Returns a randomly generated decimal value.
+---
+--- If no arguments are provided, the value is between 0 and 1.
+---
+--- If `a` is provided, the value is between 0 and `a`.
+---
+--- If `a` and `b` are provided, the value is between `a` and `b`.
+---
 --- If `c` is provided, the value is between `a` and `b`, rounded to the nearest multiple of `c`.
 ---
 ---@param a? number   # The first argument.
@@ -1397,7 +1312,8 @@ function Utils.contains(str, filter)
 end
 
 ---
---- Returns whether a string starts with the specified substring, or a table starts with the specified series of values. \
+--- Returns whether a string starts with the specified substring, or a table starts with the specified series of values.
+---
 --- The function will also return a second value, created by copying the initial value and removing the prefix.
 ---
 ---@generic T : string|table
@@ -1417,7 +1333,8 @@ function Utils.startsWith(value, prefix)
 end
 
 ---
---- Returns whether a string ends with the specified substring, or a table ends with the specified series of values. \
+--- Returns whether a string ends with the specified substring, or a table ends with the specified series of values.
+---
 --- The function will also return a second value, created by copying the initial value and removing the suffix.
 ---
 ---@generic T : string|table
@@ -1664,7 +1581,8 @@ function Utils.stringInsert(str1, str2, pos)
 end
 
 ---
---- Returns a table with values based on Tiled properties. \
+--- Returns a table with values based on Tiled properties.
+---
 --- The function will check for a series of numbered properties starting with the specified `id` string, eg. `"id1"`, followed by `"id2"`, etc.
 ---
 ---@param id string        # The name the series of properties should all start with.
@@ -1677,10 +1595,12 @@ function Utils.parsePropertyList(id, properties)
 end
 
 ---
---- Returns an array of tables with values based on Tiled properties. \
---- The function will check for a series of layered numbered properties started with the specified `id` string, eg. `"id1_1"`, followed by `"id1_2"`, `"id2_1"`, `"id2_2"`, etc. \
---- \
---- The returned table will contain a list of tables correlating to each individual list. \
+--- Returns an array of tables with values based on Tiled properties.
+---
+--- The function will check for a series of layered numbered properties started with the specified `id` string, eg. `"id1_1"`, followed by `"id1_2"`, `"id2_1"`, `"id2_2"`, etc.
+---
+--- The returned table will contain a list of tables correlating to each individual list.
+---
 --- For example, the first table in the returned array will contain the values for `"id1_1"` and `"id1_2"`, the second table will contain `"id2_1"` and `"id2_2"`, etc.
 ---
 ---@param id string        # The name the series of properties should all start with.
@@ -1804,10 +1724,10 @@ function Utils.colliderFromShape(parent, data, x, y, properties)
     properties = properties or {}
 
     -- Optional properties for collider behaviour
-    -- "outside" is the same as enabling both "inverted" and "inside"
+    -- "outside" is the same as enabling both "inverted" and "inner"
     local mode = {
         invert = properties["inverted"] or properties["outside"] or false,
-        inside = properties["inside"] or properties["outside"] or false
+        inner = properties["inner"] or properties["inside"] or properties["outside"] or false
     }
 
     local current_hitbox
@@ -1850,7 +1770,8 @@ function Utils.colliderFromShape(parent, data, x, y, properties)
 end
 
 ---
---- Returns a string with a specified length, filling it with empty spaces by default. Used to make strings consistent lengths for UI. \
+--- Returns a string with a specified length, filling it with empty spaces by default. Used to make strings consistent lengths for UI.
+---
 --- If the specified string has a length greater than the desired length, it will not be adjusted.
 ---
 ---@param str string         # The string to extend.
@@ -1865,8 +1786,10 @@ function Utils.padString(str, len, beginning, with)
 end
 
 ---
---- Finds and returns the scale required to print `str` with the font `font`, such that it's width does not exceed `max_width`. \
---- If a `min_scale` is specified, strings that would have to be squished smaller than it will instead have their remaining part truncated. \
+--- Finds and returns the scale required to print `str` with the font `font`, such that it's width does not exceed `max_width`.
+---
+--- If a `min_scale` is specified, strings that would have to be squished smaller than it will instead have their remaining part truncated.
+---
 --- Returns the input string (truncated if necessary), and the scale to print it at.
 ---
 ---@param str string                # The string to squish and truncate.

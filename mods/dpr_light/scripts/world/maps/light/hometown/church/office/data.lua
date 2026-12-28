@@ -1,7 +1,7 @@
 return {
   version = "1.11",
   luaversion = "5.1",
-  tiledversion = "1.11.2",
+  tiledversion = "1.12.1",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -9,8 +9,8 @@ return {
   height = 12,
   tilewidth = 40,
   tileheight = 40,
-  nextlayerid = 8,
-  nextobjectid = 25,
+  nextlayerid = 11,
+  nextobjectid = 32,
   properties = {
     ["border"] = "leaves",
     ["church"] = true,
@@ -83,6 +83,7 @@ return {
           width = 80,
           height = 80,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -96,6 +97,7 @@ return {
           width = 240,
           height = 80,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -109,6 +111,7 @@ return {
           width = 400,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -122,6 +125,7 @@ return {
           width = 40,
           height = 200,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -135,6 +139,7 @@ return {
           width = 40,
           height = 200,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -148,6 +153,7 @@ return {
           width = 114,
           height = 52,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -161,6 +167,7 @@ return {
           width = 134,
           height = 58,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -174,6 +181,7 @@ return {
           width = 40,
           height = 108,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -187,6 +195,7 @@ return {
           width = 18,
           height = 52,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -195,8 +204,43 @@ return {
     {
       type = "objectgroup",
       draworder = "topdown",
+      id = 10,
+      name = "objects_light",
+      class = "",
+      visible = true,
+      opacity = 1,
+      offsetx = 0,
+      offsety = 0,
+      parallaxx = 1,
+      parallaxy = 1,
+      properties = {},
+      objects = {
+        {
+          id = 26,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 78,
+          y = 320,
+          width = 160,
+          height = 32,
+          rotation = 0,
+          opacity = 1,
+          gid = 182,
+          visible = true,
+          properties = {
+            ["day"] = 1,
+            ["sunrise"] = 1,
+            ["sunset"] = 1
+          }
+        }
+      }
+    },
+    {
+      type = "objectgroup",
+      draworder = "topdown",
       id = 4,
-      name = "objects",
+      name = "objects_party",
       class = "",
       visible = true,
       opacity = 1,
@@ -216,6 +260,7 @@ return {
           width = 80,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["exit_sound"] = "doorclose",
@@ -235,6 +280,7 @@ return {
           width = 118,
           height = 60,
           rotation = 0,
+          opacity = 1,
           gid = 120,
           visible = true,
           properties = {}
@@ -249,6 +295,7 @@ return {
           width = 42,
           height = 132,
           rotation = 0,
+          opacity = 1,
           gid = 121,
           visible = true,
           properties = {}
@@ -263,6 +310,7 @@ return {
           width = 142,
           height = 124,
           rotation = 0,
+          opacity = 1,
           gid = 90,
           visible = true,
           properties = {}
@@ -277,6 +325,7 @@ return {
           width = 62,
           height = 126,
           rotation = 0,
+          opacity = 1,
           gid = 87,
           visible = true,
           properties = {}
@@ -291,6 +340,7 @@ return {
           width = 80,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["cutscene"] = "church.office_bookshelf",
@@ -307,6 +357,7 @@ return {
           width = 66,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["cutscene"] = "church.plaque"
@@ -322,6 +373,7 @@ return {
           width = 46,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["cutscene"] = "church.hanging"
@@ -337,6 +389,7 @@ return {
           width = 40,
           height = 58,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["cutscene"] = "church.drinks"
@@ -352,6 +405,7 @@ return {
           width = 50,
           height = 52,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["cutscene"] = "church.pitcher"
@@ -367,10 +421,49 @@ return {
           width = 40,
           height = 116,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["cutscene"] = "church.cupboard",
             ["solid"] = true
+          }
+        },
+        {
+          id = 27,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 80,
+          y = 332,
+          width = 158,
+          height = 280,
+          rotation = 0,
+          opacity = 1,
+          gid = 183,
+          visible = true,
+          properties = {
+            ["day"] = 1,
+            ["sunrise"] = 1,
+            ["sunset"] = 1
+          }
+        },
+        {
+          id = 31,
+          name = "",
+          type = "",
+          shape = "rectangle",
+          x = 80,
+          y = 400,
+          width = 62,
+          height = 126,
+          rotation = 0,
+          opacity = 1,
+          gid = 185,
+          visible = true,
+          properties = {
+            ["day"] = 1,
+            ["sunrise"] = 1,
+            ["sunset"] = 1
           }
         }
       }
@@ -399,6 +492,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -408,7 +502,7 @@ return {
       type = "objectgroup",
       draworder = "topdown",
       id = 7,
-      name = "controllers",
+      name = "objects_overlay",
       class = "",
       visible = true,
       opacity = 1,
@@ -428,6 +522,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["palette"] = "world/church_palette"

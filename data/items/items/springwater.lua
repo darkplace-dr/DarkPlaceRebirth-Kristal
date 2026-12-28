@@ -66,6 +66,8 @@ function item:init()
 		jamm = "r/hydrohomies",
 		noel = "Stay Hydrated!",
         ceroba = "It's good to stay hydrated.",
+        calypso = "It be not salt water, at least.",
+        len = "I prefer soda.",
     }
 	
 	--self.light_item = "light/gamerblood"

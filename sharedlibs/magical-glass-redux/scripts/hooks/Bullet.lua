@@ -5,7 +5,7 @@ function Bullet:init(x, y, texture)
 
     if Game:isLight() then
         -- Invulnerability timer to apply to the player when hit by this bullet
-        self.inv_timer = Kristal.getLibConfig("magical-glass", "default_invuln_time") / 30
+        self.inv_frames = Kristal.getLibConfig("magical-glass", "default_invuln_time")
     end
 
     self.type = "white"
@@ -57,7 +57,7 @@ function Bullet:onCollide(soul)
         self.destroy_on_hit = true
     end
     if self:getType() == "blue" and soul:isMoving() or self:getType() == "orange" and not soul:isMoving() or not TableUtils.contains({"blue", "orange"}, self:getType()) then
-        if soul.inv_timer == 0 then
+        if not Game:hasInvulnerability() then
             self:onDamage(soul)
             if self.destroy_on_hit then
                 self:remove()
@@ -110,7 +110,7 @@ function Bullet:onDamage(soul)
                 best_amount = equip_amount
             end
         end
-        soul.inv_timer = soul.inv_timer + (best_amount or 0)
+        Game.inv_frames = Game.inv_frames + (best_amount or 0)
     end
 
     return battlers

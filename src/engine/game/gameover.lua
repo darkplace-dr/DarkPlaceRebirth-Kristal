@@ -1,4 +1,5 @@
---- An object that is created whenever the player reaches a Game Over, responsible for managing the GameOver sequence. \
+--- An object that is created whenever the player reaches a Game Over, responsible for managing the GameOver sequence.
+---
 --- The type of GameOver that plays (Chapter 1, Chapter 2, or Undertale) is dependent on the project configuration and whether the death occurred in the Light World or not.
 ---@class GameOver : Object
 ---@overload fun(...) : GameOver
@@ -11,7 +12,12 @@ function GameOver:init(x, y)
     self.soul_blur = Assets.getTexture("player/heart_blur")
 
     if not Game:isLight() then
-        self.screenshot = love.graphics.newImage(SCREEN_CANVAS:newImageData())
+        local major, _, _, _ = love.getVersion()
+        if major >= 12 then
+            self.screenshot = love.graphics.newImage(love.graphics.readbackTexture(SCREEN_CANVAS))
+        else
+            self.screenshot = love.graphics.newImage(SCREEN_CANVAS:newImageData())
+        end
     end
 
     self.music = Music()
@@ -64,7 +70,7 @@ function GameOver:update()
         local y_position_table = {0, 3, 6}
 
         self.shards = {}
-        for i = 1, shard_count do 
+        for i = 1, shard_count do
             local x_pos = x_position_table[((i - 1) % #x_position_table) + 1]
             local y_pos = y_position_table[((i - 1) % #y_position_table) + 1]
             local shard = Sprite("player/heart_shard", self.soul.x + x_pos, self.soul.y + y_pos)
@@ -121,7 +127,7 @@ function GameOver:update()
             end
         end
         if Game:getConfig("oldGameOver") and not Game:isLight() then
-            if Game.died_once then 
+            if Game.died_once then
                 self.current_stage = 6
             else
                 self.dialogue = DialogueText("[speed:0.5][spacing:8][voice:none]IT APPEARS YOU\nHAVE REACHED[wait:30]\n\n   AN END.", 164, 160, {style = "GONER", line_offset = 12})

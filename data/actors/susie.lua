@@ -13,8 +13,8 @@ function actor:init(style)
     self.height = 43
 
     -- Hitbox for this actor in the overworld (optional, uses width and height by default)
-    self.hitbox = {3, 31, 18, 14}
-    
+    self.hitbox = {3, 31, 19, 14}
+
     -- A table that defines where the Soul should be placed on this actor if they are a player.
     -- First value is x, second value is y.
     self.soul_offset = {12.5, 24}
@@ -85,12 +85,15 @@ function actor:init(style)
         -- Cutscene animations
         ["jump_fall"]           = {"fall", 1/5, true},
         ["jump_ball"]           = {"ball", 1/15, true},
+        ["jump_ball_slow"]      = {"ball", 4/30, true},
 
         ["diagonal_kick_right"] = {"diagonal_kick_right", 4/30, false},
         ["diagonal_kick_left"] = {"diagonal_kick_left", 4/30, false},
 
         ["laugh_right"] = {"laugh_right", 0.2, true},
         ["away_scratch"] = {"away_scratch", 0.2, true},
+
+        ["kneel_heal_alt_right"] = {"kneel_heal_alt_right", 1/4, false},
 
         -- all animation speeds below are probably incorrect so feel free to fix 'em
         ["look_back_whisper_look"] = {"look_back_whisper_look", 0.2, true},
@@ -107,11 +110,23 @@ function actor:init(style)
         ["dance"] = {"dance", 1/6, true},
 
         ["pirouette"] = {"pirouette", 4/30, true},
+
+        ["kick_up"] = {"kick_up", 1/12, false},
+		
+		-- Rhythm Game
+        ["rhythm_game/idle"]             = {"rhythm_game/idle", 0, false},
+        ["rhythm_game/ready"]            = {"rhythm_game/ready", 0, false},
+        ["rhythm_game/play_left"]        = {"rhythm_game/play_left", 1/15, false},
+        ["rhythm_game/play_mid"]         = {"rhythm_game/play_mid", 1/15, false},
+        ["rhythm_game/play_right"]       = {"rhythm_game/play_right", 1/15, false},
+        ["rhythm_game/bored"]            = {"rhythm_game/bored", 1/15, false},
+        ["rhythm_game/drumsticks"]       = {"rhythm_game/drumsticks", 1/15, false},
+        ["rhythm_game/drumsticks_smile"] = {"rhythm_game/drumsticks_smile", 1/15, false},
     }
 
     -- Alternate animations to use for Susie without a smile
     self.animations_serious = {
-        ["battle/idle"]         = {"battle_serious/idle", 0.2, true},
+        ["battle/idle"]         = {"battle_serious/idle", 1/6, true},
 
         ["battle/attack"]       = {"battle_serious/attack", 1/15, false},
         ["battle/spell"]        = {"battle_serious/spell", 1/15, false, next="battle/idle"},
@@ -125,8 +140,8 @@ function actor:init(style)
 
     -- Alternate animations to use for Susie with visible eyes
     self.animations_eyes = {
-        ["battle/idle"]         = {"battle_eyes/idle", 0.2, true},
-        ["battle/idle_serious"] = {"battle_eyes/idle_serious", 0.2, true},
+        ["battle/idle"]         = {"battle_eyes/idle", 1/6, true},
+        ["battle/idle_serious"] = {"battle_eyes/idle_serious", 1/6, true},
 
         ["battle/attack"]       = {"battle_eyes/attack", 1/15, false},
         ["battle/attack_serious"] = {"battle_eyes/attack_serious", 1/15, false},
@@ -156,7 +171,7 @@ function actor:init(style)
 
     -- Alternate animations to use for Susie when she's enraged
     self.animations_rage = {
-        ["battle/idle"]         = {"battle_enraged/idle", 0.2, true},
+        ["battle/idle"]         = {"battle_enraged/idle", 1/6, true},
 
         ["battle/attack"]       = {"battle_enraged/attack", 1/15, false},
 
@@ -238,7 +253,7 @@ function actor:init(style)
         ["battle/itemready"] = {-22, -1},
         ["battle/defend"] = {-20, -23},
         ["battle/defend_peek"] = {-20, -23},
-        ["battle/swooned"] = {0, 0},
+        ["battle/swooned"] = {-3, -1},
 
         ["battle/defeat"] = {-22, -1},
         ["battle/hurt"] = {-22, -1},
@@ -394,7 +409,25 @@ function actor:init(style)
         ["dance"] = {-3, -1},
 
         ["pirouette"] = {-3, -1},
+
+        ["kick_up"] = {-4, 2},
+		
+		-- Rhythm Game
+        ["rhythm_game/idle"]             = {0, 2.5},
+        ["rhythm_game/ready"]            = {0, 2.5},
+        ["rhythm_game/play_left"]        = {0, 2.5},
+        ["rhythm_game/play_mid"]         = {0, -0.5},
+        ["rhythm_game/play_right"]       = {0, 2.5},
+        ["rhythm_game/bored"]            = {0, -0.5},
+        ["rhythm_game/drumsticks"]       = {0, -0.5},
+        ["rhythm_game/drumsticks_smile"] = {0, -0.5},
     }
+
+    -- The x and y offsets of the "target" sprite
+    self.target_offset = { -3, -1 }
+
+    -- The x and y offsets of the ReviveSong spotlight
+    self.spotlight_offset = { 0, -7 }
 
     -- Table of sprites to be used as taunts for the Taunt/Parry mechanic.
     self.taunt_sprites = {"pose", "away_hand", "turn_around", "angry_down", "diagonal_kick_left_5", "shock_right"}

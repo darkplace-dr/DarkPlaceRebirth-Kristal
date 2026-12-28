@@ -1,5 +1,7 @@
---- The base class for participants in battles. 
---- This class defines shared logic between types of `Battler`, but is not used on its own. \
+--- The base class for participants in battles.
+---
+--- This class defines shared logic between types of `Battler`, but is not used on its own.
+---
 --- See [`EnemyBattler`](lua://EnemyBattler.init) or [`PartyBattler`](lua://PartyBattler.init) depending on which you are working with, as well as this object.
 ---
 ---@class Battler : Object
@@ -27,7 +29,7 @@
 ---@overload fun(x?:number, y?:number, width?:number, height?:number) : Battler
 local Battler, super = Class(Object)
 
----@param x?        number 
+---@param x?        number
 ---@param y?        number
 ---@param width?    number
 ---@param height?   number
@@ -79,10 +81,12 @@ end
 
 function Battler:createSprite(use_overlay)
     self.sprite = self.actor and self.actor:createSprite() or Sprite()
+    self.sprite.inherit_color = true
     self:addChild(self.sprite)
 
     if use_overlay ~= false then
         self.overlay_sprite = self.actor and self.actor:createSprite() or Sprite()
+        self.overlay_sprite.inherit_color = true
         self.overlay_sprite.visible = false
         self:addChild(self.overlay_sprite)
     end
@@ -125,7 +129,8 @@ end
 function Battler:alert(duration, options)
     options = options or {}
     if options["play_sound"] == nil or options["play_sound"] then
-        Assets.stopAndPlaySound("alert")
+        local sound_to_use = options["sound"] or "alert"
+        Assets.stopAndPlaySound(sound_to_use)
     end
     local sprite_to_use = options["sprite"] or "effects/alert"
     self.alert_timer = duration and duration * 30 or 20
@@ -169,8 +174,9 @@ function Battler:healEffect(r, g, b)
     self:sparkle(r, g, b)
 end
 
---- Creates a status text on the battler. \
---- Used for information such as damage numbers, being downed, or missing a hit
+--- Creates a status text on the battler.
+---
+--- This is used for information such as damage numbers, being downed, or missing a hit.
 ---@param x? number The x-coordinate the message should appear at, relative to the battler.
 ---@param y? number The y-coordinate the message should appear at, relative to the battler.
 ---@param type? string The type of message to display:

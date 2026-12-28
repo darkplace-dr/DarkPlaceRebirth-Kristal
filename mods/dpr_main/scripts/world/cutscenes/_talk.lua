@@ -23,13 +23,6 @@ return {
             elseif map == "floor1/traininggrounds" then
                 cutscene:text("* Aw yeah, its the place where i use my fists", "challenging", "dess")
                 cutscene:text("* feeling evil think ill kill them all", "dess.exe", "dess")
-            elseif map == "floor1/spamgolor_meeting" then
-                cutscene:text("* hey breloom when are you gonna stop being lazy and port over spamgolor", "angry", "dess")
-                cutscene:showNametag("BrendaK7200")
-                cutscene:text("* Shut the fuck up, Dess.[wait:10]\n* I'll add him eventually.", nil, "brenda")
-                cutscene:showNametag("Dess")
-                cutscene:text("* ", "wtf_b", "dess")
-                cutscene:text("* kk swag", "smug", "dess")
             elseif map == "floor1/marketplace" then
                 cutscene:text("* cant wait to spend my totally not stollen money on some swag items", "swag", "dess")
             elseif map == "floor1/tutorialmasters" then
@@ -41,17 +34,17 @@ return {
                 cutscene:text("* (But you couldn't think of anything to say.)")
             elseif map == "hub_elevator" then
                 cutscene:text("* ...", "neutral_b", "dess")
-            elseif map == "dessstuff/dessstart" then
+            elseif map == "warpbin/dess/start" then
                 cutscene:text("* this is it,[wait:5] the map that started it all", "heckyeah", "dess")
                 cutscene:text("* as we all know Dark Place was so much worse before I came along", "condescending", "dess")
-            elseif map == "dessstuff/dessend" then
+            elseif map == "warpbin/dess/end" then
                 cutscene:text("* okay,[wait:5] let's start killing,[wait:5] some [color:red]UFOs[color:reset]...", "dess.exe", "dess")
             elseif map == "field" then
                 cutscene:hideNametag()
                 cutscene:text("* (You give a moment of silence for those in need...)")
                 cutscene:text("[speed:0.1]* (...)\n[wait:10](...)\n[wait:10](...)")
                 cutscene:text("* (There will always be hope.)")
-            elseif map == "warp_hub/hub" then
+            elseif map == "warpbin/hub" then
                 cutscene:text("* y'know I remember this place being a LOT bigger before", "neutral_b", "dess")
                 cutscene:text("* why is it just a tiny island now?", "eyebrow", "dess")
             elseif map == "floortv/green_room" then
@@ -116,9 +109,14 @@ return {
                 end
             elseif map == "floortv/green_room" then
                 local susie = cutscene:getCharacter("susie")
+                local jamm = cutscene:getCharacter("jamm") or cutscene:getCharacter("jammarcy")
                 if susie then
                     cutscene:textTagged("* Huh.[wait:5]\n* Even Tenna's Green Room is in this place...", "suspicious", susie)
                     cutscene:textTagged("* I don't recall there being a platter in the room though.", "sus_nervous", susie)
+                    if jamm then
+                        cutscene:textTagged("* Is that a bad thing?", "look_left", jamm)
+                        cutscene:textTagged("* Well,[wait:5] no,[wait:5] but...", "annoyed_down_alt", susie)
+                    end
                 end
             elseif map == "field" then
                 cutscene:text("* (You give a moment of silence for those in need...)")

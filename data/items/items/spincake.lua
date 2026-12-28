@@ -20,8 +20,10 @@ function item:init()
         self.heal_amount = 140
     elseif Game.chapter == 3 then
         self.heal_amount = 150
-    elseif Game.chapter >= 4 then
+    elseif Game.chapter == 4 then
         self.heal_amount = 160
+    elseif Game.chapter >= 5 then
+        self.heal_amount = 180
     end
 
     -- Battle description
@@ -59,9 +61,14 @@ function item:init()
         susie = "I'm dizzy.",
         ralsei = "Mmm, thank you!",
         noelle = "My eyes are spinning...",
-		dess = "[joke removed due to in appropiate content]",
+		dess = {
+            dess = "[joke removed due to in appropiate content]",
+            len = "Horrendous.",
+        },
         jamm = "I need to sit down...",
+        calypso = "It be dizzying...",
         ceroba = "It's like my mind is spinning...",
+        len = "Ooooohhh, my world's revolving...",
     }
 end
 

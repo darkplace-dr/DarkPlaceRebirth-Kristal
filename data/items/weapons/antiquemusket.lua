@@ -44,6 +44,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         brenda = true,
+        len = true,
     }
 
     -- Character reactions
@@ -55,7 +56,9 @@ function item:init()
         brenda = "(I'm gonna regret this, aren't I?)",
         noel = "Just another hot piece of metal.",
         ceroba = "I'm not good with firearms...",
-        jamm = "I don't know how to..."
+        jamm = "I don't know how to...",
+        calypso = "How do ye reload this...?",
+        len = "Ready and loaded.",
     }
 end
 

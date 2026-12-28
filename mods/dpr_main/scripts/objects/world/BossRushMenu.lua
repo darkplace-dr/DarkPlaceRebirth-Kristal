@@ -42,16 +42,16 @@ function BossRushMenu:init()
         {
             {
 				name = "Baby's First Rush",
-				requirements = {"spamgolor_defeated","mimic_defeated","starwalker_defeated","sam_defeated","zero_defeated"},
-				encounters = {{"spamgolor","Spamgolor"},{"mimicboss","Mimic"},{"starwalker","Starwalker"},{"sam","Sam"},{"zero","Zero"}},
+				requirements = {"mimic_defeated","starwalker_defeated","sam_defeated"},
+				encounters = {{"mimicboss","Mimic"},{"starwalker","Starwalker"},{"sam","Sam"}},
 				grad_color = {20/255, 60/255, 194/255},
-				preview = {"world/npcs/spamgolor/idle", 70, 50},
+				preview = {"battle/enemies/ufoofdoom/idle", 70, 50},
 				cf = "baby_rush",
 				reward = 500
 			},
             {
 				name = "Jamm Rush",
-				requirements = {"sam_defeated","jamm_closure","booty_finished","pauling_inparty","mario_obtained","!marcy_joined"},
+				requirements = {"sam_defeated","jamm_closure","booty_finished","mario_obtained","!marcy_joined"},
 				encounters = {{"sam","Sam"},{"ania_boss","Shade Ania"},{"big_booty","Booty"},{"eggman",Game:getFlag("jamm_rush") and "Eggman" or "???"}},
 				party = {"pauling","jamm","mario"},
 				grad_color = {92/255, 88/255, 188/255},

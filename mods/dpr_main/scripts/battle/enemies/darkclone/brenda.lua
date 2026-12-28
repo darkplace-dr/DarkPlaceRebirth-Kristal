@@ -19,7 +19,7 @@ function DarkCloneBrenda:init()
 
     self.disable_mercy = true
 
-    self.experience = 5000
+    self.experience = 0
 
     self.spare_points = 0
 

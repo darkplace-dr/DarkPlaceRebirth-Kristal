@@ -1,5 +1,8 @@
---- The heart of Kristal - this class stores serves as the global that almost everything during gameplay is stored under in some way or another. \
---- Game itself is mainly responsible for changing between states, handling player control, and accessing overarching features across gameplay such as the inventory or party members.
+--- The heart of the DELTARUNE aspects of the engine.
+---
+--- This class stores serves as the global that almost everything during gameplay is stored under in some way or another.
+---
+--- The `Game` class itself is mainly responsible for changing between states, handling player control, and accessing overarching features across gameplay such as the inventory or party members.
 ---@class Game
 ---@field stage             Stage
 ---@field world             World
@@ -16,6 +19,7 @@
 ---@field key_repeat        boolean
 ---@field started           boolean
 ---@field border            string|Border
+---@field inv_frames        number
 ---
 ---@field previous_state    string
 ---@field state             string
@@ -48,6 +52,7 @@
 ---@field is_new_file       boolean
 ---
 ---@field died_once         boolean?
+---@field temp_reload       boolean
 local Game = {}
 
 function Game:clear()
@@ -79,9 +84,12 @@ function Game:clear()
     self.key_repeat = false
     self.started = false
     self.border = "simple"
+    self.inv_frames = 0
     self.swap_into_mod = nil
     self.total_bp = nil
     self.pp = nil
+    self.fountain_level = nil
+    self.fountain_xp = nil
 end
 
 ---@overload fun(self: Game, previous_state: string, save_data: SaveData, save_id: number)
@@ -90,8 +98,10 @@ end
 ---@param save_id?          number
 ---@param save_name?        string
 ---@param fade?             boolean
-function Game:enter(previous_state, save_id, save_name, fade)
+---@param temp_reload?      boolean
+function Game:enter(previous_state, save_id, save_name, fade, temp_reload)
     self.previous_state = previous_state
+    self.temp_reload = temp_reload == true
 
     self.music = Music()
 
@@ -102,7 +112,7 @@ function Game:enter(previous_state, save_id, save_name, fade)
 
     self:registerBuiltInEvents()
 
-    Kristal.callEvent(KRISTAL_EVENT.init)
+    Kristal.callEvent(KRISTAL_EVENT.init, self.temp_reload)
 
     self.lock_movement = false
 
@@ -127,7 +137,7 @@ function Game:enter(previous_state, save_id, save_name, fade)
 
     DISCORD_RPC_PRESENCE = {}
 
-    Kristal.callEvent(KRISTAL_EVENT.postInit, self.is_new_file)
+    Kristal.callEvent(KRISTAL_EVENT.postInit, self.is_new_file, self.temp_reload)
 
     if next(DISCORD_RPC_PRESENCE) == nil then
         Kristal.setPresence({
@@ -141,6 +151,16 @@ function Game:enter(previous_state, save_id, save_name, fade)
     end
     
     self.lhv = LowHealthVibrato()
+
+    self.temp_reload = false
+end
+
+function Game:pause()
+    Game:getActiveMusic():pause()
+end
+
+function Game:resume()
+    Game:getActiveMusic():resume()
 end
 
 ---@deprecated
@@ -174,8 +194,8 @@ function Game:loadHooks()
 end
 
 --- Register a new event class with the given ID.
----@param id string                    The ID of the event.
----@param constructor fun(data):Event  A constructor function that takes event data and returns an event instance.
+---@param id string The ID of the event.
+---@param constructor fun(data):Object A constructor function that takes event data and returns an object instance.
 function Game:registerEvent(id, constructor)
     self.event_registry:register(id, constructor)
 end
@@ -239,6 +259,52 @@ function Game:registerBuiltInEvents()
         sprite:setScale(data.properties["scalex"] or 2, data.properties["scaley"] or 2)
         return sprite
     end)
+
+    registry:register("climbentry", function(data)
+        return ClimbEntry(data.x, data.y, getRectData(data), {
+            target = data.properties.target,
+            solid = data.properties.solid
+        })
+    end)
+
+    registry:register("climbexit", function(data)
+        return ClimbExit(data.x, data.y, getRectData(data), {
+            target = data.properties.target,
+            direction = data.properties.direction,
+            can_exit = data.properties.can_exit
+        })
+    end)
+
+    registry:register("climblanding", function(data) return ClimbLanding(data.x, data.y, getRectData(data)) end)
+    registry:register("climbarea", function(data) return ClimbArea(data.x, data.y, getRectData(data)) end)
+
+    registry:register("fallingclimbarea", function(data)
+        return FallingClimbArea(data.x, data.y, getRectData(data), {
+            dont_break = data.properties.dont_break,
+            breaks_on_leave = data.properties.breaks_on_leave,
+            fall_time = data.properties.fall_time,
+            timed = data.properties.timed,
+            no_unsafe_area = data.properties.no_unsafe_area
+        })
+    end)
+
+    registry:register("climbunsafe", function(data) return ClimbUnsafe(data.x, data.y, getRectData(data)) end)
+
+    registry:register("climbmover", function(data)
+        return ClimbMover(data.x, data.y, getRectData(data), {
+            target = data.properties.target,
+            exit = data.properties.exit,
+            start_exit = data.properties.start_exit,
+            one_way = data.properties.one_way
+        })
+    end)
+
+    registry:register("coinbowl", function(data)
+        return CoinBowl(data.x, data.y, {
+            value = data.properties.value,
+            accurate_hitbox = data.properties.accurate_hitbox
+        })
+    end)
 end
 
 function Game:leave()
@@ -257,12 +323,15 @@ function Game:setBorder(border, time)
     time = time or 1
     local new_border_id = border
     if type(border) ~= "string" then
+        assert(isClass(border) and border:includes(Border), "Expected Border, got " .. ClassUtils.getType(border))
         new_border_id = border.id
     end
+
     local current_border_id
     if Kristal.getBorder() then
         current_border_id = Kristal.getBorder().id
     end
+
     if time == 0 then
         Kristal.showBorder(0)
     elseif time > 0 and current_border_id ~= new_border_id then
@@ -359,7 +428,7 @@ function Game:save(x, y)
         chapter = self.chapter,
 
         name = self.save_name,
-        level = self.save_level,
+        level = self.fountain_level,
         playtime = self.playtime,
 
         light = self.light,
@@ -390,6 +459,9 @@ function Game:save(x, y)
         pp = self.pp,
 
         sp = self.sp,
+
+        fountain_level = self.fountain_level,
+        fountain_xp = self.fountain_xp
     }
 
     if x then
@@ -410,7 +482,6 @@ function Game:save(x, y)
     data.default_equip_slots = self.default_equip_slots
     data.default_storage_slots = self.default_storage_slots
 
-    data.inventory = self.inventory:save()
     data.light_inventory = self.light_inventory:save()
     data.dark_inventory = self.dark_inventory:save()
 
@@ -472,8 +543,7 @@ function Game:load(data, index, fade)
 
     self.light = false
 
-    -- Used to carry the soul invulnerability frames between waves
-    self.old_soul_inv_timer = 0
+    self.inv_frames = 0
 
     -- BEGIN SAVE FILE VARIABLES --
 
@@ -502,7 +572,7 @@ function Game:load(data, index, fade)
         if ally then
             table.insert(self.party, ally)
         else
-            Kristal.Console:error("Could not load party member \""  .. id .. "\"")
+            Logging.errorNotify("Could not load party member \""  .. id .. "\"")
         end
     end
 
@@ -542,6 +612,9 @@ function Game:load(data, index, fade)
 
     self.sp = data.sp or 0
 
+    self.fountain_level = data.fountain_level or 1
+    self.fountain_xp = data.fountain_xp or 0
+
     self.border = data.border
     if not self.border then
         self.border = self.light and "leaves" or "castle"
@@ -572,7 +645,7 @@ function Game:load(data, index, fade)
     self.default_storage_slots = data.default_storage_slots or 0
     -- Check if a project is still using the deprecated "enableStorage" config
     if Game:getConfig("enableStorage") ~= nil then
-        Kristal.Console:warn("Using deprecated project option 'enableStorage', switch to 'storageSlots' option instead")
+        Logging.warnNotify("Using deprecated project option 'enableStorage', switch to 'storageSlots' option instead")
         if Game:getConfig("enableStorage") or self.default_storage_slots > 0 then
             self.default_storage_slots = 24
         else
@@ -584,33 +657,63 @@ function Game:load(data, index, fade)
         end
     end
 
-    if self.light then
-        self.inventory = LightInventory()
-    else
-        self.inventory = DarkInventory()
+    self.light_inventory = LightInventory()
+    self.dark_inventory = DarkInventory()
+
+    if self.is_new_file then
+        -- Initialize inventories
+
+        local default_light = Kristal.getModOption("lightInventory")
+        local default_dark = Kristal.getModOption("darkInventory")
+
+        if Kristal.getModOption("inventory") ~= nil then
+            if self.light and default_light == nil then
+                Kristal.markDeprecated(1, "project option inventory", "custom", "replaced", "lightInventory")
+                default_light = Kristal.getModOption("inventory")
+            elseif not self.light and default_dark == nil then
+                Kristal.markDeprecated(1, "project option inventory", "custom", "replaced", "darkInventory")
+                default_dark = Kristal.getModOption("inventory")
+            end
+        end
+
+        default_light = default_light or {}
+        default_dark = default_dark or {}
+
+        -- Default key items to include cell phone in dark inventory
+        if default_dark["key_items"] == nil then
+            default_dark["key_items"] = { "cell_phone" }
+        end
+
+        for storage, items in pairs(default_light) do
+            for i, item in ipairs(items) do
+                self.light_inventory:setItem(storage, i, item)
+            end
+        end
+        for storage, items in pairs(default_dark) do
+            for i, item in ipairs(items) do
+                self.dark_inventory:setItem(storage, i, item)
+            end
+        end
     end
 
-    self.light_inventory = LightInventory()
-    if data.light_inventory then
+    if data.inventory ~= nil and self.light then
+        -- DEPRECATED in 0.11.0: If generic "inventory" data is saved and it is currently light, load it instead
+        self.light_inventory:load(data.inventory)
+    elseif data.light_inventory ~= nil then
         self.light_inventory:load(data.light_inventory)
     end
-    self.dark_inventory = DarkInventory()
-    if data.dark_inventory then
+
+    if data.inventory ~= nil and not self.light then
+        -- DEPRECATED in 0.11.0: If generic "inventory" data is saved and it is currently dark, load it instead
+        self.dark_inventory:load(data.inventory)
+    elseif data.dark_inventory ~= nil then
         self.dark_inventory:load(data.dark_inventory)
     end
 
-    if data.inventory then
-        self.inventory:load(data.inventory)
+    if self.light then
+        self.inventory = self.light_inventory
     else
-        local default_inv = Kristal.getModOption("inventory") or {}
-        if not self.light and not default_inv["key_items"] then
-            default_inv["key_items"] = { "cell_phone" }
-        end
-        for storage, items in pairs(default_inv) do
-            for i, item in ipairs(items) do
-                self.inventory:setItem(storage, i, item)
-            end
-        end
+        self.inventory = self.dark_inventory
     end
 
     local loaded_light = data.light or false
@@ -671,7 +774,7 @@ function Game:load(data, index, fade)
     Game:setFlag("is_swapping_mods", false)
     -- END SAVE FILE VARIABLES --
 
-    Kristal.callEvent(KRISTAL_EVENT.load, data, self.is_new_file, index)
+    Kristal.callEvent(KRISTAL_EVENT.load, data, self.is_new_file, index, self.temp_reload)
 
     -- Load the map if we have one
     if map then
@@ -697,7 +800,7 @@ function Game:load(data, index, fade)
         self:encounter(self:getBossRef(self.bossrush_encounters[1]).encounter)
     end
 
-    Kristal.callEvent(KRISTAL_EVENT.postLoad, swapped_dlc)
+    Kristal.callEvent(KRISTAL_EVENT.postLoad, swapped_dlc, self.temp_reload)
 
 
     --Code stolen from Simbel's depths dlc
@@ -900,6 +1003,12 @@ function Game:loadQuick(fade)
     self.quick_save = save
 end
 
+--- Creates the battle instance. You most likely do not need to call this directly.
+---@return Battle
+function Game:createBattle()
+    return Battle()
+end
+
 --- Starts a battle using the specified encounter file.
 ---@param encounter     Encounter|string    The encounter id or instance to use for this battle.
 ---@param transition?   boolean|string      Whether to start in the transition state (Defaults to `true`). As a string, represents the state to start the battle in.
@@ -920,7 +1029,7 @@ function Game:encounter(encounter, transition, enemy, context)
 
     self.state = "BATTLE"
 
-    self.battle = Battle()
+    self.battle = self:createBattle()
 
     if context then
         self.battle.encounter_context = context
@@ -978,14 +1087,14 @@ function Game:enterShop(shop, options)
     self.shop:onEnter()
 end
 
-function Game:startMinigame(game)
+function Game:startMinigame(game, ...)
     if Game.minigame then
         error("Attempt to enter minigame while already being in one")
     end
 
     Game.state = "MINIGAME"
 
-    Game.minigame = Registry.createMinigame(game)
+    Game.minigame = Registry.createMinigame(game, ...)
 
     Game.minigame:postInit()
 
@@ -1090,7 +1199,7 @@ end
 ---@return Recruit[]
 function Game:getRecruits(include_incomplete, include_hidden)
     local recruits = {}
-    for id,recruit in pairs(Game.recruits_data) do
+    for id, recruit in pairs(Game.recruits_data) do
         if (not recruit:getHidden() or include_hidden) and (recruit:getRecruited() == true or include_incomplete and type(recruit:getRecruited()) == "number" and recruit:getRecruited() > 0) then
             table.insert(recruits, recruit)
         end
@@ -1102,7 +1211,7 @@ end
 ---@param recruit string
 ---@return boolean
 function Game:hasRecruit(recruit)
-    return self:getRecruit(recruit):getRecruited() == true
+    return self:getRecruit(recruit) and self:getRecruit(recruit):getRecruited() == true
 end
 
 ---@param chara     string|PartyMember
@@ -1378,6 +1487,118 @@ function Game:isWorldHidden()
     return false
 end
 
+--- Gets whether the player is currently invulnerable to damage.
+---@return boolean invulnerable # Whether the player is currently invulnerable to damage.
+function Game:hasInvulnerability()
+    return self.inv_frames > -1
+end
+
+--- Resets the invulnerability timer to `-1`, making the player vulnerable to damage again.
+function Game:resetInvuln()
+    self.inv_frames = -1
+end
+
+--- Sets the number of frames the player is invulnerable to damage for.
+---
+--- The player will be invulnerable for as long as this number is **greater than** `-1`, causing one extra frame of invulnerability.
+--- If you would like to disable invulnerability, set this to `-1`.
+---@param frames number
+function Game:setInvulnFrames(frames)
+    self.inv_frames = frames
+end
+
+--- Gets the default number of frames the player should be invulnerable to damage for.
+---@return number frames # The default number of frames the player should be invulnerable to damage for.
+function Game:getDefaultInvulnFrames()
+    return Game:getConfig("defaultInvulnTime")
+end
+
+---@param inv_frames number
+---@return number
+function Game:applyInvulnBonuses(inv_frames)
+    return Game:callEquipmentBonusCalculations(
+        -- Current value, Base value
+        inv_frames, inv_frames,
+        -- Group calculation
+        function(item, current_frames, base_frames, num_equipped)
+            return item:calculateInvulnFrames(current_frames, base_frames, num_equipped)
+        end,
+        -- Priority getter
+        function(item)
+            return item:calculateInvulnFramesPriority()
+        end
+    )
+end
+
+--- Whether the invulnerability timer should decrease each frame.
+---
+--- This redirects to either [`Battle:shouldDecreaseInvuln()`](lua://Battle.shouldDecreaseInvuln) or [`World:shouldDecreaseInvuln()`](lua://World.shouldDecreaseInvuln),
+--- depending on the current state.
+---@return boolean? decrease_invuln # `true` if the invulnerability timer should decrease.
+function Game:shouldDecreaseInvuln()
+    if self.state == "BATTLE" and self.battle ~= nil then
+        return self.battle:shouldDecreaseInvuln()
+    elseif self.state == "OVERWORLD" and self.world ~= nil then
+        return self.world:shouldDecreaseInvuln()
+    end
+end
+
+--- Calculates a value based on the equipped items of all party members.
+---
+--- This function will search through the party members' equipped items, grouping items of the same ID and calling the `group_callback` function once
+--- for each unique equipped item, optionally sorted with a priority getter.
+---
+--- The `group_callback` function is given a reference to the first item of the group, the current value (which should be modified and returned),
+--- the base value before modification, and how many of that item are equipped across the party.
+---
+--- If a `priority_getter` function is provided, it will be called for each unique equipped item to determine the order in which they are processed.
+--- Items with lower priority values will be processed first.
+---
+--- If a `direct_callback` function is provided, it will be called for each individual equipped item before priority sorting. In the base engine, this is
+--- only used to temporarily support deprecated equipment callbacks.
+---@generic T
+---@param value T # The value which will be modified by the callback function for each equipped item.
+---@param base_value T # The base value which will be passed to the callback function for each equipped item.
+---@param group_callback fun(item: Item, value: T, base_value: T, num_equipped: integer): T # The callback function which will be called for each unique equipped item. It should return the modified value.
+---@param priority_getter? fun(item: Item): number # An optional function which will be called for each unique equipped item to determine the order in which they are processed. Items with lower priority values will be processed first.
+---@param direct_callback? fun(item: Item, value: T, base_value: T): T # An optional function which will be called for each individual equipped item, before priority sorting. It should return the modified value.
+---@return T # The final modified value after all equipped items have been processed.
+function Game:callEquipmentBonusCalculations(value, base_value, group_callback, priority_getter, direct_callback)
+    ---@type Item[]
+    local item_list = {}
+    ---@type table<string, number>
+    local num_equipped = {}
+
+    for _, party_member in ipairs(self.party) do
+        for _, item in ipairs(party_member:getEquipment()) do
+            local current_count = num_equipped[item.id]
+
+            if current_count == nil then
+                num_equipped[item.id] = 1
+                table.insert(item_list, item)
+            else
+                num_equipped[item.id] = current_count + 1
+            end
+
+            if direct_callback ~= nil then
+                value = direct_callback(item, value, base_value)
+            end
+        end
+    end
+
+    if priority_getter ~= nil then
+        table.sort(item_list, function(a, b)
+            return priority_getter(a) < priority_getter(b)
+        end)
+    end
+
+    for _, item in ipairs(item_list) do
+        value = group_callback(item, value, base_value, num_equipped[item.id])
+    end
+
+    return value
+end
+
 function Game:update()
     if self.state == "EXIT" then
         self.fader:update()
@@ -1411,6 +1632,10 @@ function Game:update()
 
     self.playtime = self.playtime + DT
 
+    if self:shouldDecreaseInvuln() then
+        self.inv_frames = self.inv_frames - DTMULT
+    end
+
     self.stage:update()
 
     Kristal.callEvent(KRISTAL_EVENT.postUpdate, DT)
@@ -1443,10 +1668,6 @@ function Game:onKeyPressed(key, is_repeat)
     elseif self.state == "OVERWORLD" then
         if self.world then
             self.world:onKeyPressed(key)
-        end
-    elseif self.state == "SHOP" then
-        if self.shop then
-            self.shop:onKeyPressed(key, is_repeat)
         end
     elseif self.state == "GAMEOVER" then
         if self.gameover then
@@ -1669,7 +1890,7 @@ end
 --- Debug function -
 --- Unlocks every party member (Except for Noel since their unlock mechanics are weird) --Thank you for not adding Noel to this list!
 function Game:unlockAllPartyMembers()
-    local unlock = {"berdly", "bor", "brenda", "ceroba", "ddelta", "dess", "hero", "jamm", "kris", "mario", "nell", "noelle", "ostarwalker", "pauling", "ralsei", "susie", "suzy"}
+    local unlock = {"berdly", "bor", "brenda", "ceroba", "ddelta", "dess", "hero", "jamm", "kris", "mario", "nell", "noelle", "ostarwalker", "pauling", "ralsei", "susie"}
     for i, v in ipairs(unlock) do
         Game:unlockPartyMember(v)
     end

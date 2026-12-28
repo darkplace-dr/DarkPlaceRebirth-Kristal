@@ -7,6 +7,10 @@ return {
         
         cutscene:text("* (You feel an ominous presence from this altar.)")
         if hero and susie and noel then
+			if Assets.isLoading() then
+				cutscene:text("* (It's probably best if you wait for reality to finish loading first.)")
+				return
+			end
             cutscene:detachFollowers()
             cutscene:detachCamera()
             cutscene:walkToSpeed(hero, "hero_marker", 4)

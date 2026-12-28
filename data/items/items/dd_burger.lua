@@ -19,6 +19,8 @@ function item:init()
     self.shop = "Double\ndarkburger\n60HP 2x"
     -- Menu description
     self.description = "It's the Double-Dark-Burger.\nIt'll take two bites to finish!"
+	-- Fusion description
+	self.fusion_description = "Heal 60 HPx2"
 
     -- Amount healed (HealItem variable)
     self.heal_amount = 60
@@ -53,12 +55,17 @@ function item:init()
 
     -- Character reactions (key = party member id)
     self.reactions = {
-        susie = "C'mon, gimme the rest!",
+        susie = {
+            susie = "C'mon, gimme the rest!",
+            len = "Noooo! give ME the rest!",
+        },
         ralsei = "M-maybe give Susie the rest?",
         noelle = "Th... there's MORE!?",
 		dess = "sorry man i REALLY only eat lettuce",
         jamm = "Huh. Leftovers. Neat.",
+        calypso = "There be leftovers...?",
         ceroba = "I'll leave the rest.",
+        len = "Could eat more of this.",
     }
 end
 

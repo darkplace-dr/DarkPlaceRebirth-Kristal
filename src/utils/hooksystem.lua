@@ -4,8 +4,10 @@ local HookSystem = {}
 HookSystem.__MOD_HOOKS = {}
 
 ---
---- Replaces a function within a class with a new function. \
---- Also allows calling the original function, allowing you to add code to the beginning or end of existing functions. \
+--- Replaces a function within a class with a new function.
+---
+--- Also allows calling the original function, allowing you to add code to the beginning or end of existing functions.
+---
 --- `HookSystem.hook()` should always be called in `Mod:init()`. An example of how to hook a function is as follows:
 --- ```lua
 --- -- this code will hook 'Object:setPosition(x, y)', and will be run whenever that function is called
@@ -13,7 +15,7 @@ HookSystem.__MOD_HOOKS = {}
 --- HookSystem.hook(Object, "setPosition", function(orig, obj, x, y)
 ---     -- calls the original code (setting its position as normal)
 ---     orig(obj, x, y)
----     
+---
 ---     -- sets 'new_x' and 'new_y' variables for the object instance
 ---     obj.new_x = x
 ---     obj.new_y = y
@@ -77,18 +79,27 @@ function HookSystem.hookScript(include)
         if not r then
             error({
                 included = include,
-                msg = "Failed to include " .. include
+                msg = string.format("Failed to include \"%s\" in hook, class not found", include)
             })
         end
         include = r
     end
+
+    if not include then
+        error({
+            included = include,
+            msg = "Failed to include class in hook, provided class is nil"
+        })
+    end
+
     local super = { super = include.__super }
     local class = setmetatable({ __hookscript_super = super, __hookscript_class = include }, HookSystem.HOOKSCRIPT_MT)
     return class, super
 end
 
 ---
---- Returns a function that calls a new function, giving it an older function as an argument. \
+--- Returns a function that calls a new function, giving it an older function as an argument.
+---
 --- Essentially, it's a version of `HookSystem.hook()` that works with local functions.
 ---
 ---@generic T : function

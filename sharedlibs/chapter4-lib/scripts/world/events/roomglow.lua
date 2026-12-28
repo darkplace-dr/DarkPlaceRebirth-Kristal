@@ -56,9 +56,9 @@ function RoomGlow:update()
 		end
 	end
 	if self.glowactive then
-		self.actind = MathUtils.lerp(self.actind, 1.05, self.lerpstrength * DTMULT)
+		self.actind = MathUtils.lerp(self.actind, 1.05, 1 - (1 - self.lerpstrength) ^ DTMULT)
 	else
-		self.actind = MathUtils.lerp(self.actind, -0.05, self.lerpstrength * DTMULT)
+		self.actind = MathUtils.lerp(self.actind, -0.05, 1 - (1 - self.lerpstrength) ^ DTMULT)
 	end
 	if self.tile_dark and self.tile_dark:getFX("shadow") then
 		self.tile_dark:getFX("shadow").alpha = self.actind
@@ -86,7 +86,11 @@ function RoomGlow:update()
 					sfx.scale = self.actind*2
 					sfx.alpha = self.actind
 				else
-					chara:addFX(ChurchShadowFX(), "shadow")
+					if Game.world.map.id == "church_pretitan" then
+						chara:addFX(MaskedChurchShadowFX(), "shadow")
+					else
+						chara:addFX(ChurchShadowFX(), "shadow")
+					end
 				end
 			end
         end
@@ -111,6 +115,7 @@ function RoomGlow:draw()
 		love.graphics.pop()
 	end
     super.draw(self)
+	love.graphics.setBlendMode("alpha", "alphamultiply")
 end
 
 return RoomGlow

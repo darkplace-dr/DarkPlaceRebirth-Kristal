@@ -4,7 +4,7 @@ return {
     end,
     ending = function(cutscene, event)
         Game.world.map.sliding = false
-		if Game.world.map.slide_time > 18 and Game:isDessMode() then
+		if Game.world.map.slide_time > 22 and Game:isDessMode() then
 			cutscene:showNametag("Dess")
 			cutscene:text("* FUCK", "annoyed", "dess")
 			cutscene:text("* dude this slide is so fuckin aids", "angry", "dess")
@@ -19,7 +19,7 @@ return {
 			cutscene:showNametag("Dess")
 			cutscene:text("* ezpz lemon squeezy", "hackerman", "dess")
 			cutscene:hideNametag()
-		elseif Game.world.map.slide_time <= 18 and Game:isDessMode() then
+		elseif Game.world.map.slide_time <= 22 and Game:isDessMode() then
 			cutscene:showNametag("Dess")
 			cutscene:text("* first try baybeeeeee", "swag", "dess")
 			cutscene:hideNametag()
@@ -74,11 +74,9 @@ return {
 			if #Game.party >= 3 then
 				local prev_leader_pm = Game.party[1]
 				Game:removePartyMember(prev_leader_pm)
-				Game:setFlag(prev_leader_pm.id.."_party", false)
 			end
 			
 			Game:addPartyMember("mario", 1)
-			Game:setFlag("mario_party", true)
 			Game:setFlag("mario_obtained", true)
 			Game.world:spawnPlayer(mario.x, mario.y, "mario")
 			mario:remove()
@@ -91,14 +89,6 @@ return {
 			
 			Game:setFlag("gotMario", true)
 			Game:unlockPartyMember("mario")
-			
-			if Game:hasPartyMember("brenda") and leader_id ~= "brenda" then
-				cutscene:showNametag("Brenda")
-				cutscene:text("* That joke is only funny the first time.", "dissapointed", "brenda")
-				
-				cutscene:showNametag("Mario")
-				cutscene:text("* There was a first time?", "main", "mario")
-			end
 			
 			if Game:hasPartyMember("jamm") and leader_id ~= "jamm" then
 				cutscene:showNametag("Jamm")

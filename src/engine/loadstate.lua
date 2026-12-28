@@ -35,7 +35,10 @@ function Loading:enter(from, dir)
 
     if not Kristal.Config["skipIntro"] then
         self.noise = love.audio.newSource("assets/music/darkplace_intro.ogg", "static")
-    end
+		if Kristal.Overlay then
+			Kristal.Overlay.setLoadBarVisibility(true)
+		end
+	end
 
     self.siner = 0
     self.factor = 1
@@ -120,7 +123,14 @@ function Loading:update()
     if (self.loading_state == Loading.States.DONE) and (loaded >= total or Kristal.Config.projectLoadingMode == LoadingMode.LAZY) and self.key_check and (self.animation_done or Kristal.Config["skipIntro"]) then
         -- We're done loading! This should only happen once.
         self.done_loading = true
-
+		if Kristal.Overlay then
+			if Kristal.Config["skipIntro"] then
+				if Kristal.Config["projectLoadingMode"] ~= LoadingMode.FULL then
+					Kristal.Overlay.setLoadBarVisibility("tralse")
+				end
+			end
+			Kristal.Overlay.setLoadBarProjectMode(true)
+		end
         if Kristal.DessYouFuckingIdiot then
             local saveData = JSON.decode(love.filesystem.read("saves/file_dessyoufuckingpretzel.json"))
             if not Kristal.loadMod("dpr_main", 666, saveData.name) then

@@ -17,6 +17,8 @@ function item:init()
     self.shop = "Even non-TVs\ncan eat it\nHP+100"
     -- Menu description
     self.description = "A TV-shaped premade meal."
+	-- Fusion description
+	self.fusion_description = "Heal 100 HP"
     -- Description varies per save file slot
     self.description_variants = {
         [1] = "A TV-shaped premade meal. The TV's pointy\nnose is used as a cone for the ice cream.",
@@ -57,7 +59,9 @@ function item:init()
             dess = "Wow, it is pretty ice-shocking",
             ceroba = "(I wonder if they have my favorite...)",
             jamm = "What flavor is this? I like it.",
-            ["jamm+marcy"] = "Yeah, you deserve it, Marcy."
+            ["jamm+marcy"] = "Yeah, you deserve it, Marcy.",
+            calypso = "Argh, brain freeze!!",
+            len = "TV TIME, TV TIME! like my impression?",
         },
         [2] = {
             hero = "Meaty.",
@@ -72,7 +76,9 @@ function item:init()
                 ceroba = "What does \"vegan\" mean anyway?",
                 jamm = "No meat or dairy. No fun."
             },
-            jamm = "It... TASTES like meat, at least."
+            jamm = "It... TASTES like meat, at least.",
+            calypso = "Vegan meat be nice for a change.",
+            len = "Not my usual choice, but i'll take it.",
         },
         [3] = {
             hero = "That's... not my favourite.",
@@ -81,7 +87,9 @@ function item:init()
             noelle = "Mmm, butterscotch!",
             dess = "UNDERTALE 2",
             ceroba = "Would be great with some tea.",
-            jamm = "Wow! Pie is delicious!"     -- Never had pie before
+            jamm = "Wow! Pie is delicious!",     -- Never had pie before
+            calypso = "The flavor o' wildberry...?",
+            len = "Mhhh, i love this flavour.",
         },
         [4] = {
             hero = "At least that's edible.",
@@ -89,8 +97,10 @@ function item:init()
             ralsei = "Such a rich flavor!",
             noelle = "It's crunchy like a salad!",
             dess = "slop",
-            ceroba = "A bold decision to mix so much stuff.",
-            jamm = "I always liked trail mix."
+            ceroba = "That's a lot of stuff...",
+            jamm = "I always liked trail mix.",
+            calypso = "There be a lot here...",
+            len = "I hope this is edible.",
         }
     }
 end

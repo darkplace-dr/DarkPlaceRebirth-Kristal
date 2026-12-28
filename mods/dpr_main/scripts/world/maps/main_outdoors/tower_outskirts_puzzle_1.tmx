@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.11" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="21" height="16" tilewidth="40" tileheight="40" infinite="0" nextlayerid="14" nextobjectid="53">
+ <editorsettings>
+  <export target="tower_outskirts_puzzle_1.lua" format="lua"/>
+ </editorsettings>
+ <properties>
+  <property name="music" value="deltarune/wind_highplace"/>
+  <property name="name" value="Dark World"/>
+ </properties>
+ <tileset firstgid="1" source="../../tilesets/blue_grass_lol.tsx"/>
+ <tileset firstgid="209" source="../../tilesets/towntiles.tsx"/>
+ <tileset firstgid="495" source="../../tilesets/cliffs.tsx"/>
+ <tileset firstgid="579" source="../../tilesets/brickswalls2_purple.tsx"/>
+ <tileset firstgid="864" source="../../tilesets/tower_outskirts.tsx"/>
+ <objectgroup id="9" name="objects_fountain">
+  <object id="22" name="tower_bg" x="0" y="320" width="40" height="40">
+   <properties>
+    <property name="floorlevel" type="bool" value="false"/>
+    <property name="spawnstars" type="bool" value="false"/>
+    <property name="tower" type="bool" value="false"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup color="#00aaff" id="12" name="objects_lanterns">
+  <object id="41" name="ropelantern" x="100" y="400">
+   <properties>
+    <property name="nodecount" type="int" value="10"/>
+    <property name="prewind" type="bool" value="true"/>
+    <property name="ropecolor" type="color" value="#ff441d62"/>
+    <property name="ropefade" type="bool" value="false"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="45" name="ropelantern" x="260" y="400">
+   <properties>
+    <property name="lit" type="bool" value="false"/>
+    <property name="nodecount" type="int" value="10"/>
+    <property name="prewind" type="bool" value="true"/>
+    <property name="ropecolor" type="color" value="#ff441d62"/>
+    <property name="ropefade" type="bool" value="false"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="51" name="ropelantern" x="580" y="400">
+   <properties>
+    <property name="lit" type="bool" value="false"/>
+    <property name="nodecount" type="int" value="10"/>
+    <property name="prewind" type="bool" value="true"/>
+    <property name="ropecolor" type="color" value="#ff441d62"/>
+    <property name="ropefade" type="bool" value="false"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="52" name="ropelantern" x="740" y="400">
+   <properties>
+    <property name="nodecount" type="int" value="10"/>
+    <property name="prewind" type="bool" value="true"/>
+    <property name="ropecolor" type="color" value="#ff441d62"/>
+    <property name="ropefade" type="bool" value="false"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <layer id="1" name="tiles" width="21" height="16">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,
+1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,1284,
+1285,1285,1305,1285,1285,1305,1285,1285,1305,1285,1305,1285,1285,1285,1285,1285,1285,1285,1285,1285,1285,
+1158,1159,1160,1161,1158,1159,1160,1161,1158,1159,1160,1161,1158,1159,1160,1161,1158,1159,1160,1161,1158,
+1179,1180,1181,1182,1179,1180,1181,1182,1179,1180,1181,1182,1179,1180,1181,1182,1179,1180,1181,1182,1179,
+1179,1201,1202,1203,1179,1201,1202,1203,1179,1201,1202,1203,1179,1201,1202,1203,1179,1201,1202,1203,1179,
+1179,1222,1223,1224,1179,1222,1223,1224,1179,1222,1223,1224,1179,1222,1223,1224,1179,1222,1223,1224,1179,
+1179,1243,1244,1245,1179,1243,1244,1245,1179,1243,1244,1245,1179,1243,1244,1245,1179,1243,1244,1245,1179,
+1179,1243,1244,1245,1179,1243,1244,1245,1179,1243,1244,1245,1179,1243,1244,1245,1179,1243,1244,1245,1179
+</data>
+ </layer>
+ <layer id="5" name="decals" width="21" height="16">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+1289,1289,1289,1289,1289,1289,1289,1289,1289,1289,1289,1289,1289,1289,1289,1289,1289,1289,1289,1289,1289,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup color="#0000ff" id="4" name="collision">
+  <object id="2" x="0" y="240" width="840" height="40"/>
+  <object id="32" x="0" y="400" width="850" height="40"/>
+ </objectgroup>
+ <objectgroup color="#ff00ff" id="2" name="objects">
+  <object id="24" name="footstep" x="0" y="0" width="40" height="40">
+   <properties>
+    <property name="player" type="bool" value="true"/>
+   </properties>
+  </object>
+  <object id="34" name="transition" x="840" y="280" width="40" height="120">
+   <properties>
+    <property name="map" value="main_outdoors/tower_outskirts_puzzle_2"/>
+    <property name="marker" value="entry_left"/>
+   </properties>
+  </object>
+  <object id="47" name="platwind" x="40" y="0">
+   <properties>
+    <property name="swirlcolor" type="color" value="#ff00a2e8"/>
+    <property name="winddir" type="float" value="180"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="48" name="transition" x="-40" y="280" width="40" height="120">
+   <properties>
+    <property name="map" value="main_outdoors/tower_outskirts_start"/>
+    <property name="marker" value="entry"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup color="#aa00ff" id="3" name="markers">
+  <object id="6" name="spawn" x="240" y="340">
+   <point/>
+  </object>
+  <object id="35" name="entry_right" x="800" y="340">
+   <point/>
+  </object>
+  <object id="49" name="entry_left" x="40" y="340">
+   <point/>
+  </object>
+ </objectgroup>
+ <layer id="8" name="Tile Layer 4" width="21" height="16">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+1310,1310,1310,1310,1310,1310,1310,1310,1310,1310,1310,1310,1310,1310,1310,1310,1310,1310,1310,1310,1310,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup color="#55ffff" id="11" name="objects_overlay">
+  <object id="23" name="filter" x="0" y="0">
+   <properties>
+    <property name="type" value="blue_glows"/>
+   </properties>
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="7" name="objects_stars"/>
+</map>

@@ -1,4 +1,5 @@
---- The `Battle` Object manages everything related to battles in Kristal. \
+--- The `Battle` Object manages everything related to battles in Kristal.
+---
 --- A globally available reference to the in-use `Battle` instance is stored in [`Game.battle`](lua://Game.battle).
 ---
 ---@class Battle : Object
@@ -218,6 +219,62 @@ function Battle:init()
     self.on_finish_action = nil
 
     self.defending_begin_timer = 0
+    self.defending_end_timer = 0
+
+    self.action_button_types = {}
+end
+
+--- Registers the action buttons.
+function Battle:registerActionButtons()
+    self:registerDefaultActionButtons()
+
+    self.encounter:registerActionButtons()
+    Kristal.callEvent(KRISTAL_EVENT.registerActionButtons)
+end
+
+--- Registers the default action buttons.
+function Battle:registerDefaultActionButtons()
+    self:registerActionButton("fight", function(battler, x, y) return FightButton(battler, x, y) end)
+    self:registerActionButton("act", function(battler, x, y) return ActButton(battler, x, y) end)
+    self:registerActionButton("magic", function(battler, x, y) return MagicButton(battler, x, y) end)
+    self:registerActionButton("item", function(battler, x, y) return ItemButton(battler, x, y) end)
+    self:registerActionButton("defend", function(battler, x, y) return DefendButton(battler, x, y) end)
+    self:registerActionButton("spare", function(battler, x, y) return SpareButton(battler, x, y) end)
+end
+
+--- Register a new action button with the given ID.
+---@param id string The ID of the button.
+---@param constructor fun(battler: PartyBattler, x: number, y: number):ActionButton  A constructor function that takes event data and returns a button instance.
+function Battle:registerActionButton(id, constructor)
+    if self.action_button_types[id] then
+        Logging.warn("Replacing already-registered button '" .. id .. "'...")
+    end
+
+    self.action_button_types[id] = constructor
+end
+
+--- Check if a button with the given ID is registered.
+---@param id string The ID of the button.
+function Battle:hasActionButton(id)
+    return self.action_button_types[id] ~= nil
+end
+
+--- Get the constructor function registered with the given ID.
+---@param id string The ID of the button.
+function Battle:getActionButton(id)
+    return self.action_button_types[id]
+end
+
+--- Create a new action button instance of the given ID, using the provided data.
+---@param id string The ID of the button.
+---@return ActionButton button The created button instance.
+function Battle:createActionButton(id, battler, x, y)
+    local event_class = self.action_button_types[id]
+    if event_class then
+        return event_class(battler, x, y)
+    else
+        error("ActionButton '" .. id .. "' is not registered!")
+    end
 end
 
 function Battle:createPartyBattlers()
@@ -291,6 +348,20 @@ function Battle:createPartyBattlers()
 
 end
 
+function Battle:createBattleUI()
+    return self:addChild(BattleUI())
+end
+
+function Battle:createTensionBar()
+    return self:addChild(TensionBar(-25, 40, true))
+end
+
+function Battle:createUI()
+    self.background = self.encounter:createBackground()
+    self.battle_ui = self:createBattleUI()
+    self.tension_bar = self:createTensionBar()
+end
+
 ---@param state string
 ---@param encounter string|Encounter
 function Battle:postInit(state, encounter)
@@ -301,8 +372,6 @@ function Battle:postInit(state, encounter)
     else
         self.encounter = encounter
     end
-
-    self.background = self.encounter:createBackground()
 
     if Game.world.music:isPlaying() and self.encounter.music then
         self.resume_world_music = true
@@ -322,11 +391,9 @@ function Battle:postInit(state, encounter)
         end
     end
 
-    self.battle_ui = BattleUI()
-    self:addChild(self.battle_ui)
+    self:registerActionButtons()
 
-    self.tension_bar = TensionBar(-25, 40, true)
-    self:addChild(self.tension_bar)
+    self:createUI()
 
     self.battler_targets = {}
     for index, battler in ipairs(self.party) do
@@ -449,7 +516,7 @@ function Battle:getState()
 end
 
 --- Returns the current substate of the battle.
----@return BattleSubState
+---@return string
 function Battle:getSubState()
     return self.substate
 end
@@ -509,20 +576,9 @@ function Battle:checkEndWaves(old, new, reason)
                 should_end = false
             end
         end
-        if should_end then
-            self:returnSoul()
-            if self.arena then
-                self.arena:remove()
-                self.arena = nil
-            end
-            for _, battler in ipairs(self.party) do
-                battler.targeted = false
-            end
+        if should_end and old == "DEFENDING" and new ~= "DEFENDINGBEGIN" then
+            self:internalEndWaves()
         end
-    end
-
-    if old == "DEFENDING" and new ~= "DEFENDINGBEGIN" and should_end then
-        self:endWaves()
     end
 end
 
@@ -786,7 +842,7 @@ function Battle:onVictory()
         self.tension_bar:hide()
     end
 
-    self:endWaves()
+    self:internalEndWaves()
 
     for _, battler in ipairs(self.party) do
         battler:setSleeping(false)
@@ -807,20 +863,15 @@ function Battle:onVictory()
     end
     if self.back_row then self.back_row:setAnimation("battle/victory") end
 
-    self.money = self.money + (math.floor(((Game:getTension() * 2.5) / 10)) * Game.chapter)
+    local tp_money = math.floor((Game:getTension() * 2.5) / 10) * Game.chapter
 
-    for _, battler in ipairs(self.party) do
-        for _, equipment in ipairs(battler.chara:getEquipment()) do
-            self.money = math.floor(equipment:applyMoneyBonus(self.money) or self.money)
-        end
-    end
+    if Game:getFlag("tension_storage", false) then tp_money = 0 end
 
-    self.money = math.floor(self.money)
+    self.money = self.money + tp_money
+    self.money = self:applyMoneyBonuses(self.money)
+    self.money = math.floor(math.max(self.money, 0))
 
     self.money = self.encounter:getVictoryMoney(self.money) or self.money
-    if not self.killed then
-        self.xp = 0
-    end
     self.xp = self.encounter:getVictoryXP(self.xp) or self.xp
 
     -- if (in_dojo) then
@@ -840,7 +891,7 @@ function Battle:onVictory()
     --     win_text == "* You won the battle!"
     -- end
 
-    if self.used_violence and Game:getConfig("growStronger") then
+    if self.used_violence and self.encounter:shouldGrowStronger() then
         local stronger = "You"
 
         local party_to_lvl_up = {}
@@ -863,22 +914,6 @@ function Battle:onVictory()
         Assets.playSound("dtrans_lw", 0.7, 2)
     end
 
-    if self.killed then
-        local levelup = false
-        for i,v in ipairs(self.party) do
-            local love = v.chara.love
-            v.chara:addExp(self.xp)
-            if v.chara.love > love then
-                levelup = true
-            end
-        end
-        if levelup then
-            win_text = "* You won!\n* Got " .. self.xp .. " EXP and " .. self.money .. " "..Game:getConfig("darkCurrencyShort")..".\n* Your LOVE increased!"
-
-            Assets.playSound("levelup", 1, 1)
-        end
-    end
-
     win_text = self.encounter:getVictoryText(win_text, self.money, self.xp) or win_text
 
     if self.encounter.no_end_message then
@@ -891,139 +926,6 @@ function Battle:onVictory()
             return true
         end)
     end
-end
-
-function Battle:onFlee()
-    self.current_selecting = 0
-    local flee_complete = false
-
-    if self.tension_bar then
-        self.tension_bar:hide()
-    end
-
-    for _,battler in ipairs(self.party) do
-        battler:setSleeping(false)
-        battler.defending = false
-        battler.action = nil
-
-        if battler.chara:getHealth() <= 0 then
-            battler:revive()
-            battler.chara:setHealth(1)
-        end
-
-        battler:setAnimation("battle/hurt")
-
-        Assets.playSound("defeatrun")
-
-        local sweat = Sprite("effects/defeat/sweat")
-        sweat:setOrigin(0.5, 0.5)
-        sweat:setScale(0.5, 0.5)
-        sweat:play(5/30, true)
-        sweat.layer = 100
-        battler:addChild(sweat)
-
-        Game.battle.timer:after(15/30, function()
-            sweat:remove()
-            battler:getActiveSprite().run_away_2 = true
-            flee_complete = true
-        end)
-
-        local box = self.battle_ui.action_boxes[self:getPartyIndex(battler.chara.id)]
-        box:resetHeadIcon()
-    end
-    if self.back_row then
-        self.back_row:setAnimation("battle/hurt")
-
-        local sweat = Sprite("effects/defeat/sweat")
-        sweat:setOrigin(0.5, 0.5)
-        sweat:setScale(0.5, 0.5)
-        sweat:play(5/30, true)
-        sweat.layer = 100
-        self.back_row:addChild(sweat)
-
-        Game.battle.timer:after(15/30, function()
-            sweat:remove()
-            self.back_row:getActiveSprite().run_away_2 = true
-            flee_complete = true
-        end)
-    end
-
-    -- self.money = self.money + (math.floor(((Game:getTension() * 2.5) / 10)) * Game.chapter)
-
-    for _,battler in ipairs(self.party) do
-        for _,equipment in ipairs(battler.chara:getEquipment()) do
-            self.money = math.floor(equipment:applyMoneyBonus(self.money) or self.money)
-        end
-    end
-
-    self.money = math.floor(self.money)
-
-    self.money = self.encounter:getVictoryMoney(self.money) or self.money
-    self.xp = self.encounter:getVictoryXP(self.xp) or self.xp
-    -- if (in_dojo) then
-    --     self.money = 0
-    -- end
-
-    Game.money = Game.money + self.money
-    Game.xp = Game.xp + self.xp
-
-    if (Game.money < 0) then
-        Game.money = 0
-    end
-    
-    local earn_text = ""
-    if self.money ~= 0 or self.xp ~= 0 then
-        earn_text = "* Ran away with " .. self.xp .. " EXP and " .. self.money .. " "..Game:getConfig("darkCurrencyShort").."."
-    end
-        
-    if self.used_violence and Game:getConfig("growStronger") then
-        local stronger = "You"
-
-        for _,battler in ipairs(self.party) do
-            Game.level_up_count = Game.level_up_count + 1
-            battler.chara:onLevelUp(Game.level_up_count)
-
-            if battler.chara.id == Game:getConfig("growStrongerChara") then
-                stronger = battler.chara:getName()
-            end
-        end
-
-        earn_text = "* Ran away with " .. self.money .. " "..Game:getConfig("darkCurrencyShort")..".\n* "..stronger.." became stronger."
-
-        Assets.playSound("dtrans_lw", 0.7, 2)
-        --scr_levelup()
-    end
-    
-    local flee_text = "* "
-    
-    local flee_list = {
-        "I'm outta here.",
-        "I've got better to do.",
-        "Escaped...",
-        "Don't slow me down."
-    }
-    
-    for _,battler in pairs(Game.battle.party) do
-        for _,text in pairs(battler.chara:getFleeText()) do
-            table.insert(flee_list, text)
-        end
-    end
-    
-    if earn_text == "" then
-        flee_text = flee_text .. Utils.pick(flee_list)
-    else
-        flee_text = earn_text
-    end
-    
-    self:battleText(flee_text, function()
-        for _,battler in ipairs(self.party) do
-            battler:getActiveSprite().run_away_2 = false
-            battler.x = battler.x - 240
-        end
-        self:setState("TRANSITIONOUT")
-        self.encounter:onBattleEnd()
-        return true
-    end)
 end
 
 --- Called when the [`BattleState`](lua://BattleState) is changed to TRANSITIONOUT.
@@ -1155,6 +1057,7 @@ end
 function Battle:onDefendingEndState()
     self:undarken()
     self:hideTargets()
+    self.defending_end_timer = 0
 end
 
 --- Called when the [`BattleState`](lua://BattleState) is changed to BATTLETEXT.
@@ -1214,8 +1117,30 @@ function Battle:onStateChange(old, new, reason)
 end
 
 --- Forcibly end the wave.
+---
 --- This should not be called in place of normal wave ending via time or enemy defeat.
+---
+--- This ends up entering the DEFENDINGEND state.
 function Battle:endWaves()
+    self:setState("DEFENDINGEND")
+end
+
+--- Responsible for actually ending the waves.
+---
+--- This removes the arena, returns the soul, ends all of the waves, and moves to the next turn if specified.
+---
+--- This should NOT be called by user code; instead, use [`Battle:endWaves()`](lua://Battle.endWaves) to end the waves if an immediate end is needed.
+---@private
+function Battle:internalEndWaves()
+    self:returnSoul()
+    if self.arena then
+        self.arena:remove()
+        self.arena = nil
+    end
+    for _, battler in ipairs(self.party) do
+        battler.targeted = false
+    end
+
     for _, wave in ipairs(self.waves) do
         if not wave:onEnd(false) then
             wave:clear()
@@ -1223,32 +1148,14 @@ function Battle:endWaves()
         end
     end
 
-    local function exitWaves()
+    self.encounter:onWavesDone()
+
+    self.timer:after(15 / 30, function()
         for _, wave in ipairs(self.waves) do
             wave:onArenaExit()
         end
         self.waves = {}
-    end
-
-    local ending_wave = self.state_reason == "WAVEENDED"
-
-    if self:hasCutscene() then
-        self.cutscene:after(function()
-            exitWaves()
-            if ending_wave then
-                self:nextTurn()
-            end
-        end)
-    else
-        self.timer:after(15 / 30, function()
-            exitWaves()
-            if ending_wave then
-                self:nextTurn()
-            end
-        end)
-    end
-
-    self.encounter:onWavesDone()
+    end)
 end
 
 --- Gets the location the soul should spawn at when waves start by default
@@ -1269,17 +1176,20 @@ end
 function Battle:spawnSoul(x, y)
     local bx, by = self:getSoulLocation()
     local color = { self.encounter:getSoulColor() }
+
     self:addChild(HeartBurst(bx - 2, by + 1, color))
+
     if not self.soul then
         self.soul = self.encounter:createSoul(bx, by, color)
         self.soul:transitionTo(x or SCREEN_WIDTH / 2, y or SCREEN_HEIGHT / 2)
         self.soul.target_alpha = self.soul.alpha
         self.soul.alpha = 0
-        if Game:getConfig("soulInvBetweenWaves") then
-            self.soul.inv_timer = Game.old_soul_inv_timer
-        end
-        Game.old_soul_inv_timer = 0
         self:addChild(self.soul)
+    end
+
+    if not Game:getConfig("soulInvBetweenWaves") then
+        -- There is technically one frame of invulnerability here, otherwise it would be `-1`
+        Game:setInvulnFrames(0)
     end
 
     if self.state == "DEFENDINGBEGIN" or self.state == "DEFENDING" then
@@ -1292,7 +1202,6 @@ function Battle:returnSoul(dont_destroy)
     if dont_destroy == nil then dont_destroy = false end
     local bx, by = self:getSoulLocation(true)
     if self.soul then
-        Game.old_soul_inv_timer = self.soul.inv_timer
         self.soul:transitionTo(bx - 2, by + 1, not dont_destroy)
     end
 end
@@ -1367,7 +1276,8 @@ function Battle:getXAction(xact_name, party)
     end
 end
 
---- A simple redirect to the Encounter's [`getInitialEncounterText`](lua://Encounter.getInitialEncounterText). \
+--- A simple redirect to the Encounter's [`getInitialEncounterText`](lua://Encounter.getInitialEncounterText).
+---
 --- Here for encapsulation and hooking, if you need more complex behavior.
 ---@return string|string[] text # If a table, you should use [next] to advance the text
 ---@return string? portrait # The portrait to show
@@ -1376,7 +1286,8 @@ function Battle:getInitialEncounterText()
     return self.encounter:getInitialEncounterText()
 end
 
---- A simple redirect to the Encounter's [`getEncounterText`](lua://Encounter.getEncounterText). \
+--- A simple redirect to the Encounter's [`getEncounterText`](lua://Encounter.getEncounterText).
+---
 --- Here for encapsulation and hooking, if you need more complex behavior.
 ---@return string|string[] text # If a table, you should use [next] to advance the text
 ---@return string? portrait # The portrait to show
@@ -1584,7 +1495,9 @@ function Battle:processAction(action)
             end
         end
 
-        battler:setAnimation("battle/attack", function()
+        battler:setAnimation("battle/attack")
+
+        self.timer:after(10 / 30, function()
             action.icon = nil
 
             if action.target and action.target.done_state then
@@ -1750,19 +1663,21 @@ function Battle:processAction(action)
                 self:battleText(text)
             end
             battler:setAnimation("battle/item", function()
-                local party = {action.target}
-                if action.target[1] then
-                    party = Game.battle.party
-                end
-                for _,char in ipairs(party) do
-                    for index, chara in ipairs(Game.battle.party) do
-                        local reaction = chara.chara:getBattleReaction(item, char.chara)
-                        if reaction and chara.chara:getHealth() > 0 then
-                            self.battle_ui.action_boxes[index].reaction_alpha = 50
-                            self.battle_ui.action_boxes[index].reaction_text = reaction
-                        end
-                    end
-                end
+				if action.target then
+					local party = {action.target}
+					if action.target[1] then
+						party = Game.battle.party
+					end
+					for _,char in ipairs(party) do
+						for index, chara in ipairs(Game.battle.party) do
+							local reaction = chara.chara:getBattleReaction(item, char.chara)
+							if reaction and chara.chara:getHealth() > 0 then
+								self.battle_ui.action_boxes[index].reaction_alpha = 50
+								self.battle_ui.action_boxes[index].reaction_text = reaction
+							end
+						end
+					end
+				end
                 local result = item:onBattleUse(battler, action.target)
                 if result or result == nil then
                     self:finishAction(action)
@@ -1814,7 +1729,7 @@ function Battle:processAction(action)
         return false
     else
         -- we don't know how to handle this...
-        Kristal.Console:warn("Unhandled battle action: " .. tostring(action.action))
+        Logging.warnNotify("Unhandled battle action: " .. tostring(action.action))
         return true
     end
 end
@@ -2005,21 +1920,19 @@ function Battle:endActionAnimation(battler, action, callback)
     end
 end
 
---- Turns a party member's turn from an ACT into a SPELL cast \
+--- Turns a party member's turn from an ACT into a SPELL cast.
+---
 --- *Should be called from inside [`EnemyBattler:onAct()`](lua://EnemyBattler.onAct)*
 ---@param spell     string|Spell        The name of the spell that should be casted by `user`
 ---@param battler   Battler             The battler that initiates the ACT
 ---@param user      string              The id of the battler that should cast the spell
----@param target?   Battler[]|Battler   An optional list of battlers that 
+---@param target?   Battler[]|Battler   An optional list of battlers that
 function Battle:powerAct(spell, battler, user, target)
 
     local user_battler = self:getPartyBattler(user)
     local user_index = self:getPartyIndex(user)
 
-    if user_battler == nil then
-        Kristal.Console:error("Invalid power act user: " .. tostring(user))
-        return
-    end
+    assert(battler ~= nil, "Invalid battler for powerAct: " .. tostring(battler))
 
     if type(spell) == "string" then
         spell = Registry.createSpell(spell)
@@ -2242,11 +2155,18 @@ function Battle:commitSingleAction(action)
         anim = action.data:getSelectAnimation()
         local result = action.data:onSelect(battler, action.target)
         if result ~= false then
-            if action.tp then
+            if action.tp ~= nil then
+                local amount = action.tp
+
+                if Game:getConfig("newSpellCostCalculation") then
+                    -- Floor to 100 (if negative, ceil)
+                    amount = MathUtils.roundToZero(amount)
+                end
+
                 if action.tp > 0 then
-                    Game:giveTension(action.tp)
+                    Game:giveTension(amount)
                 elseif action.tp < 0 then
-                    Game:removeTension(-action.tp)
+                    Game:removeTension(-amount)
                 end
             end
             battler:setAnimation(anim)
@@ -2379,6 +2299,7 @@ end
 ---@param collider Collider|Object
 ---@return boolean          collided
 ---@return Arena|Solid?     colliding_with
+---@deprecated Use `Battle:solidMeetsCollider` or `Battle:solidMeetsObject` instead
 function Battle:checkSolidCollision(collider)
     if NOCLIP then return false end
     Object.startCache()
@@ -2390,6 +2311,52 @@ function Battle:checkSolidCollision(collider)
     end
     for _, solid in ipairs(Game.stage:getObjects(Solid)) do
         if solid:collidesWith(collider) then
+            Object.endCache()
+            return true, solid
+        end
+    end
+    Object.endCache()
+    return false
+end
+
+--- Returns whether a Collider collides with a Solid or the arena
+---@param collider Collider
+---@return boolean          collided
+---@return Arena|Solid?     colliding_with
+function Battle:solidMeetsCollider(collider)
+    if NOCLIP then return false end
+    Object.startCache()
+    if self.arena then
+        if self.arena:meetsCollider(collider) then
+            Object.endCache()
+            return true, self.arena
+        end
+    end
+    for _, solid in ipairs(Game.stage:getObjects(Solid)) do
+        if solid:meetsCollider(collider) then
+            Object.endCache()
+            return true, solid
+        end
+    end
+    Object.endCache()
+    return false
+end
+
+--- Returns whether an Object collides with a Solid or the arena
+---@param object Object
+---@return boolean          collided
+---@return Arena|Solid?     colliding_with
+function Battle:solidMeetsObject(object)
+    if NOCLIP then return false end
+    Object.startCache()
+    if self.arena then
+        if self.arena:meetsObject(object) then
+            Object.endCache()
+            return true, self.arena
+        end
+    end
+    for _, solid in ipairs(Game.stage:getObjects(Solid)) do
+        if solid:meetsObject(object) then
             Object.endCache()
             return true, solid
         end
@@ -2618,9 +2585,34 @@ end
 
 function Battle:startProcessing()
     self.has_acted = false
+
+    for _, battler in ipairs(self.party) do
+        -- GreenApron healing effect
+        local _, greenapron_count = battler.chara:checkArmor("greenapron")
+        if greenapron_count > 0 then
+            self:doGreenApronHeal(battler, greenapron_count)
+        end
+    end
+
     if not self.encounter:onActionsStart() then
         self:setState("ACTIONS")
     end
+end
+
+---@param battler PartyBattler
+---@param num_equipped integer
+function Battle:doGreenApronHeal(battler, num_equipped)
+    local action = self:getActionBy(battler)
+
+    if action == nil or action.action ~= "DEFEND" then
+        return
+    end
+
+    -- DIFFERENCE: In DELTARUNE, this does not stack, as you cannot have multiple equipped.
+    local heal_percentage = 0.16 * num_equipped
+
+    local heal_amount = MathUtils.round(battler.chara:getStat("health") * heal_percentage)
+    battler:heal(heal_amount)
 end
 
 ---@param index integer
@@ -2740,7 +2732,7 @@ function Battle:nextTurn()
     while not (self.party[self.current_selecting]:isActive()) do
         self.current_selecting = self.current_selecting + 1
         if self.current_selecting > #self.party then
-            Kristal.Console:warn("Nobody up! This shouldn't happen...")
+            Logging.warnNotify("Nobody up! This shouldn't happen...")
             self.current_selecting = 1
             break
         end
@@ -3000,12 +2992,13 @@ function Battle:hasCutscene()
     return self.cutscene and not self.cutscene.ended
 end
 
---- Starts a cutscene in battle \
+--- Starts a cutscene in battle
+---
 --- *When setting a cutscene during the `ACTIONS` state, see [`Battle:startActCutscene()](lua://Battle.startActCutscene) instead*
 ---@overload fun(self: Battle, id: string, ...)
 ---@overload fun(self: World, func: BattleCutsceneFunc, ...)
 ---@param group string  The name of the group the cutscene is a part of
----@param id    string  The id of the cutscene 
+---@param id    string  The id of the cutscene
 ---@param ...   any     Additional arguments that will be passed to the cutscene function
 ---@return BattleCutscene?
 function Battle:startCutscene(group, id, ...)
@@ -3025,10 +3018,10 @@ function Battle:startCutscene(group, id, ...)
     return self.cutscene
 end
 
---- Starts a cutscene in battle where the cutscene receives the the currently ACTing character and the ACT's target as additional arguments \
+--- Starts a cutscene in battle where the cutscene receives the the currently ACTing character and the ACT's target as additional arguments.
 ---@overload fun(self: Battle, id: string, dont_finish?: boolean)
 ---@param group         string  The name of the group the cutscene is a part of
----@param id            string  The id of the cutscene 
+---@param id            string  The id of the cutscene
 ---@param dont_finish?  boolean Whether the action should end when the cutscene finishes (defaults to `false`)
 ---@return Cutscene?
 function Battle:startActCutscene(group, id, dont_finish)
@@ -3111,6 +3104,8 @@ function Battle:update()
         self:updateDefendingBegin()
     elseif self.state == "DEFENDING" then
         self:updateWaves()
+    elseif self.state == "DEFENDINGEND" then
+        self:updateDefendingEnd()
     elseif self.state == "ENEMYDIALOGUE" then
         self:updateEnemyDialogue()
     elseif self.state == "SHORTACTTEXT" then
@@ -3400,6 +3395,13 @@ function Battle:updateWaves()
     end
 end
 
+function Battle:updateDefendingEnd()
+    if self.defending_end_timer >= 15 then
+        self:nextTurn()
+    end
+    self.defending_end_timer = self.defending_end_timer + DTMULT
+end
+
 function Battle:updateShortActText()
     if Input.pressed("confirm") or Input.down("menu") then
         if (not self.battle_ui.short_act_text_1:isTyping()) and
@@ -3446,9 +3448,9 @@ function Battle:drawDebug()
     self:debugPrintOutline("CTRL+Y - win battle", 4, 96)
     self:debugPrintOutline("CTRL+M - pause/resume music", 4, 112)
     self:debugPrintOutline("CTRL+F - end current wave", 4, 128)
-    self:debugPrintOutline("CTRL+B - kill party", 4, 144)
     self:debugPrintOutline("CTRL+K - fill tension", 4, 160)
     self:debugPrintOutline("CTRL+N - toggle noclip", 4, 176)
+    self:debugPrintOutline("CTRL+I - toggle invincibility", 4, 192)
 end
 
 function Battle:draw()
@@ -3667,6 +3669,171 @@ function Battle:addMenuItem(tbl)
     return tbl
 end
 
+--- An internal function responsible for adding the default X-Action to the battle menu.
+function Battle:addDefaultXActionMenuItems(battler)
+    local spell = {
+        ["name"] = Game.battle.enemies[1]:getXAction(battler),
+        ["target"] = "xact",
+        ["id"] = 0,
+        ["default"] = true,
+        ["party"] = {},
+        ["tp"] = 0
+    }
+
+    Game.battle:addMenuItem({
+        ["name"] = battler.chara:getXActName() or "X-Action",
+        ["tp"] = 0,
+        ["color"] = { battler.chara:getXActColor() },
+        ["data"] = spell,
+        ["callback"] = function(menu_item)
+            Game.battle.selected_xaction = spell
+            Game.battle:setState("ENEMYSELECT", "XACT")
+        end
+    })
+end
+
+--- An internal function responsible for adding X-Actions to the battle menu.
+function Battle:addXActionMenuItems(battler)
+    if Game.battle.encounter.default_xactions and battler.chara:hasXAct() then
+        self:addDefaultXActionMenuItems(battler)
+    end
+
+    for id, action in ipairs(Game.battle.xactions) do
+        if action.party == battler.chara.id then
+            local spell = {
+                ["name"] = action.name,
+                ["target"] = "xact",
+                ["id"] = id,
+                ["default"] = false,
+                ["party"] = {},
+                ["tp"] = action.tp or 0
+            }
+
+            Game.battle:addMenuItem({
+                ["name"] = action.name,
+                ["tp"] = action.tp or 0,
+                ["description"] = action.description,
+                ["color"] = action.color or { 1, 1, 1, 1 },
+                ["data"] = spell,
+                ["callback"] = function(menu_item)
+                    Game.battle.selected_xaction = spell
+                    Game.battle:setState("ENEMYSELECT", "XACT")
+                end
+            })
+        end
+    end
+end
+
+--- An internal function responsible for adding spells to the battle menu.
+function Battle:addSpellMenuItems(battler)
+    for _, spell in ipairs(battler.chara:getSpells()) do
+        ---@type table|function
+        local color = spell.color or { 1, 1, 1, 1 }
+        if spell:hasTag("spare_tired") then
+            local has_tired = false
+            for _, enemy in ipairs(Game.battle:getActiveEnemies()) do
+                if enemy:isTired() then
+                    has_tired = true
+                    break
+                end
+            end
+            if has_tired then
+                color = { 0, 178 / 255, 1, 1 }
+                if Game:getConfig("pacifyGlow") then
+                    color = function()
+                        return ColorUtils.mergeColor({ 0, 0.7, 1, 1 }, COLORS.white, 0.5 + math.sin(Game.battle.pacify_glow_timer / 4) * 0.5)
+                    end
+                end
+            end
+        end
+
+        Game.battle:addMenuItem({
+            ["name"] = spell:getName(),
+            ["tp"] = spell:getTPCost(battler.chara),
+            ["unusable"] = not spell:isUsable(battler.chara),
+            ["description"] = spell:getBattleDescription(),
+            ["party"] = spell.party,
+            ["color"] = color,
+            ["data"] = spell,
+            ["callback"] = function(menu_item)
+                Game.battle.selected_spell = menu_item
+
+                if not spell:getTarget() or spell:getTarget() == "none" then
+                    Game.battle:pushAction("SPELL", nil, menu_item)
+                elseif spell:getTarget() == "ally" then
+                    Game.battle:setState("PARTYSELECT", "SPELL")
+                elseif spell:getTarget() == "enemy" then
+                    Game.battle:setState("ENEMYSELECT", "SPELL")
+                elseif spell:getTarget() == "party" then
+                    Game.battle:pushAction("SPELL", Game.battle.party, menu_item)
+                elseif spell:getTarget() == "enemies" then
+                    Game.battle:pushAction("SPELL", Game.battle:getActiveEnemies(), menu_item)
+                end
+            end
+        })
+    end
+end
+
+--- Attempts to enter a party member's spell menu.
+---
+--- If the user has no spells or X-actions, this will return false and do nothing.
+---
+---@param battler PartyBattler The PartyBattler to enter the spell menu for.
+---@return boolean success Whether the menu was entered or not.
+function Battle:enterSpellMenu(battler)
+    self:clearMenuItems()
+
+    self:addXActionMenuItems(battler)
+    self:addSpellMenuItems(battler)
+
+    if #self.menu_items > 0 then
+        self:setState("MENUSELECT", "SPELL")
+        return true
+    end
+
+    return false
+end
+
+--- Attempts to enter the item menu.
+---
+--- If the user has no items, this will return false and do nothing.
+---
+---@return boolean success Whether the menu was entered or not.
+function Battle:enterItemsMenu()
+    Game.battle:clearMenuItems()
+
+    for _, item in ipairs(Game.inventory:getStorage("items")) do
+        Game.battle:addMenuItem({
+            ["name"] = item:getName(),
+            ["unusable"] = item.usable_in ~= "all" and item.usable_in ~= "battle",
+            ["description"] = item:getBattleDescription(),
+            ["data"] = item,
+            ["callback"] = function(menu_item)
+                Game.battle.selected_item = menu_item
+
+                if not item:getTarget() or item:getTarget() == "none" then
+                    Game.battle:pushAction("ITEM", nil, menu_item)
+                elseif item:getTarget() == "ally" then
+                    Game.battle:setState("PARTYSELECT", "ITEM")
+                elseif item:getTarget() == "enemy" then
+                    Game.battle:setState("ENEMYSELECT", "ITEM")
+                elseif item:getTarget() == "party" then
+                    Game.battle:pushAction("ITEM", Game.battle.party, menu_item)
+                elseif item:getTarget() == "enemies" then
+                    Game.battle:pushAction("ITEM", Game.battle:getActiveEnemies(), menu_item)
+                end
+            end
+        })
+    end
+
+    if #Game.battle.menu_items > 0 then
+        Game.battle:setState("MENUSELECT", "ITEM")
+        return true
+    end
+
+    return false
+end
+
 ---@param key string
 function Battle:onKeyPressed(key)
     if Kristal.isDevMode() and Input.ctrl() then
@@ -3674,43 +3841,57 @@ function Battle:onKeyPressed(key)
             for _, party in ipairs(self.party) do
                 party:heal(math.huge)
             end
+            Debug.LOGGER:infoNotify(FormatString("Healed party", ConsoleFormats.GREEN))
         end
         if key == "y" then
             Input.clear(nil, true)
             self:setState("VICTORY")
+            Debug.LOGGER:infoNotify(FormatString("Ending battle", ConsoleFormats.YELLOW))
         end
         if key == "m" then
             if self.music then
                 if self.music:isPlaying() then
                     self.music:pause()
+                    Debug.LOGGER:infoNotify("Battle music: " .. FormatString("PAUSED", ConsoleFormats.YELLOW))
                 else
                     self.music:resume()
+                    Debug.LOGGER:infoNotify("Battle music: " .. FormatString("RESUMED", ConsoleFormats.GREEN))
                 end
             end
         end
         if self.state == "DEFENDING" and key == "f" then
             self:endWaves()
-        end
-        if self.soul and key == "j" then
-            self.soul:shatter(6)
-            self:getPartyBattler(Game:getSoulPartyMember().id):hurt(math.huge)
-
-            -- Prevents a crash related to not having a soul in some waves
-            self:spawnSoul(x, y)
-            for _,heartbrust in ipairs(Game.stage:getObjects(HeartBurst)) do
-                heartbrust:remove()
-            end
-            self.soul.visible = false
-            self.soul.collidable = false
-        end
-        if key == "b" then
-            self:hurt(math.huge, true, "ALL")
+            Debug.LOGGER:infoNotify(FormatString("Ending waves", ConsoleFormats.YELLOW))
         end
         if key == "k" then
             Game:setTension(Game:getMaxTension())
+            Assets.playSound("cardrive", 0.8, 1.4)
+
+            if self.tension_bar ~= nil then
+                self.tension_bar:flash()
+            end
+
+            Debug.LOGGER:infoNotify("Tension: " .. FormatString("100%", ConsoleFormats.YELLOW))
         end
         if key == "n" then
             NOCLIP = not NOCLIP
+            if NOCLIP then
+                Assets.playSound("petrify")
+                Debug.LOGGER:infoNotify("Noclip: " .. FormatString("ON", ConsoleFormats.GREEN))
+            else
+                Assets.playSound("bump")
+                Debug.LOGGER:infoNotify("Noclip: " .. FormatString("OFF", ConsoleFormats.RED))
+            end
+        end
+        if key == "i" then
+            INVINCIBILITY = not INVINCIBILITY
+            if INVINCIBILITY then
+                Assets.playSound("sparkle_glock")
+                Debug.LOGGER:infoNotify("Invincibility: " .. FormatString("ON", ConsoleFormats.GREEN))
+            else
+                Assets.playSound("bump")
+                Debug.LOGGER:infoNotify("Invincibility: " .. FormatString("OFF", ConsoleFormats.RED))
+            end
         end
     end
 
@@ -3995,7 +4176,7 @@ end
 
 --- Checks if the current encounter has reduced tension.
 --- By default, this redirects to Encounter
---- @return boolean reduced Whether the encounter has reduced tension.
+---@return boolean reduced Whether the encounter has reduced tension.
 function Battle:hasReducedTension()
     return self.encounter:hasReducedTension()
 end
@@ -4017,6 +4198,7 @@ function Battle:handleActionSelectInput(key)
 
     if Input.isConfirm(key) then
         actbox:select()
+
         self.ui_select:stop()
         self.ui_select:play()
         return
@@ -4082,51 +4264,94 @@ function Battle:handleAttackingInput(key)
 
     if Input.isConfirm(key) then
         if not self.attack_done and not self.cancel_attack and #self.battle_ui.attack_boxes > 0 then
-            local closest
+            local closest = math.huge
             local closest_attacks = {}
 
             for _, attack in ipairs(self.battle_ui.attack_boxes) do
                 if not attack.attacked then
                     local close = attack:getClose()
-                    if not closest then
-                        closest = close
-                        table.insert(closest_attacks, attack)
-                    elseif close == closest then
-                        table.insert(closest_attacks, attack)
-                    elseif close < closest then
-                        closest = close
-                        closest_attacks = { attack }
+
+                    if close < 15 and close > -5 then
+                        if close == closest then
+                            table.insert(closest_attacks, attack)
+                        elseif close < closest then
+                            closest = close
+                            closest_attacks = { attack }
+                        end
                     end
                 end
             end
 
-            if closest and closest < 14.2 and closest > -2 then
-                for _, attack in ipairs(closest_attacks) do
-                    local points = attack:hit()
+            for _, attack in ipairs(closest_attacks) do
+                local points = attack:hit()
 
-                    local action = self:getActionBy(attack.battler, true)
-                    action.points = points
+                local action = self:getActionBy(attack.battler, true)
+                action.points = points
 
-                    if self:processAction(action) then
-                        self:finishAction(action)
-                    end
+                if self:processAction(action) then
+                    self:finishAction(action)
                 end
             end
         end
     end
 end
 
---- Returns the equipment-modified heal amount from a healing action performed by the specified party member
----@param base_heal number      The heal amount to modify
----@param healer PartyMember    The character performing the heal action
-function Battle:applyHealBonuses(base_heal, healer)
-    local current_heal = base_heal
-    for _, battler in ipairs(self.party) do
-        for _, item in ipairs(battler.chara:getEquipment()) do
-            current_heal = item:applyHealBonus(current_heal, base_heal, healer)
+--- Applies equipment modifiers to the heal amount from a healing action performed by the specified party member.
+---@param heal number # The base heal amount to apply bonuses to.
+---@param caster PartyMember? # The party member performing the heal, if applicable.
+---@param target PartyMember? # The party member targeted by the heal, if applicable.
+---@return number new_heal # The modified heal amount.
+function Battle:applyHealBonuses(heal, caster, target)
+    return Game:callEquipmentBonusCalculations(
+        -- Current value, Base value
+        heal, heal,
+        -- Group calculation
+        function(item, current_heal, base_heal, num_equipped)
+            return item:calculateBattleHeal(current_heal, base_heal, caster, target)
+        end,
+        -- Priority getter
+        function(item)
+            return item:calculateBattleHealPriority()
+        end,
+        -- Direct calculation (for deprecated method)
+        function(item, current_heal, base_heal)
+            -- DEPRECATED in 0.11.0
+            ---@diagnostic disable-next-line: deprecated
+            return item:applyHealBonus(current_heal, base_heal, caster)
         end
-    end
-    return current_heal
+    )
+end
+
+--- Returns the equipment-modified money amount from a battle victory payout.
+---@param money number # The base amount of money to apply bonuses to.
+---@return number new_money # The modified amount of money.
+function Battle:applyMoneyBonuses(money)
+    return Game:callEquipmentBonusCalculations(
+        -- Current value, Base value
+        money, money,
+        -- Group calculation
+        function(item, current_money, base_money, num_equipped)
+            return item:calculateBattleMoney(current_money, base_money, num_equipped)
+        end,
+        -- Priority getter
+        function(item)
+            return item:calculateBattleMoneyPriority()
+        end,
+        -- Direct calculation (for deprecated method)
+        function(item, current_money, base_money)
+            -- DEPRECATED in 0.11.0
+            ---@diagnostic disable-next-line: deprecated
+            return item:applyMoneyBonus(current_money)
+        end
+    )
+end
+
+--- Whether the battle should decrease the invulnerability timer.
+---
+--- By default, this redirects to [`Encounter:shouldDecreaseInvuln()`](lua://Encounter.shouldDecreaseInvuln).
+---@return boolean? decrease_invuln # `true` if the invulnerability timer should decrease.
+function Battle:shouldDecreaseInvuln()
+    return self.encounter:shouldDecreaseInvuln()
 end
 
 function Battle:canDeepCopy()

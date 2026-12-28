@@ -24,7 +24,9 @@ function item:init()
     self.heal_amount = 130
     -- Amount this item heals for specific characters
     self.heal_amounts = {
-        ["jamm"] = 0
+        ["jamm"] = 0,
+        ["ceroba"] = 0,
+        ["calypso"] = 0,
     }
 
     -- Default shop price (sell price is halved)
@@ -56,9 +58,10 @@ function item:init()
         ralsei = "Can I make one too?",
         noelle = "C- can I not? Please?",
         --floyde = "Woah, this tastes horrid!", --This is a character in my mod which I have not added yet; uncomment when added -- Not gonna uncomment, but it doesn't break anything uncommented
-        ceroba = "I guess if I have to eat it.", --Placeholder dialogue, replace if you want
+        ceroba = "Hell no.",
         jamm = "Nope. I'm drawing the line here.",
         ["jamm+marcy"] = "We're not eating this.",
+        calypso = "...Ye can't be serious.",
         brenda = "Placeholder mud dialogue!",--Placeholder dialogue, please replace, Brenda
         berdly = "These are yummy worms.", --Placeholder dialogue, replace if you want
         dess = "Mmm yummy dirt",  --Placeholder dialogue, replace if you want
@@ -67,7 +70,7 @@ function item:init()
         nell = "Placeholder mud dialogue?", --Placeholder dialogue, please replace, Nell
         mario = "It's time for-a me to eat-a this M U D C A K E",
         hero = "I'm placeholder dialogue.", --Placeholder dialogue, replace if you want
-        len = "I'm also placeholder dialogue" --Placehodler dialogue, pleace replace.
+        len = "(I can't fight the pig allegations...)",
     }
 end
 

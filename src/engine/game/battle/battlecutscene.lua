@@ -1,4 +1,5 @@
---- The cutscene class for cutscenes running in battles, their scripts should be located in `scripts/battle/cutscenes/`. \
+--- The cutscene class for cutscenes running in battles; their scripts should be located in `scripts/battle/cutscenes/`.
+---
 --- These cutscene scripts will receive a BattleCutscene as their first argument.
 ---
 ---@class BattleCutscene : Cutscene
@@ -112,8 +113,9 @@ function BattleCutscene:getTarget()
     return Game.battle:getCurrentAction().target
 end
 
---- Resets the sprites of characters who have had their sprites changed in this cutscene. \
---- Called in BattleCutscene:onEnd() automatically.
+--- Resets the sprites of characters who have had their sprites changed in this cutscene.
+---
+--- This is automatically called in [BattleCutscene:onEnd](lua://BattleCutscene.onEnd).
 function BattleCutscene:resetSprites()
     for battler, _ in pairs(self.changed_sprite) do
         battler:toggleOverlay(false)
@@ -121,7 +123,8 @@ function BattleCutscene:resetSprites()
     self.changed_sprite = {}
 end
 
---- Sets the sprite of a particular character. \
+--- Sets the sprite of a particular character.
+---
 --- The change lasts until the end of the cutscene or until the sprite is changed again.
 ---@param chara     string|Battler  The character to change the sprite of. Accepts either a Battler instance or an id to search for.
 ---@param sprite?   string          The name of the sprite to be set.
@@ -138,7 +141,8 @@ function BattleCutscene:setSprite(chara, sprite, speed)
     self.changed_sprite[chara] = true
 end
 
---- Sets the animation of a particular character. \
+--- Sets the animation of a particular character.
+---
 --- The change lasts until the end of the cutscene or until the animation is changed again.
 ---@param chara string|Battler  The character to change the sprite of. Accepts either a Battler instance or an id to search for.
 ---@param anim? string          The name of the animation to be set.
@@ -173,8 +177,7 @@ function BattleCutscene:moveTo(chara, x, y, speed)
     return _true
 end
 
---- Moves a character to a new position (`x`, `y`) over `time` seconds. \ 
---- Supports easing.
+--- Moves a character to a new position (`x`, `y`) over `time` seconds, with optional easing.
 ---@param obj   string|Battler  The character being moved. Accepts either a Battler instance or an id to search for.
 ---@param x     number          The new x-coordinate to approach.
 ---@param y     number          The new y-coordinate to approach.
@@ -241,15 +244,15 @@ end
 --- Creates an alert bubble above a character.
 ---@param chara     string|Battler  The character being shaken. Accepts either a Battler instance or an id to search for.
 ---@param ...       unknown         Arguments to be passed to Battler:alert().
+---@return fun() : boolean finished A function that returns `true` once the alert icon has disappeared.
 ---@return Sprite   alert_icon      The result alert icon created above the character's head.
----@return fun() : boolean finished        A function that returns `true` once the alert icon has disappeared. \
 ---@see Battler.alert for details on the arguments to pass to this function.
 function BattleCutscene:alert(chara, ...)
     if type(chara) == "string" then
         chara = self:getCharacter(chara)
     end
     local function waitForAlertRemoval() return chara.alert_icon == nil or chara.alert_timer == 0 end
-    return chara:alert(...), waitForAlertRemoval
+    return waitForAlertRemoval, chara:alert(...)
 end
 
 --- Fades the screen and music out.
@@ -310,7 +313,8 @@ function BattleCutscene:setSpeaker(actor)
 end
 
 local function waitForEncounterText() return Game.battle.battle_ui.encounter_text.text.text == "" end
---- Types text on the encounter text box, and suspends the cutscene until the player progresses the dialogue. \
+--- Types text on the encounter text box, and suspends the cutscene until the player progresses the dialogue.
+---
 --- When passing arguments to this function, the options table can be passed as the second or third argument to forgo specifying `portrait` or `actor`.
 ---@overload fun(self: BattleCutscene, text: string, options?: table): finished: fun(): boolean
 ---@overload fun(self: BattleCutscene, text: string, portrait: string, options?: table): finished: fun(): boolean
@@ -478,7 +482,7 @@ local function waitForChoicer() return Game.battle.battle_ui.choice_box.done, Ga
 ---|"highlight" # The color to highlight the selected choice in, or a table of colors to highlight different choices in when selected. (Defaults to `COLORS.yellow`)
 ---|"wait"      # Whether the cutscene should automatically suspend itself until the player makes their choice. (Defaults to `true`)
 ---@return number|function selected The index of the selected item if the cutscene has been set to wait for the choicer, otherwise a boolean that states whether the player has made their choice.
----@return Choicebox? choicer The choicebox object for this choicer. Only returned if wait is `false`. 
+---@return Choicebox? choicer The choicebox object for this choicer. Only returned if wait is `false`.
 function BattleCutscene:choicer(choices, options)
     options = options or {}
 

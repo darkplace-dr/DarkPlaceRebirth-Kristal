@@ -14,17 +14,20 @@ function item:init()
     self.icon = nil
 
     -- Battle description
-    self.effect = "Heals\n60HP 2x"
+    self.effect = "Heals\n60HP 4x"
     -- Shop description
-    self.shop = "Double the\nnut.\n60HP 2x"
+    self.shop = "Double the\nnut.\n60HP 4x"
     -- Menu description
-    self.description = "An overly large Qadnut\nwith four Nuts inside. +60HP. Maximum crunch!"
+    self.description = "An overly large Quadnut\nwith four Nuts inside. +60HP. Maximum crunch!"
+	-- Fusion description
+	self.fusion_description = "Heal 60 HPx4"
 
     -- Amount healed (HealItem variable)
     self.heal_amount = 60
     -- Amount this item heals for specific characters in the overworld (optional)
     self.world_heal_amounts = {
-        ["noelle"] = 80
+        ["noelle"] = 80,
+        ["len"] = 76,
     }
 
     -- Default shop price (sell price is halved)
@@ -56,7 +59,9 @@ function item:init()
         ralsei = "NUTJOKE",
         noelle = "Erm, maybe give Susie the rest?",
         jamm = "There's... A lot...",
+        calypso = "...It be the size of a coconut.",
         ceroba = "... that's a bit too much.",
+        len = "(OOOOOOOOOOOOW.)",
     }
 end
 

@@ -23,160 +23,221 @@ function MainMenuCredits:init(menu)
                 { "Lead Developers", COLORS.silver },
                 "NyakoFox",
                 "SylviBlossom",
+                "",
+                { "Developers", COLORS.silver },
                 "vitellary",
                 "",
-                { "Assets", COLORS.silver },
+            },
+            {
+                { "DELTARUNE Assets", COLORS.silver },
                 "Toby Fox",
                 "Temmie Chang",
-                "DELTARUNE team",
+                "The DELTARUNE team",
                 "",
-                "",
-            },
-            {
-                { "GitHub Contributors", COLORS.silver },
-                "Abbe",
-                "AcousticJamm",
-                "Agent 7",
-                "AlexGamingSW",
-                "Archie-osu",
-                "Azrael",
-                "Bor",
-                "CosmicPikachu001",
-                "DiamondDeltahedron"
+                { "Special Thanks", COLORS.silver },
+                "The UNITALE team",
+                "The CYF team",
+                "Team Forecasted",
+                "The CrockerFan team"
             }
-        },
-        {
-            "Kristal Engine",
-            {
-                { "GitHub Contributors", COLORS.silver },
-                "Dobby233Liu",
-                "Elioze",
-                "Eribetra",
-                "FireRainV",
-                "HUECYCLES",
-                "Hyperboid",
-                "isakube",
-                "J.A.R.U.",
-                "Lionmeow"
-            },
-            {
-                { "GitHub Contributors", COLORS.silver },
-                "Luna",
-                "MaybeSamo",
-                "MCdeDaxia",
-                "MrOinky",
-                "NelleMonelle",
-                "Nextop",
-                "nightpool",
-                "prokube",
-                "rfrx"
-            }
-        },
-        {
-            "Kristal Engine",
-            {
-                { "GitHub Contributors", COLORS.silver },
-                "Simbel",
-                "sjl057",
-                "skarph",
-                "SuperOfSrb2",
-                "SweetSylveon",
-                "TFLTV",
-                "TheSkerch",
-                "Verozity",
-                "WIL-TZY",
-                "YeetusSnoopy"
-            }
-        },
-        {
-            "Dark Place",
-            {
-                {"Mod Idea", COLORS.silver},
-                "Racckoon",
-                "",
-                {"GitHub Managers", COLORS.silver},
-                "J.A.R.U.",
-                "BrendaK7200",
-                "",
-                {"Name Idea, Title Screen", COLORS.silver},
-                "AccousticJamm",
-            },
-            {
-                {"Contributors", COLORS.silver},
-                "AcousticJamm",
-                "Agent 7",
-                "AlexGamingSW",
-                "NyakoFox",
-                "BrendaK7200",
-                "Charbomber",
-                "PatateauBeurr",
-                "DiamondBor",
-                "Dobby233Liu",
-                "Radix121_",
-            }
-        },
-        {
-            "Dark Place",
-            {
-                {"Contributors", COLORS.silver},
-                "Hyperboid",
-                "J.A.R.U.",
-                "NelleMonelle",
-                "Racckoon",
-                "SpunkyTunky",
-                "THat",
-                "vitellary",
-                "YoshifanJordan",
-                "Bryan The Celestial",
-                "Elioze",
-            },
-            {
-                {"Contributors", COLORS.silver},
-                "FireRainV",
-                "SadDiamondMan",
-                "Sam Deluxe",
-                "Simbel",
-                "Silvaz",
-                "Tick358",
-                "ArleePuncher",
-                "Tkcool",
-                "Diamond Deltahedron",
-                "Science2048",
-            },
-        },
-        {
-            "Dark Place",
-            {
-                {"Contributors", COLORS.silver},
-                "TritraSerpifeu",
-                "vamp",
-                "CharaCterDreemurr",
-                "",
-                "",
-                "",
-                "",
-                "",
-                "",
-            },
-            {
-                "",
-                "",
-                "",
-                "",
-                "",
-                "",
-                "",
-                "",
-                "",
-                "",
-                "",
-            }
-        },
+        }
     }
+
+    self:generateContributorPages()
+
+    table.insert(self.pages, {
+        "Dark Place",
+        {
+            { "Mod Idea", COLORS.silver },
+            "Racckoon",
+            "",
+            { "GitHub Managers", COLORS.silver },
+            "Hyperfae",
+            "J.A.R.U.",
+            "NelleMonelle",
+            "NorthernlightBella",
+            "",
+            { "Name Idea, Title Screen", COLORS.silver },
+            "AccousticJamm",
+        },
+    })
+
+    self:generateDPContributorPages()
+
     self.selected_page = 1
 
     self.scroll_direction = "right"
     self.scroll_timer = 0
+end
+
+--- The function responsible for generating the contributors pages in the credits.
+function MainMenuCredits:generateContributorPages()
+    -- Please add yourself here under the name you'd like to be credited as.
+    -- Try to keep it in alphabetical order!
+
+    local contributors = {
+        "A1Asriel",
+        "Abbe",
+        "AcousticJamm",
+        "Agent 7",
+        "AlexGamingSW",
+        "Archie-osu",
+        "Azzy Fazzy",
+        "Bor",
+        "CosmicPikachu001",
+        "DiamondDeltahedron",
+        "dignitysr",
+        "Dobby233Liu",
+        "Elioze",
+        "Eribetra",
+        "FireRainV",
+        "Gabrielcito",
+        "HmmNoPls",
+        "HUECYCLES",
+        "Hyperfae",
+        "isakube",
+        "J.A.R.U.",
+        "Jogla",
+        "Lionmeow",
+        "Luna",
+        "Maks7594",
+        "masondevelops",
+        "MaybeSamo",
+        "MCdeDaxia",
+        "MihBoss96",
+        "mpjasonreal",
+        "MrOinky",
+        "NakuAutumn",
+        "NelleMonelle",
+        "Nextop",
+        "nightpool",
+        "prokube",
+        "raisinbrainguy",
+        "rfrx",
+        "SAY-5",
+        "Simbel",
+        "sjl057",
+        "skarph",
+        "SuperOfSrb2",
+        "SweetSylveon",
+        "TFLTV",
+        "TheSkerch",
+        "Verozity",
+        "WIL-TZY",
+        "YeetusSnoopy"
+    }
+
+    local pages = {}
+
+    while #contributors > 0 do
+        local page = {
+            "Kristal Engine",
+            {
+                { "GitHub Contributors", COLORS.silver },
+            },
+            {
+                { "GitHub Contributors", COLORS.silver },
+            }
+        }
+
+        for _ = 1, 9 do
+            if #contributors <= 0 then
+                break
+            end
+
+            table.insert(page[2], table.remove(contributors, 1))
+        end
+
+        for _ = 1, 9 do
+            if #contributors <= 0 then
+                break
+            end
+            table.insert(page[3], table.remove(contributors, 1))
+        end
+
+        table.insert(self.pages, page)
+    end
+
+    for _, page in ipairs(pages) do
+        table.insert(self.pages, page)
+    end
+end
+
+--- The function responsible for generating the contributors pages in the credits.
+function MainMenuCredits:generateDPContributorPages()
+    -- Please add yourself here under the name you'd like to be credited as.
+    -- Try to keep it in alphabetical order!
+
+    local contributors = {
+        "AcousticJamm",
+        "Agent 7",
+        "AlexGamingSW",
+        "ArleePuncher",
+        "Bryan The Celestial",
+        "CharaCterDreemurr",
+        "Charbomber",
+        "Diamond Deltahedron",
+        "DiamondBor",
+        "Dobby233Liu",
+        "Elioze",
+        "FireRainV",
+        "GladDiamondGal",
+        "Hyperfae",
+        "J.A.R.U.",
+        "NelleMonelle",
+        "NorthernlightBella",
+        "NyakoFox",
+        "PatateauBeurr",
+        "Racckoon",
+        "Radix121_",
+        "Sam Deluxe",
+        "Science2048",
+        "Silvaz",
+        "Simbel",
+        "SpunkyTunky",
+        "THat",
+        "Tick358",
+        "Tkcool",
+        "TritraSerpifeu",
+        "vamp",
+        "vitellary",
+        "YoshifanJordan",
+    }
+
+    local pages = {}
+
+    while #contributors > 0 do
+        local page = {
+            "Dark Place",
+            {
+                { "GitHub Contributors", COLORS.silver },
+            },
+            {
+                { "GitHub Contributors", COLORS.silver },
+            }
+        }
+
+        for _ = 1, 9 do
+            if #contributors <= 0 then
+                break
+            end
+
+            table.insert(page[2], table.remove(contributors, 1))
+        end
+
+        for _ = 1, 9 do
+            if #contributors <= 0 then
+                break
+            end
+            table.insert(page[3], table.remove(contributors, 1))
+        end
+
+        table.insert(self.pages, page)
+    end
+
+    for _, page in ipairs(pages) do
+        table.insert(self.pages, page)
+    end
 end
 
 function MainMenuCredits:registerEvents(master)

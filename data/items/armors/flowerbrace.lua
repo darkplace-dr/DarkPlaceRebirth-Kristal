@@ -51,6 +51,7 @@ function item:init()
         noel = false,
         dess = false,
         ceroba = false,
+        calypso = false,
 	}
 
     -- Character reactions
@@ -61,12 +62,14 @@ function item:init()
         noelle = "(It doesn't fit...?)",
         brenda = "This uh... isn't mine.",
 		jamm = "Thank you, Ania. I won't forget this.",
+        calypso = "Lu would get better use of it.",
 		mario = {
 			mario = "Blech! That tastes like shit!",
 			jamm = "Did you try to eat it!?",
 		},
         dess = "ew im alergic to flowers AND love",
         ceroba = "Beautiful... But not mine.",
+        len = "Uh... Yeah, this totally fits me."
     }
 end
 
@@ -79,6 +82,13 @@ function item:onEquip(character, replacement)
         character:addSpell("electric_havoc")
         self.bonus_name = "Reminded"
         self.bonus_icon = "ui/menu/icon/magic"
+    elseif character.id == "len" then
+        local debuff = -999
+        character:increaseStat("defense", debuff)
+        character:increaseStat("magic", debuff)
+        character:increaseStat("attack", debuff)
+        character:increaseStat("health", debuff)
+        self.bonus_name = "(It doesn't)"
     end
     return true
 end
@@ -92,6 +102,13 @@ function item:onUnequip(character, replacement)
         character:removeSpell("electric_havoc")
         self.bonus_name = nil
         self.bonus_icon = nil
+    elseif character.id == "len" then
+        local debuff = 999
+        character:increaseStat("defense", debuff)
+        character:increaseStat("magic", debuff)
+        character:increaseStat("attack", debuff)
+        character:increaseStat("health", debuff)
+        self.bonus_name = nil
     end
     return true
 end

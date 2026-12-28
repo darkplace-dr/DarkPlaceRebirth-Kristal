@@ -52,12 +52,12 @@ else
     -- Hotswaps Noel specifically. Why can't we just use hotswapper? I don't know! Ask SDM!
     function Kristal.reloadnoel()
         -- If you don't know what this is for, then don't touch it!!!
-        
-        package.loaded["src.engine.game.char_file_handlers.noel_spawn"] = nil 
-        Noel = require("src.engine.game.char_file_handlers.noel_spawn")      
+
+        package.loaded["src.engine.game.char_file_handlers.noel_spawn"] = nil
+        Noel = require("src.engine.game.char_file_handlers.noel_spawn")
         if Noel:loadNoel() then
             Kristal.noel = true
-        else 
+        else
             Kristal.noel = false
         end
     end
@@ -84,9 +84,9 @@ function Kristal.fetch(url, options)
     options.headers["User-Agent"] = options.headers["User-Agent"] or ("Kristal/" .. tostring(Kristal.Version))
 
     if not options["disable_message"] then
-        Kristal.Console:log("Fetching from URL "..url)
+        Logging.info("Fetching from URL " .. url)
     end
-    
+
     Kristal.HTTPS.in_channel:push({
         url = url,
         key = Kristal.HTTPS.next_key,
@@ -102,7 +102,7 @@ function Kristal.verifySoundSystem()
     local source = love.audio.newSource("assets/music/none.ogg", "static")
     local success = source:play()
     if not success then
-        print("Audio has been detected as unavailable, disabling sound for the rest of the session")
+        Logging.warnNotify("Audio has been detected as unavailable, disabling sound for the rest of the session")
         SOUND_DISABLED = true
     end
 end
@@ -112,6 +112,7 @@ function love.load(args)
     --[[
         Launch args:
             --wait: Pauses the load screen until a key is pressed
+            --asset-loader-threads <count>: Overrides the automatic asset decode worker count
     ]]
 
     -- read args
@@ -126,8 +127,22 @@ function love.load(args)
         end
     end
 
+    if Kristal.Args["disable-stdout-buffer"] then
+        io.stdout:setvbuf("no")
+    end
+
+    Logging.init(Kristal.Args["ansi-colors"])
+    Logging.registerDefaultListeners()
+    Logging.createSystemLogger()
+
+    Debug.init()
+
+    Hotswapper.init()
+
     -- load the version
     Kristal.Version = SemVer(love.filesystem.read("VERSION"))
+
+    Logging.info("Kristal v" .. tostring(Kristal.Version))
 
     -- load the settings.json
     Kristal.Config = Kristal.loadConfig()
@@ -147,7 +162,8 @@ function love.load(args)
     love.graphics.setDefaultFilter("nearest", "nearest")
 
     -- set the window size
-    local window_scale = Kristal.Config["windowScale"]
+    local window_scale = Kristal.getWindowScale()
+
     if window_scale ~= 1 or Kristal.Config["fullscreen"] or Kristal.bordersEnabled() then
         Kristal.resetWindow()
     end
@@ -182,12 +198,17 @@ function love.load(args)
     Registry.initialize()
     Registry.saveData()
 
+    -- register collisions
+    CollisionRegistry.refresh()
+
     -- Chapter defaults
     Kristal.ChapterConfigs = {}
     Kristal.ChapterConfigs[1] = JSON.decode(love.filesystem.read("configs/chapter1.json"))
     Kristal.ChapterConfigs[2] = JSON.decode(love.filesystem.read("configs/chapter2.json"))
     Kristal.ChapterConfigs[3] = JSON.decode(love.filesystem.read("configs/chapter3.json"))
     Kristal.ChapterConfigs[4] = JSON.decode(love.filesystem.read("configs/chapter4.json"))
+    Kristal.ChapterConfigs[5] = JSON.decode(love.filesystem.read("configs/chapter5.json"))
+
     Kristal.ExtraConfigs = JSON.decode(love.filesystem.read("configs/extra.json"))
 
     -- If a certain save file exists, Dess destroyed reality with her trolley problem
@@ -211,10 +232,6 @@ function love.load(args)
     -- screen canvas
     SCREEN_CANVAS = love.graphics.newCanvas(SCREEN_WIDTH, SCREEN_HEIGHT)
     SCREEN_CANVAS:setFilter("nearest", "nearest")
-
-    PERFORMANCE_TEST = nil
-    ---@type string?
-    PERFORMANCE_TEST_STAGE = nil
 
     SCREENSHOT_DISPLAY = 1
     TAKING_SCREENSHOT = false
@@ -271,17 +288,20 @@ function love.quit()
     if Kristal.Loader.thread and Kristal.Loader.thread:isRunning() then
         Kristal.Loader.in_channel:push("stop")
     end
+    Assets.shutdown()
     if Kristal.HTTPS.thread and Kristal.HTTPS.thread:isRunning() then
         Kristal.HTTPS.in_channel:push("stop")
     end
 end
 
-function love.draw()
-    if PERFORMANCE_TEST_STAGE == "DRAW" then
-        PERFORMANCE_TEST = {}
-        Utils.pushPerformance("Total")
+function love.focus()
+    local state = Kristal.getState()
+    if state ~= nil and state.focus then
+        state:focus()
     end
+end
 
+function love.draw()
     -- We need to draw the game to a canvas, so we can scale
     -- Also, to draw the borders later
     Draw.reset()
@@ -329,13 +349,6 @@ function love.draw()
 
     Draw._clearUnusedCanvases()
 
-    if PERFORMANCE_TEST then
-        Utils.popPerformance()
-        Utils.printPerformance()
-        PERFORMANCE_TEST_STAGE = nil
-        PERFORMANCE_TEST = nil
-    end
-
     local screenshot_size = MathUtils.lerp(20, 0, SCREENSHOT_DISPLAY)
     if screenshot_size > 0 and not TAKING_SCREENSHOT then
         local w = love.graphics.getWidth() / Kristal.getGameScale()
@@ -367,11 +380,10 @@ function Kristal.drawBorders()
             love.graphics.scale(Kristal.getGameScale())
             Draw.setColor(1, 1, 1, dynamic and BORDER_ALPHA or 1)
             love.graphics.push("all")
+            local border_width, border_height = 1920 * BORDER_SCALE, 1080 * BORDER_SCALE
             love.graphics.translate(
-                ((love.graphics.getWidth() / Kristal.getGameScale())) / 2 +
-                (((love.graphics.getHeight() / Kristal.getGameScale()) / -2) * (16 / 9)),
-                ((love.graphics.getHeight() / Kristal.getGameScale()) / 2) +
-                ((love.graphics.getHeight() / Kristal.getGameScale()) / -2)
+                (love.graphics.getWidth() / Kristal.getGameScale() - border_width) / 2,
+                (love.graphics.getHeight() / Kristal.getGameScale() - border_height) / 2
             )
             if border_texture then
                 Draw.draw(border_texture, 0, 0, 0, BORDER_SCALE)
@@ -392,11 +404,6 @@ function Kristal.drawBorders()
 end
 
 function love.update(dt)
-    if PERFORMANCE_TEST_STAGE == "UPDATE" then
-        PERFORMANCE_TEST = {}
-        Utils.pushPerformance("Total")
-    end
-
     BASE_DT = dt
     if FAST_FORWARD then
         CURRENT_SPEED_MULT = FAST_FORWARD_SPEED
@@ -461,6 +468,7 @@ function love.update(dt)
                     Kristal.Loader.message = ""
 
                     if Kristal.Loader.waiting == 0 then
+						Kristal.Overlay.setLoadBarProgress(1, true)
                         Kristal.Overlay.setLoading(false)
                     end
 
@@ -473,6 +481,8 @@ function love.update(dt)
                     end
                 elseif msg.status == "loading" then
                     Kristal.Loader.message = msg.path
+                elseif msg.status == "warning" then
+                    Logging.warnNotify(msg.message)
                 end
             end
         end
@@ -492,14 +502,6 @@ function love.update(dt)
 
     -- Update overlay last (after loader, which sometimes updates the overlay)
     Kristal.Overlay:update()
-
-    if PERFORMANCE_TEST then
-        Utils.popPerformance()
-        print("-------- PERFORMANCE --------")
-        Utils.printPerformance()
-        PERFORMANCE_TEST_STAGE = "DRAW"
-        PERFORMANCE_TEST = nil
-    end
 end
 
 function love.textinput(key)
@@ -591,15 +593,18 @@ function Kristal.onKeyPressed(key, is_repeat)
             Input.resetBinds()
             Input.saveBinds()
             Assets.playSound("impact")
+            Logging.warnNotify("Input binds reset to defaults")
             return
         end
 
         if Mod ~= nil then
             if Input.ctrl() and Input.shift() and Input.alt() and key == "m" and not is_repeat then -- Enable developer mode for the current project
-                if not DEBUG_OVERRIDE then
+                if (not DEBUG_OVERRIDE) and (not Mod.info.dev) then
                     DEBUG_OVERRIDE = true
                     Assets.playSound("bump")
                     Assets.playSound("him_quick")
+
+                    Logging.infoNotify("Developer mode enabled for this session")
                 end
                 return
             end
@@ -646,7 +651,7 @@ function Kristal.onKeyPressed(key, is_repeat)
             elseif key == "f6" then
                 DEBUG_RENDER = not DEBUG_RENDER
             elseif key == "f8" then
-                print("Hotswapping files...\nNOTE: Might be unstable. If anything goes wrong, it's not our fault :P")
+                Hotswapper.LOGGER:infoNotify("Hotswapping files...\nNOTE: Might be unstable. If anything goes wrong, it's not our fault :P")
                 Hotswapper.scan()
             elseif key == "r" and Input.ctrl() and (not console_open) then
                 -- CTRL+R to reload
@@ -671,8 +676,7 @@ function Kristal.onKeyPressed(key, is_repeat)
         end
 
         if key == "f4" or (key == "return" and Input.alt()) then
-            Kristal.Config["fullscreen"] = not Kristal.Config["fullscreen"]
-            love.window.setFullscreen(Kristal.Config["fullscreen"])
+            Kristal.toggleFullscreen()
         elseif key == "f9" and Input.shift() then
             love.filesystem.createDirectory("screenshots")
             -- FIXME: the game might freeze when using love.system.openURL to open a file directory
@@ -721,10 +725,10 @@ function Kristal.onWheelMoved(x, y)
 end
 
 local function error_printer(msg, layer)
-    print((debug.traceback("Error: " .. tostring(msg), 1 + (layer or 1)):gsub("\n[^\n]+$", "")))
+    Logging.error((debug.traceback("Error: " .. tostring(msg), 1 + (layer or 1)):gsub("\n[^\n]+$", "")))
 end
 
---- Kristal alternative to the default love.errorhandler. \
+--- Kristal alternative to the default love.errorhandler.
 --- Called when an error occurs.
 ---@param  msg string|table     The error message.
 ---@param trace_level integer?
@@ -738,7 +742,7 @@ function Kristal.errorHandler(msg, trace_level)
             -- msg = err
         end
     end
-    
+
     Draw.reset()
 
     local copy_color = { 1, 1, 1, 1 }
@@ -793,7 +797,7 @@ function Kristal.errorHandler(msg, trace_level)
     if not critical and not trace then
         error_printer(msg, trace_level)
     elseif trace then
-        print("Error: " .. msg .. "\n" .. trace)
+        Logging.error("Error: " .. msg .. "\n" .. trace)
     end
 
     if not love.window or not love.graphics or not love.event then
@@ -874,7 +878,7 @@ function Kristal.errorHandler(msg, trace_level)
     local w = 0
     local h = 18
     if Mod then
-        mod_string = "Mod: " .. Mod.info.id .. " " .. (Mod.info.version or "v?.?.?")
+        mod_string = "Project: " .. Mod.info.id .. " " .. (Mod.info.version or "v?.?.?")
         if TableUtils.getKeyCount(Mod.libs) > 0 then
             lib_string = "Libraries:"
             for _, lib in Kristal.iterLibraries() do
@@ -1007,7 +1011,7 @@ function Kristal.errorHandler(msg, trace_level)
             love.graphics.print("Press ESC to restart the game", 8, window_height - (critical and 20 or 40))
         else
             Draw.setColor(1, 1, 1, 1)
-            love.graphics.print("Press ESC to return to mod menu", 8, window_height - (critical and 20 or 40))
+            love.graphics.print("Press ESC to return to menu", 8, window_height - (critical and 20 or 40))
         end
         if not critical then
             Draw.setColor(copy_color)
@@ -1102,7 +1106,7 @@ end
 --- Returns whether Kristal is currently loading something.
 ---@return boolean loading Whether Kristal is loading something or not.
 function Kristal.isLoading()
-    return Kristal.Loader.waiting > 0
+    return Kristal.Loader.waiting > 0 or (Assets and Assets.isLoading())
 end
 
 --- Switches the Gamestate to the given one.
@@ -1122,6 +1126,10 @@ function Kristal.setState(state, ...)
     end
 
     if type(state) == "string" then
+        if Kristal.States[state] == nil then
+            error("Attempt to set unknown state '" .. state .. "'")
+        end
+
         Kristal.CurrentState = Kristal.States[state]
     else
         Kristal.CurrentState = state
@@ -1155,6 +1163,10 @@ function Kristal.pushState(state, ...)
     table.insert(Kristal.StateStack, previous)
 
     if type(state) == "string" then
+        if Kristal.States[state] == nil then
+            error("Attempt to push unknown state '" .. state .. "'")
+        end
+
         Kristal.CurrentState = Kristal.States[state]
     else
         Kristal.CurrentState = state
@@ -1218,7 +1230,6 @@ end
 function Kristal.setVolume(volume)
     Kristal.Config["masterVolume"] = MathUtils.clamp(volume, 0, 1)
     love.audio.setVolume(volume)
-    Kristal.saveConfig()
 end
 
 --- Called internally to make sure the correct cursor is displayed.
@@ -1268,9 +1279,11 @@ function Kristal.resetDevMode()
     FAST_FORWARD = false
     DEBUG_RENDER = false
     NOCLIP = false
+    INVINCIBILITY = false
 end
 
---- Clears all state expected to be changed by projects. \
+--- Clears all state expected to be changed by projects.
+---
 --- Called internally when exiting or reloading a project.
 function Kristal.clearModState()
     -- Clear disruptive active globals
@@ -1287,11 +1300,20 @@ function Kristal.clearModState()
     Mod = nil
 
     Kristal.resetDevMode()
+    Debug.reset()
 
     -- Close the console or debug menu if open
     -- (We don't care much if someone "smuggles" them out of the Game state, but we'll try to close them if we can)
-    if Kristal.DebugSystem then
+    if Kristal.DebugSystem ~= nil then
         Kristal.DebugSystem:closeMenu()
+
+        if Kristal.DebugSystem.context ~= nil then
+            Kristal.DebugSystem.context:close()
+        end
+
+        if Kristal.DebugSystem.window ~= nil then
+            Kristal.DebugSystem.window:close()
+        end
     end
 
     if Kristal.Console then
@@ -1312,6 +1334,7 @@ function Kristal.clearModState()
     package.loaded["src.engine.vars"] = nil
     require("src.engine.vars")
     -- Reset Game state
+    Kristal.EnteredStates[Kristal.States["Game"]] = nil
     package.loaded["src.engine.game.game"] = nil
     Kristal.States["Game"] = require("src.engine.game.game")
     Game = Kristal.States["Game"]
@@ -1326,6 +1349,9 @@ function Kristal.clearModState()
 
     Kristal.reloadnoel()
 
+    -- Refresh the collision registry
+    CollisionRegistry.refresh()
+
     -- force garbage collection
     collectgarbage("collect")
 end
@@ -1337,7 +1363,8 @@ function Kristal.returnToMenu()
 
     -- Clear the project
     Kristal.clearModState()
-	
+
+	Kristal.Overlay.setLoadBarVisibility(false)
 	Kristal.loadAssets("", "plugins", "")
 
     -- Quit the game if the menu is disabled
@@ -1369,6 +1396,12 @@ function Kristal.quickReload(mode)
     if Kristal.isLoading() then
         error("Attempt to reload while loading")
     end
+
+    local dev_debug_override = DEBUG_OVERRIDE
+    local dev_fast_forward = FAST_FORWARD
+    local dev_debug_render = DEBUG_RENDER
+    local dev_noclip = NOCLIP
+    local dev_invincibility = INVINCIBILITY
 
     -- Temporarily save game variables
     local save, save_id, encounter, shop, minigame
@@ -1411,7 +1444,7 @@ function Kristal.quickReload(mode)
                     Kristal.setDesiredWindowTitleAndIcon()
                     if save then
                         -- Switch to Game and load the temp save
-                        Kristal.setState(Game, save, save_id, false)
+                        Kristal.setState(Game, save, save_id, false, mode == "temp")
                         -- If we had an encounter, restart the encounter
                         if encounter then
                             Game:encounter(encounter, false)
@@ -1422,12 +1455,34 @@ function Kristal.quickReload(mode)
                         end
                     else
                         -- Switch to Game
-                        Kristal.setState(Game)
+                        Kristal.setState(Game, nil, nil, nil, mode == "temp")
+                    end
+
+                    if Kristal.isDevMode() then
+                        DEBUG_OVERRIDE = dev_debug_override
+                        FAST_FORWARD = dev_fast_forward
+                        DEBUG_RENDER = dev_debug_render
+                        NOCLIP = dev_noclip
+                        INVINCIBILITY = dev_invincibility
                     end
                 end
             end)
         else
-            Kristal.loadMod(mod_id, save_id)
+            Kristal.loadMod(mod_id, save_id, nil, function()
+                if Kristal.preInitMod(mod_id) then
+                    Kristal.setDesiredWindowTitleAndIcon()
+                    Kristal.setState("Game", save_id)
+                    Debug.reset()
+                    Kristal.resetDevMode()
+                    if Kristal.isDevMode() then
+                        DEBUG_OVERRIDE = dev_debug_override
+                        FAST_FORWARD = dev_fast_forward
+                        DEBUG_RENDER = dev_debug_render
+                        NOCLIP = dev_noclip
+                        INVINCIBILITY = dev_invincibility
+                    end
+                end
+            end)
         end
     end)
 end
@@ -1448,6 +1503,7 @@ end
 ---@param after? function     The function to call when done.
 function Kristal.loadAssets(dir, loader, paths, after)
     Kristal.Loader.message = ""
+	Kristal.Overlay.setLoadBarProgress(0, true)
     Kristal.Overlay.setLoading(true)
     Kristal.Loader.waiting = Kristal.Loader.waiting + 1
 
@@ -1466,22 +1522,10 @@ function Kristal.loadAssets(dir, loader, paths, after)
         paths = paths
     })
     Kristal.Loader.next_key = Kristal.Loader.next_key + 1
-    if loader == "mods" then
-        -- Empty because I absolutely DESPISE LOGIC!! :jellycruel:
-    elseif Assets.getBucket("engine").state == AssetBucket.State.UNLOADED then
-        local paths4real = (type(paths) == "string" and {paths} or paths) ---@as string[]?
-        for i = 1, #paths4real do
-            paths4real[i] = paths4real[i] .. "/assets"
-            if paths4real[i] == "/assets" then
-                paths4real[i] = "assets"
-            end
-        end
-        Assets.getBucket("engine"):startLoading(paths4real)
-    else
-    end
 end
 
---- Initializes the specified project and loads its assets. \
+--- Initializes the specified project and loads its assets.
+---
 --- If an `after` callback is not provided, enters the project, including dark transition if enabled.
 ---@param id         string   The id of the project to load.
 ---@param save_id?   number   The id of the save to load the project from. (1-3)
@@ -1495,6 +1539,8 @@ function Kristal.loadMod(id, save_id, save_name, after)
     -- No project found; nothing to load
     if not mod then return false end
 
+    Kristal.Overlay.setLoadBarVisibility(false)
+	
     -- Create the Mod table, which is a global table that
     -- can contain a project's custom variables and functions
     -- with Mod.info referencing the project data (from the .json)
@@ -1558,6 +1604,7 @@ function Kristal.loadMod(id, save_id, save_name, after)
             Kristal.setDesiredWindowTitleAndIcon()
             Kristal.setState("Game", save_id, save_name)
             Kristal.resetDevMode()
+            Debug.reset()
         end
     end)
 
@@ -1580,7 +1627,7 @@ function Kristal.loadModAssets(id, asset_type, asset_paths, after)
     MOD_LOADING = true
 
     local paths4real = {}
-    -- Finally load all assets (libraries first)
+    -- Queue all assets, with libraries first so the project can override them.
     for _, lib_id in ipairs(mod.lib_order) do
         table.insert(paths4real, mod.libs[lib_id].path .. "/assets")
     end
@@ -1590,14 +1637,38 @@ function Kristal.loadModAssets(id, asset_type, asset_paths, after)
         table.insert(paths4real, plugin.path .. "/assets")
         Kristal.loadAssets(plugin.path, asset_type or "all", asset_paths or "", finishLoadStep)
     end
-    Assets.getBucket("project"):startLoading(paths4real)
-    if Kristal.Config["projectLoadingMode"] == LoadingMode.FULL then
-        Kristal.setState("ProjectLoading", after)
-    else
-        MOD_LOADING = false
-        after()
-    end
-    Kristal.loadAssets(mod.path, asset_type or "all", asset_paths or "", finishLoadStep)
+    local transition = Kristal.Stage:getObjects(LoadingDarkTransition)[1]
+	if transition then
+		Assets.getBucket("project"):startLoading(paths4real, nil, true)
+		transition.loading_end_data = {paths4real = paths4real, mod = mod, asset_type = asset_type, asset_paths = asset_paths, finishLoadStep = finishLoadStep or nil, after = after}
+		transition.loading_end_callback = function(data)
+			Kristal.loadAssets(data.mod.path, data.asset_type or "all", data.asset_paths or "", data.finishLoadStep)
+			MOD_LOADING = false
+			if data.after then
+				data.after()
+			end
+		end
+	else
+		Assets.getBucket("project"):startLoading(paths4real)
+		if Kristal.Config["projectLoadingMode"] == LoadingMode.FULL then
+			local current_state = Kristal.getState()
+			if current_state == Kristal.States["LameFadeout"] then
+				---@cast current_state LameFadeout
+				current_state:setFinishCallback(function()
+					Kristal.setState("ProjectLoading", after)
+				end)
+			else
+				Kristal.setState("ProjectLoading", after)
+			end
+		else
+			if not transition and Kristal.Config["projectLoadingMode"] ~= LoadingMode.FULL then
+				Kristal.Overlay.setLoadBarVisibility(true)
+			end
+			MOD_LOADING = false
+			after()
+		end
+		Kristal.loadAssets(mod.path, asset_type or "all", asset_paths or "", finishLoadStep)
+	end
 end
 
 function Kristal.startGameDPR(save_id, save_name, after)
@@ -1652,16 +1723,24 @@ function Kristal.swapIntoMod(id, use_lame_fadeout, ...)
         save.spawn_position = {x, y}
     end
 
-    Kristal.setState(use_lame_fadeout and "LameFadeout" or {}, use_lame_fadeout)
+    Kristal.setState({})
     Kristal.clearModState()
+    if use_lame_fadeout then
+        Kristal.setState("LameFadeout", use_lame_fadeout)
+    end
 
+    Kristal.Overlay.setLoadBarVisibility(false)
     Kristal.loadAssets("", "mods", "", function()
         Kristal.loadMod(id, nil, nil, function()
             if Kristal.preInitMod(id) then
                 Kristal.setDesiredWindowTitleAndIcon()
                 local game_params = {save, save_id}
-                if use_lame_fadeout then
-                    Kristal.States["LameFadeout"]:onLoadFinish(game_params)
+                local current_state = Kristal.getState()
+                if current_state == Kristal.States["LameFadeout"] then
+                    ---@cast current_state LameFadeout
+                    current_state:setFinishCallback(function()
+                        Kristal.setState("Game", unpack(game_params))
+                    end)
                 else
                     Kristal.setState("Game", unpack(game_params))
                 end
@@ -1687,8 +1766,9 @@ local function shouldWindowUseModBranding()
 end
 
 --- Called internally. Returns the current running/target project's name
---- if it wants us to, or the default. \
---- Also see Kristal.setDesiredWindowTitleAndIcon().
+--- if it wants us to, or the default.
+---
+---@see Kristal.setDesiredWindowTitleAndIcon
 function Kristal.getDesiredWindowTitle()
     local mod = shouldWindowUseModBranding()
     return mod and mod.name or Kristal.game_default_name
@@ -1783,26 +1863,33 @@ function Kristal.preInitMod(id)
     -- Shove the warp bin cutscene into the registry
     Registry.registerWorldCutscene("warp_bin", WarpBinCS)
 
+    -- Refresh collision registry
+    CollisionRegistry.refresh()
+
     -- Return true if no "preInit" explicitly returns true
     return use_callback
 end
 
 --- Called internally. Resets the window properties to the user config.
 function Kristal.resetWindow()
-    local window_scale  = Kristal.Config["windowScale"]
-    local window_width  = SCREEN_WIDTH * window_scale
+    local window_scale = Kristal.getWindowScale()
+    local window_width = SCREEN_WIDTH * window_scale
     local window_height = SCREEN_HEIGHT * window_scale
 
     if Kristal.bordersEnabled() then
         local border_width, border_height = Kristal.getRelativeBorderSize()
-        window_width                      = window_width + border_width
-        window_height                     = window_height + border_height
+        window_width = window_width + border_width
+        window_height = window_height + border_height
     end
 
     local properties = {
         fullscreen = Kristal.Config["fullscreen"],
         vsync = Kristal.Config["vSync"],
     }
+
+    if Kristal.isForcedFullscreen() then
+        properties.fullscreen = true
+    end
 
     local major, _, _, _ = love.getVersion()
 
@@ -1817,12 +1904,66 @@ function Kristal.resetWindow()
         properties
     )
 
-    -- Force tilelayers to redraw, since resetWindow destroys their canvases
-    if Game.world then
-        for _, tilelayer in ipairs(Game.world.stage:getObjects(TileLayer)) do
-            tilelayer.drawn = false
+    -- Force text to redraw, since resetWindow destroys their canvases.
+    -- TODO: not this...
+
+    local stages = { Kristal.Stage, Kristal.States["Testing"].stage, Game.stage, MainMenu.stage }
+
+    for _, stage in pairs(stages) do
+        if stage ~= nil then
+            for _, obj in ipairs(stage:getObjects(Text)) do
+                obj:forceRedraw()
+            end
         end
     end
+end
+
+function Kristal.isFullscreen()
+    if Kristal.isForcedFullscreen() then
+        return true
+    end
+
+    return Kristal.Config["fullscreen"]
+end
+
+function Kristal.setFullscreen(toggled)
+    if Kristal.isForcedFullscreen() then
+        return
+    end
+
+    if Kristal.isFullscreen() == toggled then
+        return
+    end
+
+    Kristal.Config["fullscreen"] = toggled
+
+    local window_scale = Kristal.getWindowScale()
+    local window_width = SCREEN_WIDTH * window_scale
+    local window_height = SCREEN_HEIGHT * window_scale
+
+    if Kristal.bordersEnabled() then
+        local border_width, border_height = Kristal.getRelativeBorderSize()
+        window_width = window_width + border_width
+        window_height = window_height + border_height
+    end
+
+    love.window.updateMode(
+        love.window.fromPixels(window_width),
+        love.window.fromPixels(window_height),
+        {
+            fullscreen = toggled
+        }
+    )
+end
+
+function Kristal.toggleFullscreen()
+    Kristal.setFullscreen(not Kristal.isFullscreen())
+    return Kristal.isFullscreen()
+end
+
+---@return boolean forced Whether the game is forced to be in fullscreen mode (on mobile platforms and consoles).
+function Kristal.isForcedFullscreen()
+    return love.system.getOS() == "Android" or love.system.getOS() == "iOS" or Kristal.isConsole()
 end
 
 ---@return boolean console Whether Kristal is in console mode.
@@ -1832,11 +1973,30 @@ function Kristal.isConsole()
     return USING_CONSOLE or (love._console ~= nil) or (os == "NX")
 end
 
+function Kristal.getWindowScale()
+    if Kristal.Config["autoWindowScale"] then
+        local display_width, display_height = love.window.getDesktopDimensions()
+
+        local game_width, game_height = SCREEN_WIDTH, SCREEN_HEIGHT
+        if Kristal.bordersEnabled() then
+            game_width = BORDER_WIDTH * BORDER_SCALE
+            game_height = BORDER_HEIGHT * BORDER_SCALE
+        end
+
+        -- DR does a weird for loop to calculate the window scale, this is equivalent
+        -- Weirdly enough, DR doesn't allow exact matches - a 1280x960 display will still produce a 640x480 window... so neither does this
+
+        return MathUtils.clamp(math.ceil(math.min(display_width / game_width, display_height / game_height)) - 1, 1, 11)
+    end
+
+    return Kristal.Config["windowScale"]
+end
+
 ---@return table types The available border types, or `nil` if borders are disabled.
 function Kristal.getBorderTypes()
     local types = {}
 
-    if not Kristal.isConsole() then
+    if not Kristal.isForcedFullscreen() then
         table.insert(types, { "off", "OFF", nil })
     end
 
@@ -1849,7 +2009,7 @@ end
 
 ---@return boolean enabled Whether borders are enabled.
 function Kristal.bordersEnabled()
-    return Kristal.isConsole() or Kristal.Config["borders"] ~= "off"
+    return Kristal.isForcedFullscreen() or Kristal.Config["borders"] ~= "off"
 end
 
 --- Returns the dimensions of the screen border, or (0, 0) if borders are disabled.
@@ -1857,8 +2017,9 @@ end
 ---@return number height The height of the border.
 function Kristal.getBorderSize()
     if Kristal.bordersEnabled() then
-        return (BORDER_WIDTH * BORDER_SCALE) * Kristal.Config["windowScale"],
-            (BORDER_HEIGHT * BORDER_SCALE) * Kristal.Config["windowScale"]
+        local window_scale = Kristal.getWindowScale()
+        return (BORDER_WIDTH * BORDER_SCALE) * window_scale,
+            (BORDER_HEIGHT * BORDER_SCALE) * window_scale
     end
     return 0, 0
 end
@@ -1868,8 +2029,9 @@ end
 ---@return number height The height of the border.
 function Kristal.getRelativeBorderSize()
     if Kristal.bordersEnabled() then
-        return ((BORDER_WIDTH * BORDER_SCALE) - SCREEN_WIDTH) * Kristal.Config["windowScale"],
-            ((BORDER_HEIGHT * BORDER_SCALE) - SCREEN_HEIGHT) * Kristal.Config["windowScale"]
+        local window_scale = Kristal.getWindowScale()
+        return ((BORDER_WIDTH * BORDER_SCALE) - SCREEN_WIDTH) * window_scale,
+            ((BORDER_HEIGHT * BORDER_SCALE) - SCREEN_HEIGHT) * window_scale
     end
     return 0, 0
 end
@@ -1991,11 +2153,22 @@ function Kristal.getSoulFacing()
     return "up"
 end
 
---- Called internally. Loads the saved user config, with default values.
----@return table config The user config.
-function Kristal.loadConfig()
+--- Called internally. Returns the default config.
+---@return table config The default config.
+function Kristal.getDefaultConfig()
     local config = {
+        -- DPR-specific
+        projectLoadingMode = LoadingMode.SEMI_LAZY,
+        assetLoaderThreads = 0,
+        ["plugins/enabled_plugins"] = {},
+        dLoad = true,
+        altAttack = false,
+        brokenMenuBoxes = false,
+        musicDistort = true,
+
+        -- Kristal
         windowScale = 1,
+        autoWindowScale = true,
         skipIntro = false,
         showFPS = false,
         fps = 30,
@@ -2016,22 +2189,47 @@ function Kristal.loadConfig()
         defaultName = "",
         skipNameEntry = false,
         verboseLoader = false,
-        projectLoadingMode = LoadingMode.SEMI_LAZY,
-        ["plugins/enabled_plugins"] = {},
-        dLoad = true,
-        altAttack = false,
-        brokenMenuBoxes = false,
-        musicDistort = true
+        loggerOnlyWarns = false
     }
+
+    return config
+end
+
+--- Called internally. Loads the saved user config, with default values.
+---@return table config The user config.
+function Kristal.loadConfig()
+    Logging.infoNotify("Loading settings from " .. FormatString("settings.json", ConsoleFormats.GRAY))
+    local config = Kristal.getDefaultConfig()
+
     if love.filesystem.getInfo("settings.json") then
-        TableUtils.merge(config, JSON.decode(love.filesystem.read("settings.json")))
+        local success, message = pcall(JSON.decode, love.filesystem.read("settings.json"))
+        if not success then
+            Logging.errorNotify("Error loading settings.json: " .. tostring(message) .. "\nUsing default config.")
+            return config
+        end
+
+        local config_type = type(message)
+        if config_type ~= "table" then
+            Logging.errorNotify("Error loading settings.json: Expected table, got " .. config_type .. "\nUsing default config.")
+            return config
+        end
+
+        TableUtils.merge(config, message)
+    else
+        Logging.infoNotify("No settings.json found, using default config.")
     end
+
     return config
 end
 
 --- Saves the current config table to the `settings.json`.
 function Kristal.saveConfig()
-    love.filesystem.write("settings.json", JSON.encode(Kristal.Config))
+    Logging.infoNotify("Saving " .. FormatString("settings.json", ConsoleFormats.GRAY))
+    local success, message = love.filesystem.write("settings.json", JSON.encode(Kristal.Config))
+
+    if not success then
+        Logging.errorNotify("Error saving settings.json: " .. tostring(message))
+    end
 end
 
 --- Saves the game.
@@ -2039,9 +2237,16 @@ end
 ---@param data? table  The data to save to the file. (Defaults to the output of `Game:save()`)
 function Kristal.saveGame(id, data)
     id = id or Game.save_id
+    local path = "saves/" .. Mod.info.id .. "/file_" .. id .. ".json"
+
+    Logging.info(FormatString("Writing save file "):add(FormatString(tostring(id), ConsoleFormats.GREEN)):add(" to path "):add(FormatString(path, ConsoleFormats.GRAY)))
+
     data = data or Game:save()
     Game.save_id = id
     Game.quick_save = nil
+
+    --love.filesystem.createDirectory("saves/" .. Mod.info.id)
+    --love.filesystem.write(path, JSON.encode(data))
     love.filesystem.write("saves" .. "/file_" .. id .. ".json", JSON.encode(data))
 end
 
@@ -2070,6 +2275,7 @@ function Kristal.loadGame(id, fade)
             return false
         end
     else
+        Logging.info(FormatString("Save file "):add(FormatString(tostring(id), ConsoleFormats.GREEN)):add(" does not exist, starting new game."))
         Game:load(nil, id, fade)
     end
     return true
@@ -2148,8 +2354,9 @@ function Kristal.modCall(f, ...)
     end
 end
 
---- Calls a function from the specified library, if it exists. \
---- If `id` is not specified, the function will be called in all libraries, and the return value \
+--- Calls a function from the specified library, if it exists.
+---
+--- If `id` is not specified, the function will be called in all libraries, and the return value
 --- will be `or`'d between libraries.
 ---@param id  string? The library ID to call the function from, or `nil` to call in all libraries.
 ---@param f   string     The function name to call.
@@ -2212,7 +2419,8 @@ function Kristal.getModOption(key)
     return Mod and Mod.info and Mod.info[key]
 end
 
---- Gets a library config option, defined in either `lib.json` or modified by the `mod.json`. \
+--- Gets a library config option, defined in either `lib.json` or modified by the `mod.json`.
+---
 --- Default values can be defined inside your library's `lib.json`:
 --- ```json
 --- "config": {
@@ -2270,7 +2478,8 @@ function Kristal.executeModScript(path, ...)
     end
 end
 
---- Executes a `.lua` script inside the specified library folder. \
+--- Executes a `.lua` script inside the specified library folder.
+---
 --- If `id` is not specified, the first script found from any library will be executed.
 ---@param lib  string?  The library ID to execute the script from, or `nil` to execute from any library.
 ---@param path string      The script name to execute.
@@ -2315,7 +2524,8 @@ function Kristal.iterLibraries()
     end
 end
 
---- Clears all project-defined hooks from `Utils.hook`, and restores the original functions. \
+--- Clears all project-defined hooks from `Utils.hook`, and restores the original functions.
+---
 --- Called internally when a project is unloaded.
 function Kristal.clearModHooks()
     for _, hook in ipairs(HookSystem.__MOD_HOOKS) do
@@ -2335,6 +2545,46 @@ function Kristal.clearModSubclasses()
         end
     end
     MOD_SUBCLASSES = {}
+end
+
+---@alias (private) API_TYPE "function" | "functionvariant" | "method" | "methodvariant" | "callback" | "field" | "constant" | "custom"
+---@alias (private) DEPRECATION_TYPE_NEW_NAME "replaced" | "renamed"
+
+--- Logs a warning informing developers that the called function or method is deprecated.
+--- Paramaters are identical to LÖVE 12's' `love.markDeprecated`.
+---@param level integer Callstack level responsible for calling the deprecated API
+---@param name string The name of the API that was called
+---@param api_type API_TYPE What kind of API was called to emit the warning
+---@param deprecation_type DEPRECATION_TYPE_NEW_NAME
+---@param new_name string The new name of the API if it was renamed, or the replacement(s).
+--- Should not be specified if deprecation_type is "noreplacement".
+---@overload fun(level:integer, name:string, api_type: API_TYPE, deprecation_type: "noreplacement")
+function Kristal.markDeprecated(level, name, api_type, deprecation_type, new_name)
+    local api_name_type = ""
+    if api_type == "functionvariant" then
+        api_name_type = "function variant " .. name
+    elseif api_type == "methodvariant" then
+        api_name_type = "method variant " ..name
+    elseif api_type == "custom" then
+        api_name_type = name
+    else
+        api_name_type = api_type .. " " .. name
+    end
+    local deprecation_message = string.format("Using deprecated %s", api_name_type)
+    if deprecation_type == "replaced" then
+        deprecation_message = string.format("%s (replaced by %s)", deprecation_message, new_name)
+    ---@diagnostic disable-next-line: unknown-diag-code # LuaLS doesn't have unnecessary-if
+    ---@diagnostic disable-next-line: unnecessary-if # EmmyLua doesn't understand that deprecation_type could be "noreplacement"
+    elseif deprecation_type == "renamed" then
+        deprecation_message = string.format("%s (renamed to %s)", deprecation_message, new_name)
+    end
+    local info = debug.getinfo(level + 1, "Sl")
+    if not info then
+        Logging.warnNotify("Failed to find debug info for deprecation warning: " .. deprecation_message)
+        return
+    end
+    local source_line = string.format("%s:%s", info.short_src, info.currentline)
+    Logging.warnNotify(string.format("%s: %s", source_line, deprecation_message))
 end
 
 --- Executes a `.lua` script inside the project folder.

@@ -60,10 +60,8 @@ function DarkMenu:init()
     self.box_offset_y = 0
 
     if Game:getFlag("tension_storage") then
-        self.bar = TensionBar(-24, 100, true)
-        self:addChild(self.bar)
+        Game.world.tension_bar:show()
     end
-
 end
 
 function DarkMenu:getButtonSpacing()
@@ -112,8 +110,8 @@ function DarkMenu:addButtons()
         ["desc_sprite"]    = Assets.getTexture("ui/menu/desc/item"),
         ["callback"]       = function()
             self.box = DarkItemMenu()
-            self.box.layer = 1
-            self:addChild(self.box)
+            self.box.layer = self.layer + 1
+            Game.world:addChild(self.box)
 
             self.ui_select:stop()
             self.ui_select:play()
@@ -128,8 +126,8 @@ function DarkMenu:addButtons()
         ["desc_sprite"]    = Assets.getTexture("ui/menu/desc/equip"),
         ["callback"]       = function()
             self.box = DarkEquipMenu()
-            self.box.layer = 1
-            self:addChild(self.box)
+            self.box.layer = self.layer + 1
+            Game.world:addChild(self.box)
 
             self.ui_select:stop()
             self.ui_select:play()
@@ -144,8 +142,8 @@ function DarkMenu:addButtons()
         ["desc_sprite"]    = Assets.getTexture("ui/menu/desc/power"),
         ["callback"]       = function()
             self.box = DarkPowerMenu()
-            self.box.layer = 1
-            self:addChild(self.box)
+            self.box.layer = self.layer + 1
+            Game.world:addChild(self.box)
 
             self.ui_select:stop()
             self.ui_select:play()
@@ -211,8 +209,8 @@ function DarkMenu:addButtons()
         ["desc_sprite"]    = Assets.getTexture("ui/menu/desc/config"),
         ["callback"]       = function()
             self.box = DarkConfigMenu()
-            self.box.layer = -1
-            self:addChild(self.box)
+            self.box.layer = self.layer - 1
+            Game.world:addChild(self.box)
 
             self.ui_select:stop()
             self.ui_select:play()
@@ -241,6 +239,9 @@ function DarkMenu:transitionOut()
     self.animate_out = true
     self.animation_timer = 0
     self.animation_done = false
+
+    Game.world.tension_bar:hide()
+    if Game.world.soul then Game.world.soul:updateGrazeFactors() end -- I know, a weird place to put it. But when you exit this menu, you MAY have updated your equipment, and therefore graze factors
 
     self.state = "MAIN"
     if self.box then
@@ -285,7 +286,7 @@ function DarkMenu:onKeyPressed(key)
         return
     end
 
-    if not self.animation_done then return end
+    if (not self.animation_done) and self.animate_out then return end
 
     if self.state == "MAIN" then
         local old_selected = self.selected_submenu
@@ -378,12 +379,6 @@ function DarkMenu:updateSelectedBoxes()
 end
 
 function DarkMenu:update()
-
-    if self.bar then
-        self.bar.x = (self.y/4) + 32
-        self.bar.rotation = self.y/-80
-    end
-
     self.animation_timer = self.animation_timer + DTMULT
 
     local max_time = self.animate_out and 3 or 8

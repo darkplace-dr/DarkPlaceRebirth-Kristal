@@ -44,6 +44,7 @@ function item:init()
     self.can_equip = {
         kris = true,
         hero = true,
+        len = true,
     }
 
     -- Character reactions
@@ -52,6 +53,7 @@ function item:init()
         ralsei = "Th-that tickles!",
         noelle = "... whose feather is this?",
         jamm = "It's... an enemy...?",
+        calypso = "This be hard to trust...",
         ceroba = {
             ceroba = "A-achoo!",
             ralsei = "Bless you!",
@@ -59,8 +61,19 @@ function item:init()
             dess = "bless yo ass",
             jamm = "Bless you.",
             ["jamm+marcy"] = "Bless you. // Bless you!",
+            len = "Not this way! uh i mean, Bless you...",
         },
+        len = "Perfect weigth.",
     }
+end
+
+function item:calculateBattleMoney(money, base_money, num_equipped)
+    -- DIFFERENCE: In DELTARUNE, this does not stack, as you cannot have multiple equipped.
+    return money + (math.floor(money / 20) * num_equipped)
+end
+
+function item:calculateBattleMoneyPriority()
+    return 0.2
 end
 
 function item:convertToLightEquip(chara)

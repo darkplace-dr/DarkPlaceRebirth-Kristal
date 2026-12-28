@@ -43,6 +43,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         susie = true,
+        len = true,
     }
 
     -- Character reactions
@@ -53,7 +54,9 @@ function item:init()
         noelle = "N-no way! Susie wouldn't use that!",
         dess = "i wana eat dirt",
         jamm = "How'd you even...",
-        ceroba = "DO NOT approach me with that." -- girl is afraid of her clothes getting dirty
+        calypso = "I may be a pirate, but I have standards.",
+        ceroba = "DO NOT approach me with that.", -- girl is afraid of her clothes getting dirty
+        len = "(Would i die if i...)", -- ate the toxic?
     }
 end
 

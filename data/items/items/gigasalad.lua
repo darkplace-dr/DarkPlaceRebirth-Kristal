@@ -59,15 +59,21 @@ function item:init()
         noelle = "Something to graze on!",
 		dess = "told you i eat lettuce",
         jamm = "Not much of a salad eater...",
+        calypso = "...Do I spy seaweed?",
         ["jamm+marcy"] = "It's good for you, Marcy!",
         ceroba = "At least it's good for me.",
+        len = "Take that big salad!",
     }
 	
 end
 
-function item:getBattleHealAmountModified(id, healer)
-    -- GigaSalad, unaffected by bonuses, truly only heals 4 HP
-    return self:getBattleHealAmount(id)
+function item:getBattleHealAmountModified(id, caster, target)
+    if Game.chapter == 4 then
+        -- GigaSalad, unaffected by bonuses, truly only heals 4 HP (but only in Chapter 4)
+        return self:getBattleHealAmount(id)
+    end
+
+    return super.getBattleHealAmountModified(self, id, caster, target)
 end
 
 return item

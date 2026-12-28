@@ -42,32 +42,55 @@ function item:init()
 
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
-        susie = false,
         dess = false,
     }
 
     -- Character reactions
     if Game.chapter == 2 then
         self.reactions = {
-            susie = "I said NO! C'mon already!",
+            susie = "Cool. A fist wrap.",
             ralsei = "It's nice being dressed up...",
             noelle = "... feels familiar.",
         }
+        self.susie_rejection = "I said NO! C'mon already!"
     else
         self.reactions = {
-            susie = "Nope. Not in 1st grade anymore.",
+            susie = "Cool. A fist wrap.",
             ralsei = "Um... D-do I look cute...?",
             noelle = "... feels familiar.",
         }
+        self.susie_rejection = "Nope. Not in 1st grade anymore."
     end
     TableUtils.merge(self.reactions, {
         hero = "Whatever.",
         dess = "ew i hate cute things",
         jamm = "How adorable!",
         ["jamm+marcy"] = "It looks great on you, Marcy!",
+        calypso = "It'll look good in me hair.",
         noel = "I'm so FANCY",
         ceroba = "Makes me feel nostalgic.",
+        len = "(White... suck a nice color.)",
     })
+end
+
+function item:canEquip(character, slot_type, slot_index)
+    if character.id == "susie" and not character:getFlag("can_wear_ribbons", false) then
+        return false
+    end
+
+    return super.canEquip(self, character, slot_type, slot_index)
+end
+
+function item:getReaction(user_id, reactor_id)
+    if user_id == "susie" and reactor_id == "susie" then
+        local susie = Game:getPartyMember("susie")
+
+        if not susie:getFlag("can_wear_ribbons", false) then
+            return self.susie_rejection
+        end
+    end
+
+    return super.getReaction(self, user_id, reactor_id)
 end
 
 return item

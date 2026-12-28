@@ -28,9 +28,8 @@ function Pippins:init()
     else
 	    self.gold = 30
     end
-	self.experience = 20
-	
-    
+	self.experience = 0
+
     if(love.math.random(0,100) < 4) then
         self.text = {
             "* Smells like bad luck.",

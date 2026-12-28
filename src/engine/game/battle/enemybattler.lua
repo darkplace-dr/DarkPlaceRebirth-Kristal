@@ -1,6 +1,9 @@
---- `EnemyBattler`s are a type of `Battler` that represent enemies, defining all their properties and behaviours. \
---- Every enemy defined in a project should be located in its own file in `scripts/battle/enemies/`, and should extend this class. \
---- Each enemy is assigned an id that defaults to their filepath starting from `scripts/battle/enemies`, unless an id is specified as an argument to `Class()`. \
+--- `EnemyBattler`s are a type of `Battler` that represent enemies, defining all their properties and behaviours.
+---
+--- Every enemy defined in a project should be located in its own file in `scripts/battle/enemies/`, and should extend this class.
+---
+--- Each enemy is assigned an id that defaults to their filepath starting from `scripts/battle/enemies`, unless an id is specified as an argument to `Class()`.
+---
 --- Enemies are added to battles in the encounter, with [`Encounter:addEnemy(enemy, x, y, ...)`](lua://Encounter.addEnemy), where `enemy` is their unique id, and all enemies for the current battle reside in [`Game.battle.enemies`](lua://Battle.enemies)
 ---
 --- Recruit data is separate to enemies, see [`Recruit`](lua://Recruit.init) for how to set up a corresponding recruit.
@@ -56,7 +59,7 @@
 ---@field acts              table<table>        *(Used internally)* Stores the data of all ACTs available on this enemy
 ---
 ---@field hurt_timer        number              How long this enemy's hurt sprite should be displayed for when hit
----@field comment           string              The text displayed next to this enemy's name in menu's (such as "(Tired)" in DELTARUNE) 
+---@field comment           string              The text displayed next to this enemy's name in menu's (such as "(Tired)" in DELTARUNE)
 ---@field defeated          boolean             Whether this enemy has been defeated
 ---
 ---@field temporary_mercy           number              The current amount of temporary mercy
@@ -150,18 +153,6 @@ function EnemyBattler:init(actor, use_overlay)
     self.temporary_mercy_percent = nil
 
     self.graze_tension = 1.6 -- (1/10 of a defend, or cheap spell)
-
-    -- An enemies elemental resistances.
-    self.resistances = {
-        ELEC = 1,
-        FIRE = 1,
-        STAR = 1,
-        DARK = 1,
-        RUDE = 1,
-        RED = 1,
-        ICE = 1,
-        HOLY = 1,
-    }
 end
 
 --- *(Override)* Get what this enemy's HP should display in the enemy select menu.
@@ -196,35 +187,38 @@ function EnemyBattler:getGrazeTension()
 end
 
 ---@param bool          boolean New tired state
----@param hide_message? boolean Hides the "TIRED" or "AWAKE" message (if it would otherwise have been shown) if set to `true`. 
+---@param hide_message? boolean Hides the "TIRED" or "AWAKE" message (if it would otherwise have been shown) if set to `true`.
 function EnemyBattler:setTired(bool, hide_message)
-    local old_tired = self.tired
+    local old_tired = self:isTired()
     self.tired = bool
-    if self.tired then
+    if self:isTired() then
         self.comment = "(Tired)"
         if Game:getConfig("tiredMessages") and not old_tired and not hide_message then
             -- Enemies can't spawn TIRED messages safely until fully initialised and parented.
-            -- To keep this function safe to use in `init()`, we must therefore check `self.parent` exists before trying to spawn the message. 
+            -- To keep this function safe to use in `init()`, we must therefore check `self.parent` exists before trying to spawn the message.
             if self.parent then
-                self:statusMessage("msg", "tired")
+                self:statusMessage("msg", "tired", ColorUtils.mergeColor(COLORS.aqua, COLORS.blue, 0.3))
                 Assets.playSound("spellcast", 0.5, 0.9)
             end
         end
+        self:onTired()
     else
         self.comment = ""
         if Game:getConfig("awakeMessages") and old_tired and not hide_message then
-            if self.parent then self:statusMessage("msg", "awake") end
+            if self.parent then self:statusMessage("msg", "awake", ColorUtils.mergeColor(COLORS.aqua, COLORS.blue, 0.3)) end
         end
+        self:onAwake()
     end
 end
 
---- Registers a new ACT for this enemy. This function is best called in [`EnemyBattler:init()`](lua://EnemyBattler.init) for most acts, unless they only appear under specific conditions. \
+--- Registers a new ACT for this enemy. This function is best called in [`EnemyBattler:init()`](lua://EnemyBattler.init) for most acts, unless they only appear under specific conditions.
+---
 --- What happens when this act is used is controlled by [`EnemyBattler:onAct()`](lua://EnemyBattler.onAct) - acts that do not return text there will **softlock** Kristal.
 ---@param name          string          The name of the act
 ---@param description?  string          The short description of the act that appears in the menu
 ---@param party?        string[]|string A list of party member ids required to use this act. Alternatively, the keyword `"all"` can be used to insert the entire current party
 ---@param tp?           number          An amount of TP required to use this act
----@param highlight?    Battler[]       A list of battlers that will be highlighted when the act is used, overriding default highlighting logic             
+---@param highlight?    Battler[]       A list of battlers that will be highlighted when the act is used, overriding default highlighting logic
 ---@param icons?        string[]        A list of texture paths to icons that will display next to the name of this act (party member heads are drawn automatically as required)
 ---@return table act    The data of the act, also added to the `acts` table
 function EnemyBattler:registerAct(name, description, party, tp, highlight, icons)
@@ -258,13 +252,14 @@ function EnemyBattler:registerAct(name, description, party, tp, highlight, icons
     return act
 end
 
---- Registers a new Short ACT for this enemy. This function is best called in [`EnemyBattler:init()`](lua://EnemyBattler.init) for most acts, unless they only appear under specific conditions. \
+--- Registers a new Short ACT for this enemy. This function is best called in [`EnemyBattler:init()`](lua://EnemyBattler.init) for most acts, unless they only appear under specific conditions.
+---
 --- What happens when this act is used is controlled by [`EnemyBattler:onShortAct()`](lua://EnemyBattler.onShortAct) - acts that do not return text there will **softlock** Kristal.
 ---@param name          string          The name of the act
 ---@param description?  string          The short description of the act that appears in the menu
 ---@param party?        string[]|string A list of party member ids required to use this act. Alternatively, the keyword `"all"` can be used to insert the entire current party
 ---@param tp?           number          An amount of TP required to use this act
----@param highlight?    Battler[]       A list of battlers that will be highlighted when the act is used, overriding default highlighting logic             
+---@param highlight?    Battler[]       A list of battlers that will be highlighted when the act is used, overriding default highlighting logic
 ---@param icons?        string[]        A list of texture paths to icons that will display next to the name of this act (party member heads are drawn automatically as required)
 ---@return table act    The data of the act, also added to the `acts` table
 function EnemyBattler:registerShortAct(name, description, party, tp, highlight, icons)
@@ -298,14 +293,15 @@ function EnemyBattler:registerShortAct(name, description, party, tp, highlight, 
     return act
 end
 
---- Registers a new ACT for this enemy that is usable by a specific character. This function is best called in [`EnemyBattler:init()`](lua://EnemyBattler.init) for most acts, unless they only appear under specific conditions. \
+--- Registers a new ACT for this enemy that is usable by a specific character. This function is best called in [`EnemyBattler:init()`](lua://EnemyBattler.init) for most acts, unless they only appear under specific conditions.
+---
 --- What happens when this act is used is controlled by [`EnemyBattler:onAct()`](lua://EnemyBattler.onAct) - acts that do not return text there will **softlock** Kristal.
 ---@param char          string          The id of the character that can use this act
 ---@param name          string          The name of the act
 ---@param description?  string          The short description of the act that appears in the menu
 ---@param party?        string[]|string A list of party member ids required to use this act. Alternatively, the keyword `"all"` can be used to insert the entire current party
 ---@param tp?           number          An amount of TP required to use this act
----@param highlight?    Battler[]       A list of battlers that will be highlighted when the act is used, overriding default highlighting logic             
+---@param highlight?    Battler[]       A list of battlers that will be highlighted when the act is used, overriding default highlighting logic
 ---@param icons?        string[]        A list of texture paths to icons that will display next to the name of this act (party member heads are drawn automatically as required)
 function EnemyBattler:registerActFor(char, name, description, party, tp, highlight, icons)
     if type(party) == "string" then
@@ -337,14 +333,15 @@ function EnemyBattler:registerActFor(char, name, description, party, tp, highlig
     table.insert(self.acts, act)
 end
 
---- Registers a new Short ACT for this enemy, usable by a specific character. This function is best called in [`EnemyBattler:init()`](lua://EnemyBattler.init) for most acts, unless they only appear under specific conditions. \
+--- Registers a new Short ACT for this enemy, usable by a specific character. This function is best called in [`EnemyBattler:init()`](lua://EnemyBattler.init) for most acts, unless they only appear under specific conditions.
+---
 --- What happens when this act is used is controlled by [`EnemyBattler:onShortAct()`](lua://EnemyBattler.onShortAct) - acts that do not return text there will **softlock** Kristal.
 ---@param char          string          The id of the character that can use this act
 ---@param name          string          The name of the act
 ---@param description?  string          The short description of the act that appears in the menu
 ---@param party?        string[]|string A list of party member ids required to use this act. Alternatively, the keyword `"all"` can be used to insert the entire current party
 ---@param tp?           number          An amount of TP required to use this act
----@param highlight?    Battler[]       A list of battlers that will be highlighted when the act is used, overriding default highlighting logic             
+---@param highlight?    Battler[]       A list of battlers that will be highlighted when the act is used, overriding default highlighting logic
 ---@param icons?        string[]        A list of texture paths to icons that will display next to the name of this act (party member heads are drawn automatically as required)
 function EnemyBattler:registerShortActFor(char, name, description, party, tp, highlight, icons)
     if type(party) == "string" then
@@ -424,8 +421,10 @@ function EnemyBattler:spare(pacify)
                 self:remove()
             end
         )
+
         self:defeat(pacify and "PACIFIED" or "SPARED", false)
     end
+
     self:onSpared()
 end
 
@@ -439,7 +438,7 @@ function EnemyBattler:getSpareText(battler, success)
     else
         ---@type string|string[]
         local text = "* " .. battler.chara:getName() .. " spared " .. self.name .. "!\n* But its name wasn't [color:yellow]YELLOW[color:reset]..."
-        if self.tired then
+        if self:isTired() then
             local found_spell = nil
             for _, party in ipairs(Game.battle.party) do
                 for _, spell in ipairs(party.chara:getSpells()) do
@@ -461,10 +460,22 @@ function EnemyBattler:getSpareText(battler, success)
     end
 end
 
---- *(Override)*
+--- *(Override)* Checks if the enemy can be spared
 ---@return boolean spareable
 function EnemyBattler:canSpare()
     return self.mercy >= 100
+end
+
+--- *(Override)* Checks if the enemy is tired
+---@return boolean is_tired
+function EnemyBattler:isTired()
+    return self.tired
+end
+
+--- *(Override)* Checks if the enemy has low health
+---@return boolean low_health
+function EnemyBattler:hasLowHealth()
+    return self.health <= (self.max_health * self.low_health_percentage)
 end
 
 --- *(Override)* Called when the enemy is spared
@@ -477,6 +488,12 @@ end
 function EnemyBattler:onSpareable()
     self:setAnimation("spared")
 end
+
+--- *(Override)* Called when the enemy becomes tired
+function EnemyBattler:onTired() end
+
+--- *(Override)* Called when the enemy stops being tired
+function EnemyBattler:onAwake() end
 
 --- Adds (or removes) mercy from this enemy
 ---@param amount number The amount of mercy being added (or removed, if set to negative)
@@ -511,7 +528,7 @@ function EnemyBattler:addMercy(amount)
                 src:setPitch(pitch)
             end
 
-            self:statusMessage("mercy", amount)
+            self:statusMessage("mercy", amount, amount == 100 and COLORS.lime or COLORS.white)
         end
     end
 end
@@ -536,20 +553,19 @@ function EnemyBattler:addTemporaryMercy(amount, play_sound, clamp, kill_conditio
     if Game:getConfig("mercyMessages") then
         if self.temporary_mercy == 0 then
             if not self.temporary_mercy_percent then
-                self.temporary_mercy_percent = self:statusMessage("msg", "miss")
+                self.temporary_mercy_percent = self:statusMessage("msg", "miss", COLORS.white)
                 self.temporary_mercy_percent.kill_condition = kill_condition
                 self.temporary_mercy_percent.kill_others = true
-                -- In Deltarune, the mercy percent takes a bit more time to start to fade out after the enemy's turn ends
-                self.temporary_mercy_percent.kill_delay = 30
+                self.temporary_mercy_percent.killed_by_others = false
             else
-                self.temporary_mercy_percent:setDisplay("msg", "miss")
+                self.temporary_mercy_percent:setDisplay("msg", "miss", COLORS.white)
             end
         else
             if not self.temporary_mercy_percent then
-                self.temporary_mercy_percent = self:statusMessage("mercy", self.temporary_mercy)
+                self.temporary_mercy_percent = self:statusMessage("mercy", self.temporary_mercy, self.temporary_mercy == 100 and COLORS.lime or COLORS.white)
                 self.temporary_mercy_percent.kill_condition = kill_condition
                 self.temporary_mercy_percent.kill_others = true
-                self.temporary_mercy_percent.kill_delay = 30
+                self.temporary_mercy_percent.killed_by_others = false
 
                 -- Only play the mercyadd sound when the DamageNumber is first shown
                 if play_sound ~= false then
@@ -564,16 +580,17 @@ function EnemyBattler:addTemporaryMercy(amount, play_sound, clamp, kill_conditio
                     end
                 end
             else
-                self.temporary_mercy_percent:setDisplay("mercy", self.temporary_mercy)
+                self.temporary_mercy_percent:setDisplay("mercy", self.temporary_mercy, self.temporary_mercy == 100 and COLORS.lime or COLORS.white)
             end
         end
     end
 end
 
---- *(Override)* Called when a battler uses mercy on (spares) the enemy \
---- *By default, responsible for sparing the enemy or increasing their mercy points by [`spare_points`](lua://EnemyBattler.spare_points)*
+--- *(Override)* Called when a battler attempts to spare the enemy.
+---
+--- By default, this is responsible for sparing the enemy, or increasing their mercy points by [`spare_points`](lua://EnemyBattler.spare_points).
 ---@param battler PartyBattler
----@return boolean success  Whether the mercy resulted in a spare
+---@return boolean success If false, the enemy will flash yellow to indicate the action failed, by calling [`EnemyBattler:mercyFlash`](lua://EnemyBattler.mercyFlash)
 function EnemyBattler:onMercy(battler)
     if self:canSpare() then
         self:spare()
@@ -584,7 +601,8 @@ function EnemyBattler:onMercy(battler)
     end
 end
 
---- Creates the particular flash effect used when a party member uses mercy on the enemy, but the spare fails
+--- Creates the flash effect used when a party member attempts to spare the enemy, but the spare fails.
+---
 ---@param color? Color The color the enemy should flash (defaults to yellow)
 function EnemyBattler:mercyFlash(color)
     color = color or { 1, 1, 0 }
@@ -617,7 +635,7 @@ function EnemyBattler:getNameColors()
     if self:canSpare() then
         table.insert(result, { 1, 1, 0 })
     end
-    if self.tired then
+    if self:isTired() then
         local tiredcol = { 0, 0.7, 1 }
         if Game:getConfig("pacifyGlow") then
             local battler = Game.battle.party[Game.battle.current_selecting]
@@ -629,7 +647,7 @@ function EnemyBattler:getNameColors()
                 end
             end
             if can_pacify then
-                tiredcol = Utils.mergeColor(tiredcol, COLORS.white, 0.5 + math.sin(Game.battle.pacify_glow_timer / 4) * 0.5)
+                tiredcol = ColorUtils.mergeColor(tiredcol, COLORS.white, 0.5 + math.sin(Game.battle.pacify_glow_timer / 4) * 0.5)
             end
         end
         table.insert(result, tiredcol)
@@ -637,26 +655,50 @@ function EnemyBattler:getNameColors()
     return result
 end
 
+--- Gets the text that should be shown when this enemy can be spared.
+---@return string|string[] text # If a table, you should use [next] to advance the text
+---@return string? portrait # The portrait to show
+---@return PartyBattler|PartyMember|Actor|string? actor # The actor to use for the text settings (ex. voice, portrait settings)
+function EnemyBattler:getSpareableText()
+    return self.spareable_text
+end
+
+--- Gets the text that should be shown when this enemy has low health.
+---@return string|string[] text # If a table, you should use [next] to advance the text
+---@return string? portrait # The portrait to show
+---@return PartyBattler|PartyMember|Actor|string? actor # The actor to use for the text settings (ex. voice, portrait settings)
+function EnemyBattler:getLowHealthText()
+    return self.low_health_text
+end
+
+--- Gets the text that should be shown when this enemy is tired.
+---@return string|string[] text # If a table, you should use [next] to advance the text
+---@return string? portrait # The portrait to show
+---@return PartyBattler|PartyMember|Actor|string? actor # The actor to use for the text settings (ex. voice, portrait settings)
+function EnemyBattler:getTiredText()
+    return self.tired_text
+end
+
 --- Gets the encounter text that should be shown in the battle box if this enemy is chosen for encounter text. Called at the start of each turn.
 ---@return string|string[] text # If a table, you should use [next] to advance the text
 ---@return string? portrait # The portrait to show
 ---@return PartyBattler|PartyMember|Actor|string? actor # The actor to use for the text settings (ex. voice, portrait settings)
 function EnemyBattler:getEncounterText()
-    local has_spareable_text = self.spareable_text and self:canSpare()
+    local has_spareable_text = self:getSpareableText() and self:canSpare()
 
     local priority_spareable_text = Game:getConfig("prioritySpareableText")
     if priority_spareable_text and has_spareable_text then
-        return self.spareable_text
+        return self:getSpareableText()
     end
 
-    if self.low_health_text and self.health <= (self.max_health * self.low_health_percentage) then
-        return self.low_health_text
+    if self:getLowHealthText() and self:hasLowHealth() then
+        return self:getLowHealthText()
 
-    elseif self.tired_text and self.tired then
-        return self.tired_text
+    elseif self:getTiredText() and self:isTired() then
+        return self:getTiredText()
 
     elseif has_spareable_text then
-        return self.spareable_text
+        return self:getSpareableText()
     end
 
     return TableUtils.pick(self.text)
@@ -726,7 +768,8 @@ function EnemyBattler:getCheckText(battler)
     end
 end
 
---- *(Override)* Called when an ACT on this enemy starts \
+--- *(Override)* Called when an ACT on this enemy starts.
+---
 --- *By default, sets the sprties of all battlers involved in the act to `"battle/act"`
 ---@param battler PartyBattler  The battler using this act - if it is a multi-act, this only specifies the one who used the command
 ---@param name string           The name of the act used
@@ -740,12 +783,16 @@ function EnemyBattler:onActStart(battler, name)
     end
 end
 
---- *(Override)* Called when an ACT (including X-Acts, excluding short acts, see [`EnemyBattler:onShortAct()`](lua://EnemyBattler.onShortAct)) is used on this enemy - This function should be overriden to define behaviour for every act \
---- *By default, manages the `"Check"` act - call `super.onAct(self, battler, name)` in any override to ensure Check is still handled* \
---- *Acts will **softlock** Kristal if a string value or table is not returned by this function when they are used*
+--- *(Override)* Called when an ACT (including X-Acts, excluding short acts, see [`EnemyBattler:onShortAct()`](lua://EnemyBattler.onShortAct)) is used on this enemy.
+---
+--- This function should be overriden to define behaviour for every act!
+---
+--- *By default, manages the `"Check"` act. Call `super.onAct(self, battler, name)` to ensure that Check is still handled, unless you want to handle it yourself.*
+---
+--- If no text is returned, the battle will wait indefinitely until [Battle:finishAction](lua://Battle.finishAction) is called. Be careful, because this could lead to a softlock if the action is never finished!
 ---@param battler   PartyBattler
 ---@param name      string
----@return string[]|string? text
+---@return string[]|string? text The act text to display.
 function EnemyBattler:onAct(battler, name)
     if name == "Check" then
         self:onCheck(battler)
@@ -753,15 +800,30 @@ function EnemyBattler:onAct(battler, name)
     end
 end
 
---- *(Override)* Called when a short ACT is used, functions identically to [`EnemyBattler:onAct()`](lua://EnemyBattler.onAct) but for short acts
+--- *(Override)* Called when a short ACT is used.
+---
+--- This functions almost identically to [`EnemyBattler:onAct()`](lua://EnemyBattler.onAct), but is for short acts.
+---
+--- Unlike normal acts, short acts do not support things like minigames, so returning nothing will not pause the battle.
 ---@param battler   PartyBattler
 ---@param name      string
 ---@return string[]|string? text
 function EnemyBattler:onShortAct(battler, name) end
 
---- *(Override)* Called at the start of every new turn in battle
+--- *(Override)* Called at the start of every new battle turn.
+---
+--- This is called when the turn starts, before the party and enemies have taken their turns.
+---
+--- This is NOT the start of this enemy's turn.
+---
+--- Functionally, this ends up being almost the same as [`EnemyBattler:onTurnEnd()`](lua://EnemyBattler.onTurnEnd).
 function EnemyBattler:onTurnStart() end
---- *(Override)* Called at the end of every turn in battle
+
+--- *(Override)* Called at the end of every battle turn.
+---
+--- This is called after the party and enemies have taken their turns, but before the next turn starts.
+---
+--- Functionally, this ends up being almost the same as [`EnemyBattler:onTurnStart()`](lua://EnemyBattler.onTurnStart).
 function EnemyBattler:onTurnEnd() end
 
 --- Retrieves the data of an act on this enemy by its `name`
@@ -846,14 +908,15 @@ function EnemyBattler:forceDefeat(amount, battler)
     self:onDefeat(amount, battler)
 end
 
---- *(Override)* Gets the tension earned by hitting this enemy \
+--- *(Override)* Gets the tension earned by hitting this enemy
+---
 --- *By default, returns `points / 25`, or if you have reduced tension, `points / 65`*
 ---@param points number The points of the hit, based on closeness to the target box when attacking, maximum value is `150`
 ---@return number tension
 function EnemyBattler:getAttackTension(points)
     -- Kristal transforms tension from 0-250 (DR) to 0-100.
     -- In Deltarune, this is (10 * 2.5), except for JEVIL where it's (15 * 2.5)
-    -- And in reduced battles, it's (26 * 2.5)
+    -- In reduced battles, it's (26 * 2.5)
 
     if Game.battle:hasReducedTension() then
         return points / 65
@@ -861,7 +924,8 @@ function EnemyBattler:getAttackTension(points)
     return points / 25
 end
 
---- *(Override)* Gets the attack damage dealt to this enemy \
+--- *(Override)* Calculates the attack damage which would be dealt to this enemy, including the attacker's attack stat, their attack strength ("points") and this enemy's defense.
+---
 --- *By default, returns `damage` if it is a number greater than 0, otherwise using the attacking `battler` and `points` against this enemy's `defense` to calculate damage*
 ---@param damage    number
 ---@param battler   PartyBattler
@@ -878,7 +942,8 @@ end
 ---@return string? sound
 function EnemyBattler:getDamageSound() end
 
---- *(Override)* Called when an enemy is hurt \
+--- *(Override)* Called when an enemy is hurt.
+---
 --- *By default, starts the hit effects including shaking, hurt sprite, and checks whether the enemy can be made TIRED*
 ---@param damage    number
 ---@param battler?  PartyBattler    The battler that dealt the damage
@@ -887,7 +952,8 @@ function EnemyBattler:onHurt(damage, battler)
     if not self:getActiveSprite():setAnimation("hurt") then
         self:toggleOverlay(false)
     end
-    self:getActiveSprite():shake(9, 0, 0.5, 2 / 30)
+
+    self:applyDamageShake()
 
     if self.health <= (self.max_health * self.tired_percentage) then
         -- If `tired_percentage` is set to 0 (or less?), treat that as an indication to hide the message.
@@ -895,7 +961,13 @@ function EnemyBattler:onHurt(damage, battler)
     end
 end
 
---- *(Override)* Called when this enemy finishes hurting \
+--- Responsible for shaking the enemy's sprite when they're hurt. If this isn't desired, override the function and leave it empty.
+function EnemyBattler:applyDamageShake()
+    self:getActiveSprite():shake(9, 0, 1, 2 / 30, true)
+end
+
+--- *(Override)* Called when this enemy's hurt animation should end.
+---
 --- *By default, stops the hurt shake and resets the enemy's sprite.
 function EnemyBattler:onHurtEnd()
     self:getActiveSprite():stopShake()
@@ -907,15 +979,12 @@ end
 ---@param attacked? boolean
 function EnemyBattler:onDodge(battler, attacked) end
 
---- *(Override)* Called when an enemy is defeated through violence \
+--- *(Override)* Called when an enemy is defeated through violence.
+---
 --- *By default, makes the enemy run via [`EnemyBattler:onDefeatRun()`](lua://EnemyBattler.onDefeatRun) if [`exit_on_defeat`](lua://EnemyBattler.exit_on_defeat) is `true`
 ---@param damage?    number
 ---@param battler?   PartyBattler
 function EnemyBattler:onDefeat(damage, battler)
-    if self.killable and Game:getFlag("can_kill") then
-        self:onDefeatFatal(damage, battler)
-        return
-    end
     if self.exit_on_defeat then
         self:onDefeatRun(damage, battler)
     elseif self.sprite then
@@ -927,6 +996,7 @@ end
 ---@param damage?    number
 ---@param battler?   PartyBattler
 function EnemyBattler:onDefeatRun(damage, battler)
+    self:getActiveSprite():stopShake()
     self.hurt_timer = -1
     self.defeated = true
 
@@ -981,16 +1051,17 @@ function EnemyBattler:heal(amount, sparkle_color)
 
     if self.health >= self.max_health then
         self.health = self.max_health
-        self:statusMessage("msg", "max", nil, nil, 8)
+        self:statusMessage("msg", "max", COLORS.lime, nil, 8)
     else
-        self:statusMessage("heal", amount, { 0, 1, 0 }, nil, 8)
+        self:statusMessage("heal", amount, COLORS.lime, nil, 8)
     end
 
     self:healEffect(unpack(sparkle_color or {}))
 end
 
---- Freezes this enemy and defeats them with the reason `"FROZEN"` \
---- If this enemy can not be frozen, it acts as if it was defeated though violence normally instead
+--- Freezes this enemy and defeats them with the reason `"FROZEN"`.
+---
+--- If this enemy can not be frozen, it acts as if it was defeated though violence normally instead.
 function EnemyBattler:freeze()
     if not self.can_freeze then
         self:onDefeat()
@@ -1064,28 +1135,6 @@ function EnemyBattler:defeat(reason, violent)
             end
             self:setRecruitStatus(false)
         end
-        if self.done_state == "KILLED" or self.done_state == "FROZEN" then
-            Game.battle.killed = true
-            for i, battler in ipairs(Game.battle.party) do
-                battler.chara.kills = battler.chara.kills + 1
-                if battler.chara.name == "Noel" then
-                    local newData = {
-                        Kills = battler.chara.kills
-                    }    
-                    Noel:saveNoel(newData)
-                end
-            end
-            if self.done_state == "FROZEN" then
-                Game.battle.freeze_xp = Game.battle.freeze_xp + self.experience
-            else
-                Game.battle.xp = Game.battle.xp + self.experience
-            end
-            if Game:hasPartyMember("hero") then
-                Game:getPartyMember("hero"):addKarma(-1)
-            end
-        end
-    elseif MagicalGlassLib then -- Compactability with Magical-Glass: Redux
-        Game.battle.xp = Game.battle.xp + self.experience -- MGR reduces EXP gain from not killing, so basically, this just makes sure that the enemy adds 0 EXP
     end
 
     if self:isRecruitable() and type(self:getRecruitStatus()) == "number" and (self.done_state == "PACIFIED" or self.done_state == "SPARED") then
@@ -1098,14 +1147,11 @@ function EnemyBattler:defeat(reason, violent)
         end
         if self:getRecruitStatus() >= Game:getRecruit(self.id):getRecruitAmount() then
             self:setRecruitStatus(true)
-            Game:addSP(1)
-            if Game:hasPartyMember("hero") then
-                Game:getPartyMember("hero"):addKarma(1)
-            end
         end
     end
 
     Game.battle.money = Game.battle.money + self.money
+    Game.battle.xp = Game.battle.xp + self.experience
 
     Game.battle:removeEnemy(self, true)
 end
@@ -1118,11 +1164,9 @@ function EnemyBattler:setActor(actor, use_overlay)
 
     if self.sprite then
         self.sprite:setFacing("left")
-        self.sprite.inherit_color = true
     end
     if self.overlay_sprite then
         self.overlay_sprite:setFacing("left")
-        self.overlay_sprite.inherit_color = true
     end
 end
 
@@ -1144,7 +1188,7 @@ function EnemyBattler:update()
         end
     end
 
-    if self.temporary_mercy_percent and self.temporary_mercy_percent.kill_condition_succeed then
+    if self.temporary_mercy_percent and (self.temporary_mercy_percent.kill_condition_succeed or self.temporary_mercy_percent:isRemoved()) then
         self.mercy = MathUtils.clamp(self.mercy + self.temporary_mercy, 0, 100)
         self.temporary_mercy = 0
         self.temporary_mercy_percent = nil
@@ -1157,16 +1201,18 @@ function EnemyBattler:canDeepCopy()
     return false
 end
 
---- Sets the value of the flag named `flag` to `value` \
---- This variant of `Game:setFlag()` interacts with flags specific to this enemy id
+--- Sets the value of the flag named `flag` to `value`.
+---
+--- This variant of `Game:setFlag()` interacts with flags specific to this enemy id.
 ---@param flag  string
 ---@param value any
 function EnemyBattler:setFlag(flag, value)
     Game:setFlag("enemy#" .. self.id .. ":" .. flag, value)
 end
 
---- Gets the value of the flag named `flag`, returning `default` if the flag does not exist \
---- This variant of `Game:getFlag()` interacts with flags specific to this enemy id
+--- Gets the value of the flag named `flag`, returning `default` if the flag does not exist.
+---
+--- This variant of `Game:getFlag()` interacts with flags specific to this enemy id.
 ---@param flag      string
 ---@param default?  any
 ---@return any
@@ -1174,22 +1220,14 @@ function EnemyBattler:getFlag(flag, default)
     return Game:getFlag("enemy#" .. self.id .. ":" .. flag, default)
 end
 
---- Adds `amount` to a numeric flag named `flag` (or defines it if it does not exist) \
---- This variant of `Game:addFlag()` interacts with flags specific to this enemy id
+--- Adds `amount` to a numeric flag named `flag` (or defines it if it does not exist).
+---
+--- This variant of `Game:addFlag()` interacts with flags specific to this enemy id.
 ---@param flag      string  The name of the flag to add to
 ---@param amount?   number  (Defaults to `1`)
 ---@return number new_value
 function EnemyBattler:addFlag(flag, amount)
     return Game:addFlag("enemy#" .. self.id .. ":" .. flag, amount)
-end
-
-function EnemyBattler:getResistance(element)
-    for i, resist in pairs(self.resistances) do
-        if i == element then
-            return resist
-        end
-    end
-    return 1
 end
 
 return EnemyBattler

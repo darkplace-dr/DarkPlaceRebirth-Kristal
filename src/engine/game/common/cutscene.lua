@@ -1,4 +1,4 @@
---- The underlying class for cutscene types in Kristal. \
+--- The underlying class for cutscene types in Kristal.
 ---@see WorldCutscene   # For functions specific to cutscene scripts that play in a world.
 ---@see BattleCutscene  # For functions specific to cutscene scripts playing in a battle.
 ---@see LegendCutscene  # For functions specific to legend cutscene scripts.
@@ -100,7 +100,8 @@ function Cutscene:after(func, replace)
     return self
 end
 
---- Adds a new during callback to this cutscene. \
+--- Adds a new during callback to this cutscene.
+---
 --- During callbacks run once every frame during cutscenes, and they can remove themselves from the cutscene by returning `false`.
 ---@param func      fun() : boolean?    The function to be run.
 ---@param replace?  boolean             Whether the new callback should replace all currently active during callbacks.
@@ -112,7 +113,7 @@ function Cutscene:during(func, replace)
     table.insert(self.during_stack, func)
 end
 
---- *(Called internally)* Checks whether the cutscene is ready to resume. 
+--- *(Called internally)* Checks whether the cutscene is ready to resume.
 ---@return boolean ready Whether the cutscene is ready to resume.
 ---@return any a
 ---@return any b
@@ -136,8 +137,10 @@ function Cutscene:canEnd()
     return true
 end
 
---- *(Override)* Runs once every frame that the cutscene instance exists (including when suspended). \
---- New cutscene types should always call `super.update(self)` if they override this function! \
+--- *(Override)* Runs once every frame that the cutscene instance exists (including when suspended).
+---
+--- New cutscene types should always call `super.update(self)` if they override this function!
+---
 ---@see Cutscene.during if you are looking to run code every frame in a cutscene script.
 function Cutscene:update()
     if self.ended then return end
@@ -167,8 +170,9 @@ function Cutscene:update()
     end
 end
 
---- *(Called internally)* Internal callback for when cutscenes end. \
---- Also responsible for calling user defined callbacks from Cutscene:after()
+--- *(Called internally)* Internal callback for when cutscenes end.
+---
+--- Also responsible for calling user defined callbacks from [`Cutscene:after`](lua://Cutscene.after).
 function Cutscene:onEnd()
     if self.finished_callback then
         self:finished_callback()
@@ -177,7 +181,7 @@ end
 
 --- Temporarily suspends execution of the cutscene script.
 ---@param seconds? function|number When a `number`, waits this number of seconds before continuing. When a `function`, waits until this function returns `true`. (Defaults to `0`)
----@return any ... Any values passed into the adjacent Cutscene:resume(...) call. 
+---@return any ... Any values passed into the adjacent Cutscene:resume(...) call.
 function Cutscene:wait(seconds)
     if type(seconds) == "function" then
         self.wait_func = seconds
@@ -194,7 +198,8 @@ function Cutscene:pause()
     return coroutine.yield()
 end
 
---- *(Called internally)* Checks whether the cutscene is ready to be resumed, and resumes it if the check succeeds. \
+--- *(Called internally)* Checks whether the cutscene is ready to be resumed, and resumes it if the check succeeds.
+---
 --- Any additional return values from `Cutscene:canResume()` are passed through into `Cutscene:resume(...)`.
 ---@return boolean success Whether the cutscene successfully resumed.
 function Cutscene:tryResume()

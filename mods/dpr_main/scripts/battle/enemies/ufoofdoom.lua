@@ -17,7 +17,7 @@ function UFOOfDoom:init()
     self.defense = 0
     -- Enemy reward
     self.money = 50
-    self.experience = 13
+    self.experience = 0
 	self.service_mercy = 10
 
     -- Mercy given when sparing this enemy before its spareable (20% for basic enemies)

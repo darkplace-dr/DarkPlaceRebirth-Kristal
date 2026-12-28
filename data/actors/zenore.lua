@@ -129,14 +129,14 @@ function actor:init()
         -- Battle offsets
         ["battle/idle"] = {-5, -1},
 
-        ["battle/attack"] = {-8, -6},
-        ["battle/attackready"] = {-8, -6},
-        ["battle/act"] = {-6, -6},
-        ["battle/actend"] = {-6, -6},
-        ["battle/actready"] = {-6, -6},
-        ["battle/item"] = {-6, -6},
-        ["battle/itemready"] = {-6, -6},
-        ["battle/defend"] = {-5, -3},
+        ["battle/attack"] = {-6, -7},
+        ["battle/attackready"] = {-6, -7},
+        ["battle/act"] = {-11, -6},
+        ["battle/actend"] = {-11, -6},
+        ["battle/actready"] = {-11, -6},
+        ["battle/item"] = {-11, -6},
+        ["battle/itemready"] = {-11, -6},
+        ["battle/defend"] = {-3, -11},
 
         ["battle/defeat"] = {-8, -5},
         ["battle/hurt"] = {-5, -6},

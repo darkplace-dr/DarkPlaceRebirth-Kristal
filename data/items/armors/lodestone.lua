@@ -53,7 +53,9 @@ function item:init()
         noelle = "Did your mom eat the non-shell part?",
         dess = "sn ail",
         jamm = "Slow and steady wins the race.",
-        ceroba = "\"Snail snail...\""
+        calypso = "Not full speed ahead!",
+        ceroba = "\"Snail snail...\"",
+        len = "Everything feels so... slow.",
     }
 end
 

@@ -20,7 +20,7 @@ function FuseMenu:init()
 	self.left_arrow = Assets.getTexture("ui/flat_arrow_left")
 	self.right_arrow = Assets.getTexture("ui/flat_arrow_right")
 
-	self.heart = Assets.getTexture("player/heart")
+	self.heart = Assets.getTexture("player/" .. Game.party[1]:getSoulFacing() .. "/heart")
 	self.heart_x = 80
 	self.heart_y = 198
 	self.heart_timer = nil
@@ -239,7 +239,7 @@ function FuseMenu:update()
 			else
 				self.arrow_dir = "to-l-r"
 			end
-		elseif Utils.startsWith(self.arrow_dir, "to-") then
+		elseif StringUtils.startsWith(self.arrow_dir, "to-") then
 			self.arrow_dir = self.arrow_dir:sub(4)
 		end
 	end
@@ -272,8 +272,8 @@ function FuseMenu:draw()
 	local result = self.list[1+self.offset*2]["result"]
 
 	local temp_storages = {
-		Utils.copy(Game.inventory.storages[item1.type == "key" and "key_items" or item1.type.."s"]),
-		Utils.copy(Game.inventory.storages[item2.type == "key" and "key_items" or item2.type.."s"])
+		TableUtils.copy(Game.inventory.storages[item1.type == "key" and "key_items" or item1.type.."s"]),
+		TableUtils.copy(Game.inventory.storages[item2.type == "key" and "key_items" or item2.type.."s"])
 	}
 
 	for i=1,2 do
@@ -282,9 +282,9 @@ function FuseMenu:draw()
 
 			if v.id == item.id then
 				hasItems[i] = true
-				Utils.removeFromTable(temp_storages[i], v)
+				TableUtils.removeValue(temp_storages[i], v)
 				if i==1 and item1.type == item2.type then
-					Utils.removeFromTable(temp_storages[2], v)
+					TableUtils.removeValue(temp_storages[2], v)
 				end
 				break
 			end
@@ -311,6 +311,14 @@ function FuseMenu:draw()
 
 	love.graphics.print(result.name, 110, 190)
 
+	if self.can_fuse[1] then
+		love.graphics.setColor(1, 1, 1)
+	else
+		love.graphics.setColor(0.5, 0.5, 0.5)
+	end
+
+	love.graphics.print(result.fusion_description or "", 110, 230)
+	
 	if hasItems[1] then
 		love.graphics.setColor(1, 1, 1)
 	else
@@ -336,8 +344,8 @@ function FuseMenu:draw()
 		result = self.list[2+self.offset*2]["result"]
 
 		temp_storages = {
-			Utils.copy(Game.inventory.storages[item1.type == "key" and "key_items" or item1.type.."s"]),
-			Utils.copy(Game.inventory.storages[item2.type == "key" and "key_items" or item2.type.."s"])
+			TableUtils.copy(Game.inventory.storages[item1.type == "key" and "key_items" or item1.type.."s"]),
+			TableUtils.copy(Game.inventory.storages[item2.type == "key" and "key_items" or item2.type.."s"])
 		}
 
 		for i=1,2 do
@@ -345,9 +353,9 @@ function FuseMenu:draw()
 			for _,v in ipairs(temp_storages[i]) do
 				if v.id == item.id then
 					hasItems[i] = true
-					Utils.removeFromTable(temp_storages[i], v)
+					TableUtils.removeValue(temp_storages[i], v)
 					if i==1 and item1.type == item2.type then
-						Utils.removeFromTable(temp_storages[2], v)
+						TableUtils.removeValue(temp_storages[2], v)
 					end
 					break
 				end
@@ -373,6 +381,14 @@ function FuseMenu:draw()
 		end
 
 		love.graphics.print(result.name, 110, 303)
+		
+		if self.can_fuse[2] then
+			love.graphics.setColor(1, 1, 1)
+		else
+			love.graphics.setColor(0.5, 0.5, 0.5)
+		end
+
+		love.graphics.print(result.fusion_description or "", 110, 343)
 
 		if hasItems[1] then
 			love.graphics.setColor(1, 1, 1)
@@ -443,7 +459,7 @@ function FuseMenu:draw()
 		love.graphics.print("No", 480, 400)
 	end
 
-	love.graphics.setColor(1, 0, 0)
+	love.graphics.setColor(Game.party[1].soul_color)
 
 	love.graphics.draw(self.heart, self.heart_x, self.heart_y)
 

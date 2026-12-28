@@ -26,12 +26,13 @@ function item:init()
         ["susie"] = 30,
         ["ralsei"] = 30,
         ["noelle"] = 30,
-        ["YOU"] = 30,
         ["dess"] = 25,
         ["brenda"] = 30,
 		["jamm"] = nil,
+        ["calypso"] = 35,
         ["noel"] = 300,
         ["ceroba"] = 30,
+        ["len"] = 999999, -- i think Len likes pizza, idk i have a small suspicious
 	}
 
     -- Default shop price (sell price is halved)
@@ -57,8 +58,10 @@ function item:init()
         brenda = "WAS THAT THE BITE OF 87?!",
 		jamm = "Hold on. There are mushrooms.",
         ["jamm+marcy"] = "You're a picky eater too, huh, Marcy?",
+        calypso = "This takes me back.",
 		noel = "So, THIS is a PIZZA!",
         ceroba = "Fancy.",
+        len = "PIZZA!",
 	}
 end
 

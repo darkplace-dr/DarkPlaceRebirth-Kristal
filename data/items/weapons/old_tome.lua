@@ -42,6 +42,7 @@ function item:init()
 
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
+        len = true,
     }
 
     -- Character reactions
@@ -53,7 +54,12 @@ function item:init()
 		dess = "I'm REALLY not a fucking nerd",
         brenda = "Ooo, I love books!",
 		jamm = "They don't pay me enough for this!",
-        ceroba = "Looks older than me..."
+        calypso = {
+            calypso = "Aye, I can't read this...",
+            jamm = "I didn't know you learned to read."
+        },
+        ceroba = "Looks older than me...",
+        len = "I know what is says, it says \"Guillible\".",
     }
 end
 

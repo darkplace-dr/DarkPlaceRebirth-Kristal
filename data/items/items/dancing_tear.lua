@@ -47,7 +47,16 @@ function item:init()
     self.can_equip = {}
 
     -- Character reactions
-    self.reactions = {}
+    self.reactions = {
+        len = "(I keep singing to it 24/7.)"
+    }
+end
+
+function item:getDescription()
+    if Game:getFlag("tension_storage", false) then
+        return "A tear that refuses to stop being a tear.\nRaises TP by 64%."
+    end
+    return self.description
 end
 
 return item

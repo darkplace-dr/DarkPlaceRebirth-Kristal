@@ -44,6 +44,7 @@ function item:init()
     self.can_equip = {
         brenda = true,
         pauling = true,
+        len = true,
     }
 
     -- Character reactions
@@ -52,8 +53,13 @@ function item:init()
         ralsei = "Seems illegal...",
         noelle = "(Too dangerous...)",
         brenda = "Ooo I always wanted a revolver!",
-		jamm = "Why, Hornet...?",
-        ceroba = "Just don't give it to kids, please." -- Clover reference
+		jamm = {
+            jamm = "Why, Hornet...?",
+            calypso = "Do I be missing something?"
+        },
+        calypso = "There be no bullets...",
+        ceroba = "Just don't give it to kids, please.", -- Clover reference
+        len = "Oh yeaaaah.",
     }
 end
 

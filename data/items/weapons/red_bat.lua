@@ -43,6 +43,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         dess = true,
+        len = true,
     }
 
     -- Character reactions
@@ -51,13 +52,25 @@ function item:init()
         ralsei = "An interesting shape!",
         noelle = "(It kind of reminds me of...)",
         jamm = "How does this even work...?",
+        calypso = {
+            calypso = "It be like a fiddle...",
+            jamm = "Well, it's a guitar..."
+        },
 		dess = "let's rock",
-        ceroba = "Huh? That's a BAT?"
+        ceroba = "Huh? That's a BAT?",
+        len = "Hell yeah! *music*",
     }
 end
 
 function item:convertToLight(inventory)
     return "dess_guitar"
+end
+
+function item:onEquip(character, replacement)
+    if character.id == "len" then
+        Assets.playSound("len_red_bat", MathUtils.random(1, 2))
+    end
+    return super.onEquip(self, character, replacement)
 end
 
 return item

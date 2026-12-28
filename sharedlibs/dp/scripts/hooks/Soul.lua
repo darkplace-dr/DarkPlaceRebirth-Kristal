@@ -55,7 +55,6 @@ function Soul:init(x, y, color)
     -- Taunt variables end here
 
     -- Diamond shield variables start here
-    self.glow_texture = Assets.getTexture("player/"..Game:getSoulPartyMember():getSoulFacing().."/heart_dodge")
     self.glow_alpha = 0
     self.glow_alpha_increase = 0.1
     -- Diamond shield variables end here
@@ -138,7 +137,7 @@ function Soul:canParry()
     -- Cooldown is over
     -- Parrying is enabled
     -- Not in the middle of damage i-frames
-    if self.parry_timer == 0 and self.cooldown_timer == 0 and self.can_parry == true and self.inv_timer == 0 then
+    if self.parry_timer == 0 and self.cooldown_timer == 0 and self.can_parry == true and not Game:hasInvulnerability() then
         return true
     else
         return false
@@ -164,12 +163,12 @@ function Soul:update()
 		self.collider.radius = 8
 		self.sprite_focus.alpha = 0
 	end
-	
+
     local focus_equipped = false
     for _,party in ipairs(Game.party) do
         if party:checkArmor("focus") then focus_equipped = true end
     end
-	
+
 	-- Taunt code starts here
 	if self.force_taunt ~= false then
 	if Game:isTauntingAvaliable() or self.force_taunt == true then
@@ -180,7 +179,7 @@ function Soul:update()
         end
         return
     end
-    
+
     self.can_move = true
     if self.parry_lock_movement > 0 then
         self.parry_lock_movement = self.parry_lock_movement - DTMULT
@@ -248,7 +247,7 @@ function Soul:update()
 	-- Taunt code ends here
 
     -- Diamond shield code starts here
-    if self.inv_timer == 0 and Game.pp > 0 then
+    if not Game:hasInvulnerability() and Game.pp > 0 then
         self.glow_alpha = self.glow_alpha + self.glow_alpha_increase * DTMULT
         if self.glow_alpha >= 1 then
             self.glow_alpha = 1
@@ -301,22 +300,28 @@ function Soul:draw()
 
     -- Soul brightens when invincible
     if charge_timer > 0 then
-        ---@diagnostic disable-next-line: param-type-mismatch
-        self.color = Utils.clampMap(self.parry_inv, 0, self.parry_cap / 2, {r,g,b},{1,1,1})
+        local min_a, max_a = 0, self.parry_cap / 2
+        local val = MathUtils.clamp(self.parry_inv, min_a, max_a)
+        self.color[1] = MathUtils.rangeMap(val, min_a, max_a, r, 1)
+        self.color[2] = MathUtils.rangeMap(val, min_a, max_a, g, 1)
+        self.color[3] = MathUtils.rangeMap(val, min_a, max_a, b, 1)
     end
 
     -- Soul darkens when on cooldown
     if self.cooldown_timer > 0 then
-        ---@diagnostic disable-next-line: param-type-mismatch
-        self.color = Utils.clampMap(self.cooldown_timer, 0, self.cooldown / 2, {r,g,b},{(r * 0.5),(g * 0.5),(b * 0.5)})
+        local min_a, max_a = 0, self.cooldown / 2
+        local val = MathUtils.clamp(self.cooldown_timer, min_a, max_a)
+        self.color[1] = MathUtils.rangeMap(val, min_a, max_a, r, r*.5)
+        self.color[2] = MathUtils.rangeMap(val, min_a, max_a, g, g*.5)
+        self.color[3] = MathUtils.rangeMap(val, min_a, max_a, b, b*.5)
     end
 
     super.draw(self)
 
-    local glow_w, glow_h = self.glow_texture:getWidth(), self.glow_texture:getHeight()
+    local glow_w, glow_h = self.sprite:getTexture():getWidth(), self.sprite:getTexture():getHeight()
     local scale_x, scale_y = self.sprite.scale_x, self.sprite.scale_y
     love.graphics.setColor(1, 1, 1, self.glow_alpha)
-    love.graphics.draw(self.glow_texture, -glow_w/2 * scale_x, -glow_h/2 * scale_y, 0, scale_x, scale_y)
+    love.graphics.draw(self.sprite:getTexture(), -glow_w/2 * scale_x, -glow_h/2 * scale_y, 0, scale_x, scale_y)
     love.graphics.setColor(1, 1, 1, 1)
 
     self.color = {r,g,b}

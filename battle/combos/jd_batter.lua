@@ -44,7 +44,7 @@ function test:doCutscene(cutscene, target)
 	local dess_damage = ((Game:getPartyMember("dess"):getStat("attack") * 170) / 20) - (target.defense * 3)
 	local jamm_damage = math.max((((Game:getPartyMember("jamm"):getStat("attack") * 170) / 20) - (target.defense * 3)), 50)
 	local marcy
-	if Game:getFlag("marcy_joined") then
+	if Game:getPartyMember("jamm"):hasMarcy() then
 		marcy = Sprite("world/npcs/marcy/walk/right_1", jamm.x-30, jamm.y)
 		marcy:setScale(2,2)
 		marcy:setOrigin(0.5,1)
@@ -84,7 +84,7 @@ function test:doCutscene(cutscene, target)
 			dess:setLayer(dess_layer)
 			cutscene:slideTo(dess, dess_sx, dess_sy, 0.5)
 			cutscene:wait(cutscene:slideTo(jamm, jamm_sx, jamm_sy, 0.5))
-			if Game:getFlag("marcy_joined") then
+			if Game:getPartyMember("jamm"):hasMarcy() then
                 jamm:setActor("jammarcy")
                 marcy:remove()
                 Game.battle.timer:after(2/30, function()
@@ -131,7 +131,7 @@ function test:doCutscene(cutscene, target)
 			can_proceed = true
 		end)
 		cutscene:wait(function() return can_proceed end)
-		if Game:getFlag("marcy_joined") then
+		if Game:getPartyMember("jamm"):hasMarcy() then
             jamm:setActor("jammarcy")
             marcy:remove()
             Game.battle.timer:after(2/30, function()
@@ -189,7 +189,7 @@ function test:doCutscene(cutscene, target)
 		cutscene:moveTo(dess, dess_sx, dess_sy, 8)
 		cutscene:wait(cutscene:moveTo(jamm, jamm_sx, jamm_sy, 8))
 		cutscene:wait(function() return dess.y == dess_sy end)
-		if Game:getFlag("marcy_joined") then
+		if Game:getPartyMember("jamm"):hasMarcy() then
             jamm:setActor("jammarcy")
             marcy:remove()
             Game.battle.timer:after(2/30, function()
@@ -269,7 +269,7 @@ function test:doCutscene(cutscene, target)
 	cutscene:slideTo(dess, dess_sx, dess_sy, 0.5)
 	cutscene:wait(cutscene:slideTo(jamm, jamm_sx, jamm_sy, 0.5))
 	cutscene:wait(function() return dess.y == dess_sy end)
-	if Game:getFlag("marcy_joined") then
+	if Game:getPartyMember("jamm"):hasMarcy() then
 		jamm:setActor("jammarcy")
 		marcy:remove()
 		Game.battle.timer:after(2/30, function()

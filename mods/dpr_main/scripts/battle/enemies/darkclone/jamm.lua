@@ -20,7 +20,7 @@ function DarkCloneJamm:init()
     
     self.boss = false       -- becomes true if you use DarkShot
 
-    self.experience = 5000
+    self.experience = 0
 
     self.spare_points = 0
 

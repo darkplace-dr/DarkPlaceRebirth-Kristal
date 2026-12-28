@@ -30,9 +30,9 @@ return {
     preview = "mimic",
     description = "A shapeshifter of unknown origin. Has been residing in DESSHERE for as long as it can remember.",
     locked_description = "Complete the DESSHERE area to unlock this fight!",
-    health = 4400,
-    attack = 10,
-    defense = 2,
+    health = 2200,
+    attack = 7,
+    defense = 0,
     flag = "mimic_defeated"
   },
   {
@@ -58,5 +58,17 @@ return {
     attack = 180,
     defense = 200,
     flag = "omegaspamton_defeated"
+  },
+  {
+    name = "Red Spear",
+    encounter = "lenhoodredspear",
+    difficulty = {true, true, true, true, false},
+    preview = "redspear",
+    description = "A weapon long forgotten by their weilder.",
+    locked_description = "Look around floor 2 with a blue like character to unlock this fight!",
+    health = 5950,
+    attack = 14,
+    defense = 0,
+    flag = "encounter#dpr_main/lenhoodredspear:done"
   },
 }

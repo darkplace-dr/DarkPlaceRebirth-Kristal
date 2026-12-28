@@ -12,6 +12,10 @@ return function(cutscene)
         cutscene:text("* (Cannot go to the Light World without any [color:yellow]LIGHTNER[color:reset]s in your party.)")
         return
     end
+	if Assets.isLoading() then
+		cutscene:text("* (It's probably best if you wait for reality to finish loading first.)")
+		return
+	end
     local door = Game.world:getEvent("greatdoor")
     cutscene:text("* Do you want to go to the Light World?")
     local choice = cutscene:choicer({"Yes", "No"})

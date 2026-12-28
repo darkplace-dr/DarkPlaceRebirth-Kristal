@@ -44,6 +44,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         noelle = true,
+        len = true,
     }
 
     -- Character reactions
@@ -54,8 +55,14 @@ function item:init()
 		dess = "NOOO, MY PRECIOUS POWER RING, GONE FOREVER, AUGHHHHHHHHH",
         noel = "NOOO, MY-... wait a minute...",
         brenda = "I've seen better rings sold at toy stores.",
-		jamm = "My wife wouldn't like that... Oh, right...",
-        ceroba = "That's... Plastic."
+		jamm = {
+            jamm = "Sorry, taken.",
+            calypso = "Aye. Back off.",
+            -- len = "Jealous much?", TO-DO: uhhhhhhhhhhhhhhh
+        },
+        calypso = "It doesn't even fit.",
+        ceroba = "That's... Plastic.",
+        len = "Not for nothing plastic is the most lasting material.",
     }
 end
 

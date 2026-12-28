@@ -1,6 +1,7 @@
---- The inventory is where all of the player's ITEMs are held. In gameplay, the currently active inventory is stored in [`Game.inventory`](lua://Game.inventory). \
+--- The inventory is where all of the player's ITEMs are held. In gameplay, the currently active inventory is stored in [`Game.inventory`](lua://Game.inventory).
+---
 --- In practice, the inventory will be either a [`LightInventory`](lua://LightInventory.init) or [`DarkInventory`](lua://DarkInventory.init), both inheriting from this class.
---- 
+---
 ---@class Inventory : Class
 ---
 ---@field storage_for_type  table<string, string>
@@ -78,7 +79,7 @@ function Inventory:addItemTo(storage, index, item, allow_fallback)
                     -- Inserting pushed item out-of-bounds, move it to fallback storage
                     local overflow, overflow_index = self:getNextIndex(storage, storage.max + 1, allow_fallback)
                     if not overflow or not self:setItem(overflow, overflow_index, storage[storage.max + 1]) then
-                        Kristal.Console:warn("Deleted item by overflow - THIS SHOULDNT HAPPEN")
+                        Logging.warnNotify("Deleted item by overflow - THIS SHOULDNT HAPPEN")
                     else
                         self:updateStoredItems(self:getStorage(overflow))
                     end
@@ -507,7 +508,7 @@ function Inventory:loadStorage(storage, data)
                 storage[i] = Registry.createItem("darkrock")
                 storage[i]:load(item)
                 storage[i].saved_item = item.id
-                Kristal.Console:error("Could not load item \""..item.id.."\"")
+                Logging.errorNotify("Could not load item \""..item.id.."\"")
             end
         end
     end

@@ -23,9 +23,17 @@ function spell:init()
     self.tags = {"spare_tired"}
 end
 
+function spell:getTPCost(chara)
+    if chara:checkWeapon("blueshoes") then
+        return 0
+    end
+
+    return super.getTPCost(self, chara)
+end
+
 function spell:getCastMessage(user, target)
     local message = super.getCastMessage(self, user, target)
-    if target.tired then
+    if target:isTired() then
         return message
     elseif target.mercy < 100 then
         return message.."\n[wait:0.25s]* But the enemy wasn't [color:blue]TIRED[color:reset]..."
@@ -35,11 +43,11 @@ function spell:getCastMessage(user, target)
 end
 
 function spell:onCast(user, target)
-    if target.tired then
+    if target:isTired() then
         target:spare(true)
         if not Game:getConfig("oldPacify") then
             Assets.playSound("spell_pacify")
-            
+
             local pacify_x, pacify_y = target:getRelativePos(target.width/2, target.height/2)
             local z_count = 0
             local z_parent = target.parent

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="56" height="56" tilewidth="40" tileheight="40" infinite="0" nextlayerid="10" nextobjectid="241">
+<map version="1.11" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="56" height="56" tilewidth="40" tileheight="40" infinite="0" nextlayerid="10" nextobjectid="247">
  <editorsettings>
   <export target="entrance.lua" format="lua"/>
  </editorsettings>
@@ -604,6 +604,15 @@
    <point/>
   </object>
   <object id="118" name="shop_exit" x="380" y="380">
+   <point/>
+  </object>
+  <object id="244" name="item1" x="1060" y="1040">
+   <point/>
+  </object>
+  <object id="245" name="item2" x="1180" y="1040">
+   <point/>
+  </object>
+  <object id="246" name="result" x="1120" y="980">
    <point/>
   </object>
  </objectgroup>

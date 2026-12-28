@@ -27,14 +27,15 @@ function item:init()
         ["susie"] = 60,
         ["ralsei"] = 60,
         ["noelle"] = 10,
-        ["YOU"] = 60,
         ["dess"] = 10,
         ["brenda"] = 60,
 		["jamm"] = 999,
+        ["calypso"] = 500,
 		["mario"] = 10,
         ["pauling"] = 60,
         ["ceroba"] = 100,
         ["berdly"] = 40,
+        ["len"] = 80,
 	}
 
     -- Default shop price (sell price is halved)
@@ -64,9 +65,14 @@ function item:init()
 		dess = "needs more salt lmao",
 		jamm = "I missed this... It's so good!",
         ["jamm+marcy"] = "Like your mother used to make, right, Marcy?",
+        calypso = {
+            calypso = "...Marcy made this?",
+            jamm = "I know, right?"
+        },
 		mario = "Blech! That tastes like shit!",
         ceroba = "Tastes really good!",
         berdly = "*visible discomfort*", -- he's eating another bird not a very great feeling probably
+        len = "Mhh, KFC.",
 	}
 	
 end

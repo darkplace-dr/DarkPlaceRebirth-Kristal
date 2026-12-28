@@ -21,7 +21,7 @@ function item:init()
     -- Default shop price (sell price is halved)
     self.price = 0
     -- Whether the item can be sold
-    self.can_sell = true
+    self.can_sell = false
 
     -- Consumable target mode (ally, party, enemy, enemies, or none)
     self.target = "none"
@@ -52,8 +52,10 @@ function item:init()
         ralsei = "Sh-should I wear this...?",
         noelle = "No... it's for someone... taller.",
         jamm = "How'd you guys get this again?",
+        calypso = "It be powerful...",
         dess = "nah fuck you John Mantle",
-        ceroba = "If you insist."
+        ceroba = "If you insist.",
+        len = "Feels retro-like.",
     }
 
     -- TODO: Elemental resistance

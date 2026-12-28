@@ -153,6 +153,8 @@ function LightBattle:init()
     else
         self.no_buff_loop = false
     end
+
+    self.headwind = 0
 end
 
 function LightBattle:isPagerMenu()
@@ -1378,7 +1380,7 @@ function LightBattle:onDefendingState()
 				self.soul.can_move = false
 			end
 		end
-        self.soul:addChild(CerobaDiamondBuff(0, 0, function()
+        self:addChild(CerobaDiamondBuff(self.soul.x, self.soul.y, function()
 			for _, wave in ipairs(self.waves) do
 				wave.encounter = self.encounter
 
@@ -1843,6 +1845,8 @@ function LightBattle:nextTurn()
 
         self.soul:onMenuWaveStart()
     end
+
+    self.headwind = self.headwind - 1
 end
 
 function LightBattle:canSelectMenuItem(menu_item)
@@ -2796,6 +2800,10 @@ function LightBattle:shake(x, y, friction)
     end
 end
 
+function LightBattle:shakeCamera(x, y, friction)
+    self:shake(x, y, friction)
+end
+
 function LightBattle:randomTargetOld()
     local none_targetable = true
     for _, battler in ipairs(self.party) do
@@ -3337,9 +3345,27 @@ function LightBattle:onKeyPressed(key)
         end
         if key == "k" then
             Game:setTension(Game:getMaxTension())
+            Assets.playSound("cardrive", 0.8, 1.4)
+
+            if self.tension_bar ~= nil then
+                self.tension_bar:flash()
+            end
         end
         if key == "n" then
             NOCLIP = not NOCLIP
+            if NOCLIP then
+                Assets.playSound("petrify")
+            else
+                Assets.playSound("bump")
+            end
+        end
+        if key == "i" then
+            INVINCIBILITY = not INVINCIBILITY
+            if INVINCIBILITY then
+                Assets.playSound("sparkle_glock")
+            else
+                Assets.playSound("bump")
+            end
         end
     end
 
@@ -3866,26 +3892,27 @@ function LightBattle:applyHealBonuses(base_heal, healer)
     return current_heal
 end
 
-function LightBattle:canDeepCopy()
-    return false
+function LightBattle:shouldDecreaseInvuln()
+    return self.encounter:shouldDecreaseInvuln()
 end
 
 function LightBattle:breakSoulShield()
     Assets.playSound("mirrorbreak")
-    self.soul:addChild(SoulExpandEffect())
-    local shard_x_table = {-2, 0, 2, 8, 10, 12}
-    local shard_y_table = {0, 3, 6}
-    for i = 1, 6 do
-        local x_pos = shard_x_table[((i - 1) % #shard_x_table) + 1]
-        local y_pos = shard_y_table[((i - 1) % #shard_y_table) + 1]
-        local shard = Sprite("player/heart_shard", self.soul.x + x_pos, self.soul.y + y_pos)
-        shard.physics.direction = math.rad(MathUtils.random(360))
-        shard.physics.speed = 7
-        shard.physics.gravity = 0.2
-        shard.layer = LIGHT_BATTLE_LAYERS["above_arena_border"] + 5
-        shard:play(5/30)
+    local expand_effect = Sprite(self.soul.sprite:getTexture(), 0, 0)
+    expand_effect:setOrigin(self.soul.sprite.origin_x, self.soul.sprite.origin_y)
+    expand_effect.graphics.grow = 0.1
+    expand_effect.graphics.fade = 0.05
+    expand_effect.graphics.fade_callback = function() expand_effect:remove() end
+    self.soul:addChild(expand_effect)
+    for i = 1, 5 do
+        local shard = HeartEffectShard(self.soul.x, self.soul.y)
+        shard.layer = self.soul.layer - 1
         self:addChild(shard)
     end
+end
+
+function LightBattle:canDeepCopy()
+    return false
 end
 
 return LightBattle

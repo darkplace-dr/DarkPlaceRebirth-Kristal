@@ -65,8 +65,11 @@ return {
 			cutscene:walkTo(Game.world.player, 600, 640, 1, "up")
 			cutscene:walkTo(Game.world.followers[1], 660, 640, 1, "up")
 			cutscene:walkTo(Game.world.followers[2], 720, 640, 1, "up")
-		else	-- I know 4 is planned but I won't write this case yet
-		
+		elseif #Game.party == 4 then
+			cutscene:walkTo(Game.world.player, 590, 640, 1, "up")
+			cutscene:walkTo(Game.world.followers[1], 650, 640, 1, "up")
+			cutscene:walkTo(Game.world.followers[2], 710, 640, 1, "up")
+			cutscene:walkTo(Game.world.followers[3], 770, 640, 1, "up")
 		end
 		
 		cutscene:wait(cutscene:panTo("camto", 1))
@@ -115,6 +118,11 @@ return {
 					cutscene:text("* Something like that???", "shocked", "hero")	-- they never made the realization
 					cutscene:showNametag("Jamm")
 					cutscene:text("* I see...", "look_left", "jamm")
+				elseif party.id == "ceroba" then
+					cutscene:showNametag("Ceroba")
+					cutscene:text("* Ceroba Ketsukane.", "neutral", "ceroba")
+					cutscene:text("* But,[wait:5] just Ceroba is fine.", "smile", "ceroba")
+					cutscene:showNametag("Jamm")
 				else
 					cutscene:hideNametag()
 					cutscene:text("* You tell Jamm your name.")
@@ -162,6 +170,22 @@ return {
 					cutscene:text("* ...That's-a what Mario was supposed to be doing?", "main", "mario")
 					cutscene:showNametag("Jamm")
 					cutscene:text("* ...Why am I not surprised.", "stern", "jamm")
+				elseif party.id == "ceroba" then
+					cutscene:showNametag("Ceroba")
+					cutscene:text("* Ceroba Ketsukane.", "neutral", "ceroba")
+					cutscene:text("* But,[wait:5] just Ceroba is fine.", "smile", "ceroba")
+					cutscene:showNametag("Jamm")
+					cutscene:text("* Aren't you a bit too old to hang out with a bunch of teenagers?", "suspicious", "jamm")
+					cutscene:showNametag("Ceroba")
+					cutscene:text("* I sort of got pulled in the group after a...", "muttering", "ceroba")
+					cutscene:text("* Certain incident...[wait:5] At my old house...", "nervous_smile", "ceroba")
+					cutscene:showNametag("Jamm")
+					cutscene:text("* Did they break in there!?", "shocked", "jamm")
+					cutscene:showNametag("Ceroba")
+					cutscene:text("* What?[wait:5] No,[wait:5] no!", "nervous", "ceroba")
+					cutscene:text("* It's...[wait:5] a long story.[wait:5] I'll tell some other time.", "neutral", "ceroba")
+					cutscene:showNametag("Jamm")
+					cutscene:text("* If you say so.", "nervous_left", "jamm")
 				else
 					undefined = undefined + 1
 				end
@@ -205,7 +229,7 @@ return {
 		Game.world.music:stop()
 		local party_jingle = Music("deltarune/charjoined")
         party_jingle:play()
-        party_jingle.source:setLooping(false)
+        party_jingle:setLooping(false)
 		cutscene:hideNametag()
 		cutscene:text("* (Jamm joined the team!)")
 		
@@ -278,54 +302,30 @@ return {
 			cutscene:hideNametag()
 		end
 	end,
-	
+
 	marcy_bed = function(cutscene, event)
 		cutscene:text("* Marcy's bed.[wait:10]\n* The mattress is very soft.")
-		if Game:hasPartyMember("jamm") and Game:getFlag("marcy_joined") then
-			cutscene:walkToSpeed(Game.world.player, "moveto_marcy", 4, "up", true)
+		if Game:hasPartyMember("jamm") and Game:getPartyMember("jamm"):hasMarcy() then
+			cutscene:walkToSpeed(Game.world.player, 390, 290, 4, "up", true)
 			cutscene:text("* (Put Marcy down?)")
-			if cutscene:choicer({"Yes", "No"}) == 1 then
-				local marcy = NPC("marcy", 548, 192, {cutscene="apartments/jamm.marcy"})
-				Game.world:spawnObject(marcy)
-				
-				local id = 0
-				for k,v in ipairs(Game.party) do
-					if v.id == "jamm" then
-						id = k
-					end
-				end
-
-				if id == 1 then
-					Game.world.player:setActor("jamm")
-				elseif id >= 0 then
-					Game.world.followers[id-1]:setActor("jamm")
-				end
-				Game:getPartyMember("jamm"):setActor("jamm")
-				Game:getPartyMember("jamm"):setLightActor("jamm_lw")
-				Game:getPartyMember("jamm"):setDarkTransitionActor("jamm_dark_transition")
-				Game:getPartyMember("jamm").menu_icon = "party/jamm/head"
-				Game:getPartyMember("jamm").head_icons = "party/jamm/icon"
-				Game:getPartyMember("jamm").name_sprite = "party/jamm/name"
-				Game:getPartyMember("jamm"):increaseStat("attack", 8)
-				Game:getPartyMember("jamm"):increaseStat("defense", 5)
-				Game:getPartyMember("jamm").has_act = false
-				Game:setFlag("jamm_canact", false)
-				Game:setFlag("marcy_joined", false)
+			if cutscene:choicer({ "Yes", "No" }) == 1 then
+				Game.world:spawnNPC("marcy", 390, 250, { cutscene = "apartments/jamm.marcy" })
+				Game:getPartyMember("jamm"):toggleMarcy(false)
 			end
 		else
 			local susie = cutscene:getCharacter("susie")
-		
+
 			cutscene:showNametag("Marcy")
 			cutscene:text("* Um.[wait:5].[wait:5].[wait:5] Excuse Marcy.[wait:5].[wait:5].", "neutral", "marcy")
 			cutscene:text("* But what are you doing with Marcy's bed?", "neutral", "marcy")
-			
+
 			if susie then
 				cutscene:showNametag("Susie")
 				cutscene:text("* We're raiding it for crumbs.", "smile", "susie")
-				
+
 				cutscene:showNametag("Marcy")
 				cutscene:text("* Wh-what!?", "surprised", "marcy")
-				
+
 				if Game:hasPartyMember("jamm") then
 					cutscene:showNametag("Jamm")
 					cutscene:text("Susie!", "determined", "jamm")
@@ -334,11 +334,11 @@ return {
 			cutscene:hideNametag()
 		end
 	end,
-	
+
 	marcy_desk = function(cutscene, event)
 		cutscene:text("* Marcy's bedside table.[wait:10]\n* She keeps it empty.")
 	end,
-	
+
 	marcy_closet = function(cutscene, event)
 		cutscene:text("* It's Marcy's walk-in closet.")
         if Game:getFlag("jamm_closet_available") and not Game:hasPartyMember("jamm") then
@@ -393,10 +393,12 @@ return {
 	end,
 	
 	jamm = function(cutscene, event)
+		local jamm = cutscene:getCharacter("jamm")
 		local susie = cutscene:getCharacter("susie")
 		local brenda = cutscene:getCharacter("brenda")
 		local dess = cutscene:getCharacter("dess")
 		
+		jamm:facePlayer()
 		cutscene:showNametag("Jamm")
 		cutscene:text("* Oh,[wait:5] hey,[wait:5] guys![wait:5] Nice seeing you again!", "smile", "jamm")
 		cutscene:text("* Did you want to talk about something?", "smile", "jamm")
@@ -501,7 +503,8 @@ return {
 				Game:setFlag("jammHasTalkedAboutAlexa", true)
 			end
 		end
-	cutscene:hideNametag()
+		cutscene:hideNametag()
+		jamm:setFacing("down")
     end,
 	
 	marcy = function(cutscene, event)
@@ -586,28 +589,7 @@ return {
 						cutscene:text("* (Take Marcy out with you?)")
 						if cutscene:choicer({"Yes", "No"}) == 1 then
 							Game.world:getCharacter("marcy"):remove()
-							local id = 0
-							for k,v in ipairs(Game.party) do
-								if v.id == "jamm" then
-									id = k
-								end
-							end
-							if id == 1 then
-								Game.world.player:setActor("jammarcy")
-							elseif id >= 0 then
-								Game.world.followers[id-1]:setActor("jammarcy")
-							end
-							Game:getPartyMember("jamm"):setActor("jammarcy")
-							Game:getPartyMember("jamm"):setLightActor("jammarcy_light")
-							Game:getPartyMember("jamm"):setDarkTransitionActor("jammarcy_dark_transition")
-							Game:getPartyMember("jamm").menu_icon = "party/jamm/withmarcy/head"
-							Game:getPartyMember("jamm").head_icons = "party/jamm/withmarcy/icon"
-							Game:getPartyMember("jamm").name_sprite = "party/jamm/withmarcy/name"
-							Game:getPartyMember("jamm"):increaseStat("attack", -8)
-							Game:getPartyMember("jamm"):increaseStat("defense", -5)
-							Game:getPartyMember("jamm").has_act = true
-							Game:setFlag("jamm_canact", true)
-							Game:setFlag("marcy_joined", true)
+							Game:getPartyMember("jamm"):toggleMarcy(true)
 						end
 					end
 				end

@@ -1,4 +1,5 @@
---- A simple object that renders a texture. \
+--- A simple object that renders a texture.
+---
 --- This texture must be placed inside `assets/sprites/`.
 ---
 ---@class Sprite : Object
@@ -7,13 +8,16 @@
 ---@field frames       love.Image[]? *(Read-only)* The animation frames of the sprite, or `nil` if the texture has no frames.
 ---@field frame        number           *(Read-only)* The current frame of the sprite. Set with `Sprite:setFrame()`.
 ---
---- The base path of the sprite. \
---- Any calls to `Sprite:setSprite()` will have this path prepended to them,\
---- only checking for textures inside this folder. \
+--- The base path of the sprite.
+---
+--- Any calls to `Sprite:setSprite()` will have this path prepended to them,
+--- only checking for textures inside this folder.
+---
 --- **Note**: *This path is still relative to `assets/sprites/`!*
 ---@field path string
 ---
---- Whether this sprite's `width` and `height` will be updated to the size of the texture. \
+--- Whether this sprite's `width` and `height` will be updated to the size of the texture.
+---
 --- Defaults to `true` if a width and height is not specified in the constructor.
 ---@field use_texture_size boolean
 ---@field wrap_texture_x   boolean  If enabled, the texture will repeat horizontally across the screen.
@@ -83,7 +87,8 @@ function Sprite:canDebugSelect()
     end
 end
 
---- Sets the wrapping mode of the sprite. \
+--- Sets the wrapping mode of the sprite.
+---
 --- The texture will repeat across the whole screen in the direction(s) specified.
 ---@param x  boolean  Whether the texture should repeat horizontally.
 ---@param y? boolean  Whether the texture should repeat vertically. If not specified, this will be the same as `x`.
@@ -92,7 +97,8 @@ function Sprite:setWrap(x, y)
     self.wrap_texture_y = y or (y == nil and x) or false
 end
 
---- *(Called internally)* Updates the sprite's texture to its current frame. \
+--- *(Called internally)* Updates the sprite's texture to its current frame.
+---
 --- If the sprite has no frames, this will do nothing.
 function Sprite:updateTexture()
     if self.frames then
@@ -105,15 +111,16 @@ function Sprite:getTexture()
     return self.texture
 end
 
---- Sets the current frame to a percentage between 0 - 1. \
+--- Sets the current frame to a percentage between 0 - 1.
+---
 --- If `progress` is outside of this range, it will wrap around.
 ---@param progress number  The percentage (0 - 1) of the animation to set the frame to.
 function Sprite:setProgress(progress)
     self:setFrame(math.floor(#self.frames * progress) + 1)
 end
 
---- *(Called internally)* Gets the full path to the texture this sprite should use \
---- given a path by `Sprite:setSprite()`. If this sprite's `path` is not empty, \
+--- *(Called internally)* Gets the full path to the texture this sprite should use
+--- given a path by `Sprite:setSprite()`. If this sprite's `path` is not empty,
 --- it will be prepended to the given path.
 ---@param name string  The relative path of the sprite to get the full path of.
 function Sprite:getPath(name)
@@ -139,8 +146,10 @@ function Sprite:isSprite(texture)
     return self.texture_path == self:getPath(texture)
 end
 
---- Sets the sprite to either a texture or an animation. \
---- If the given texture is a string or image, it will be passed into [`Sprite:setSprite()`](lua://Sprite.setSprite). \
+--- Sets the sprite to either a texture or an animation.
+---
+--- If the given texture is a string or image, it will be passed into [`Sprite:setSprite()`](lua://Sprite.setSprite).
+---
 --- If the given texture is a table, it will be passed into [`Sprite:setAnimation()`](lua://Sprite.setAnimation).
 ---@param texture string|table|love.Image  The texture or animation to set the sprite to.
 function Sprite:set(texture)
@@ -165,7 +174,8 @@ function Sprite:setSprite(texture, keep_anim)
     end
 end
 
---- *(Called internally)* Sets the current sprite to a single texture.  \
+--- *(Called internally)* Sets the current sprite to a single texture. 
+---
 --- **Note**: *Ignores `path` and frames. Use `Sprite:setSprite()` instead.*
 ---@param texture string|love.Image  The texture to set the sprite to.
 ---@param keep_anim? boolean  If `true`, this will not interrupt the current animation. Otherwise, any animation will be stopped.
@@ -177,7 +187,8 @@ function Sprite:setTexture(texture, keep_anim)
     end
 end
 
---- *(Called internally)* Sets the current sprite to a single texture. \
+--- *(Called internally)* Sets the current sprite to a single texture.
+---
 --- **Note**: *Only for internal overrides. Use `Sprite:setSprite()` instead.*
 function Sprite:setTextureExact(texture)
 
@@ -192,24 +203,41 @@ function Sprite:setTextureExact(texture)
     else
         self.texture = texture
     end
-    if (not self.texture) and (texture ~= nil) then
-        Kristal.Console:warn("Texture not found: " .. TableUtils.dump(texture))
-    end
-    self.texture_path = Assets.getTextureID(texture) or (type(texture_in) == "string" and texture_in)
-    if self.use_texture_size then
-        if self.texture then
-            self.width = self.texture:getWidth()
-            self.height = self.texture:getHeight()
-        else
+    if (not self.texture) then
+		if (texture ~= nil) then
+			Logging.warnNotify("Texture not found: " .. TableUtils.dump(texture))
+			self.texture = Assets.getTexture("ui/missing_texture")
+			self.texture_path = self.texture_path or Assets.getTextureID(self.texture)
+			if self.width > 0 and self.height > 0 then
+				local resized_texture_canvas = Draw.pushCanvas(self.width, self.height)
+				Draw.draw(self.texture, 0, 0, 0, self.width/self.texture:getWidth(), self.height/self.texture:getHeight())
+				Draw.popCanvas()
+				self.texture = love.graphics.newImage(resized_texture_canvas:newImageData())
+			else
+				self.width = self.texture:getWidth()
+				self.height = self.texture:getHeight()
+			end
+        elseif self.use_texture_size then
             self.width = 0
             self.height = 0
         end
     else
-        if self.use_texture_size then
-            self.width = self.texture:getWidth()
-            self.height = self.texture:getHeight()
-        end
-    end
+		self.texture_path = Assets.getTextureID(texture) or (type(texture_in) == "string" and texture_in)
+		if self.use_texture_size then
+			if self.texture then
+				self.width = self.texture:getWidth()
+				self.height = self.texture:getHeight()
+			else
+				self.width = 0
+				self.height = 0
+			end
+		else
+			if self.use_texture_size then
+				self.width = self.texture:getWidth()
+				self.height = self.texture:getHeight()
+			end
+		end
+	end
 
     -- HACK
     if not self.texture_path then
@@ -217,15 +245,17 @@ function Sprite:setTextureExact(texture)
     end
 end
 
---- Sets the frame of the current sprite. \
+--- Sets the frame of the current sprite.
+---
 --- If the sprite has no frames, this will do nothing.
----@param frame number  The frame to set the sprite to. If this is outside of the range of frames, it will wrap around.
+---@param frame number The frame to set the sprite to. If this is outside of the range of frames, it will wrap around.
 function Sprite:setFrame(frame)
-    self.frame = ((frame - 1) % (self.frames and #self.frames or 1)) + 1
+    self.frame = ((math.floor(frame) - 1) % (self.frames and #self.frames or 1)) + 1
     self:updateTexture()
 end
 
---- *(Called internally)* Sets the current sprite to a list of frames, and updates the texture.  \
+--- *(Called internally)* Sets the current sprite to a list of frames, and updates the texture. 
+---
 --- **Note**: *Ignores `path` and single-frame textures. Use `Sprite:setSprite()` instead.*
 ---@param frames string|table  The frames to set the sprite to.
 ---@param keep_anim? boolean  If `true`, this will not interrupt the current animation. Otherwise, any animation will be stopped.
@@ -248,9 +278,10 @@ end
 
 -- Fix this awful parameter doc (can anims maybe use a custom type? options style docs could also work)
 
---- Sets the animation of the current sprite. \
+--- Sets the animation of the current sprite.
+---
 --- The animation specified in `anim` can take on multiple forms:
---- - `fun(wait: fun(time: number))`    - The animation routine. Receives the animation coroutine's wait function. 
+--- - `fun(wait: fun(time: number))`    - The animation routine. Receives the animation coroutine's wait function.
 ---                                         See [`Sprite:_basicAnimation(wait)`](lua://Sprite._basicAnimation) for an example of an animation routine
 --- - `table`                           - A table of animation data, in one of these three formats:
 --- - - `string|table`                  - The name of the sprite, or a table of frames of the animation, \
@@ -259,7 +290,7 @@ end
 --- - - `string|table`                  - The name of the sprite, or a table of frames of the animation, \
 ---     `fun(wait: fun(time: number))`  - An animation routine
 --- - - `fun(wait: fun(time: number))`  - An animation routine
---- 
+---
 --- Additionally, these keys can be defined in the `anim` table for further customisation:
 --- - `duration: number`                - The time, in seconds, that the animation will run for
 --- - `callback: fun(self: Sprite)`     - A callback that will run when the sprite stops animating. Receives the sprite as an argument
@@ -445,6 +476,7 @@ end
 --- Stops the cross-fade on the current sprite
 function Sprite:resetCrossFade()
     self.crossfade_alpha = 0
+    self.crossfade_blocky = false
     self.crossfade_texture = nil
     self.crossfade_texture_path = nil
     self.crossfade_speed = 0
@@ -452,24 +484,46 @@ function Sprite:resetCrossFade()
     self.crossfade_after = nil
 end
 
---- Starts a cross-fade from the current sprite to a new `texture`
+--- Starts a cross-fade from the current sprite to a new `texture`.
+---
+--- If "options" is instead a boolean, it will be treated as the value for `fade_out`. This behavior is deprecated and will be removed.
 ---@param texture   string|love.Image   The texture to fade into
 ---@param time?     number              The time, in seconds, that the cross-fade should take (Defaults to `1`)
----@param fade_out? boolean             Whether the current sprite texture should fade out during the cross-fade (if `false`, it disappears at the end)
+---@param options?  table|boolean       A table defining additional properties to control the fade
 ---@param after?    fun(sprite: Sprite) The function to run when the cross-fade is complete
-function Sprite:crossFadeTo(texture, time, fade_out, after)
-    self:crossFadeToSpeed(texture, (1 / (time or 1)) / 30 * (1 - self.crossfade_alpha), fade_out, after)
+function Sprite:crossFadeTo(texture, time, options, after)
+    if (type(options) == "boolean") then
+        options = { fade_out = options }
+
+        local info = debug.getinfo(2, "Sln")
+        Logging.warnNotify("Deprecated \"fade_to\" argument to crossFadeTo, expected a table of options")
+        Logging.warnNotify(info.source .. ":"..info.currentline)
+    end
+
+    self:crossFadeToSpeed(texture, (1 / (time or 1)) / 30 * (1 - self.crossfade_alpha), options, after)
 end
 
 --- Starts a cross-fade from the current sprite to a new `texture`
+---
+--- If "options" is instead a boolean, it will be treated as the value for `fade_out`. This behavior is deprecated and will be removed.
 ---@param texture   string|love.Image   The texture to fade into
 ---@param speed?    number              The speed at which the alpha of both sprites change, meaasured as the alpha value change per frame at 30FPS (Defaults to `0.04`)
----@param fade_out? boolean             Whether the current sprite texture should fade out during the cross-fade (if `false`, it disappears at the end)
+---@param options?  table|boolean       A table defining additional properties to control the fade.
 ---@param after?    fun(sprite: Sprite) The function to run when the cross-fade is complete
-function Sprite:crossFadeToSpeed(texture, speed, fade_out, after)
+function Sprite:crossFadeToSpeed(texture, speed, options, after)
+    if (type(options) == "boolean") then
+        options = { fade_out = options }
+
+        local info = debug.getinfo(2, "Sln")
+        Logging.warnNotify("Deprecated \"fade_to\" argument to crossFadeToSpeed, expected a table of options")
+        Logging.warnNotify(info.source .. ":"..info.currentline)
+    end
+
+    options = options or {}
     self:setCrossFadeTexture(texture)
     self.crossfade_speed = speed or 0.04
-    self.crossfade_out = fade_out
+    self.crossfade_blocky = options["blocky"] or false -- Whether to use a "blocky" esque fade or not (Defaults to `false`)
+    self.crossfade_out = options["fade_out"] -- Whether the current sprite texture should fade out during the cross-fade (if `false`, it disappears at the end)
     self.crossfade_after = function(self)
         self:setTexture(self:getPath(texture))
         self:resetCrossFade()
@@ -529,12 +583,19 @@ end
 
 function Sprite:draw()
     local r, g, b, a = self:getDrawColor()
+    local function getCrossFadeAlpha()
+        if self.crossfade_blocky then
+            return math.floor(self.crossfade_alpha * 4) / 4
+        else
+            return self.crossfade_alpha
+        end
+    end
     local function drawSprite(...)
         if self.crossfade_alpha > 0 and self.crossfade_texture ~= nil then
-            Draw.setColor(r, g, b, self.crossfade_out and MathUtils.lerp(a, 0, self.crossfade_alpha) or a)
+            Draw.setColor(r, g, b, self.crossfade_out and MathUtils.lerp(a, 0, getCrossFadeAlpha()) or a)
             Draw.draw(self.texture, ...)
 
-            Draw.setColor(r, g, b, MathUtils.lerp(0, a, self.crossfade_alpha))
+            Draw.setColor(r, g, b, MathUtils.lerp(0, a, getCrossFadeAlpha()))
             Draw.draw(self.crossfade_texture, ...)
         else
             Draw.setColor(r, g, b, a)

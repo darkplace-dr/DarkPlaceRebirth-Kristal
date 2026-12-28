@@ -1,4 +1,4 @@
-{    
+{
     "storageSlots": 0,               // The amount of storage slots in the dark world inventory
     "enableRecruits": false,         // Enable recruit messages and menu
     "recruitsProgressSpaces": true,  // Whether the recruits progress in the menu will have spaces between the amounts
@@ -12,6 +12,8 @@
 
     "susieStyle": 1,                 // Susie chapter style
     "ralseiStyle": 1,                // Ralsei chapter style
+
+    "partyStats": 1,                 // Chapter to base party stats off of
 
     "oldTensionBar": true,           // Style of TP bar
     "oldUIPositions": true,          // Old positions of various UI elements
@@ -36,7 +38,7 @@
 
     "targetSystem": true,            // Whether the target system should be used or not
     "soulInvBetweenWaves": true,     // Whether the soul invulnerability will carry between waves in battles
-    
+
     "darkCurrency": "Dark Dollars",  // Full currency name for the Dark World
     "darkCurrencyShort": "D$",       // Short currency name for the Dark World
 
@@ -56,5 +58,7 @@
     "shopSpaceUIFont": "8bit",       // The font used for the shop space UI's numbers
 
     "healthConversion": false,       // Whether to (properly) convert health when switching between light and dark worlds.
-    "defaultInvulnTime": 40          // The default length of invulnerability given to the player when hit by a bullet, in frames. (30 frames = 1 second)
+    "defaultInvulnTime": 40,         // The default length of invulnerability given to the player when hit by a bullet, in frames. (30 frames = 1 second)
+    "newChoicers": false,            // Whether to use the new choicer style or not
+    "newSpellCostCalculation": false // Whether to use the new spell cost calculation or not
 }

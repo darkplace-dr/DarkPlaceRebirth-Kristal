@@ -53,8 +53,18 @@ function item:init()
         ralsei = "Itsy and/or bitsy!",
         noelle = "E-Ew! Kris, get that away!",
         jamm = "(Does this apply to me...?)",
-        ceroba = "Widow to widow."
+        calypso = "It be made of gold...!",
+        ceroba = "Widow to widow.",
+        len = "This spider is lowkey chill.",
     }
+end
+
+function item:calculateBattleMoney(money, base_money, num_equipped)
+    return money - (money * (0.1 * num_equipped))
+end
+
+function item:calculateBattleMoneyPriority()
+    return 0.5
 end
 
 function item:applyMoneyBonus(gold)

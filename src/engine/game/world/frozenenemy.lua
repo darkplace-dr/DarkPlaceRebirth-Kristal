@@ -1,4 +1,5 @@
---- A frozen statue of an enemy that can be interacted with. \
+--- A frozen statue of an enemy that can be interacted with.
+---
 --- Enemies that are frozen in battle will automatically turn into statues when returning to the Overworld.
 ---@class FrozenEnemy : Interactable
 ---
@@ -8,7 +9,7 @@
 ---@field actor Actor
 ---@field collider Hitbox
 ---@field solid boolean
----@field encounter string 
+---@field encounter string
 ---
 ---@overload fun(actor: string|Actor, x: number, y: number, properties: table) : FrozenEnemy
 local FrozenEnemy, super = Class(Interactable)

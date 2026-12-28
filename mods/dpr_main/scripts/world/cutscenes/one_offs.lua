@@ -6,7 +6,10 @@ return {
 			return
 		end
 
-
+		if Assets.isLoading() then
+			cutscene:text("* (It's probably best if you wait for reality to finish loading first.)")
+			return
+		end
 		local has_dess = cutscene:getCharacter("dess") ~= nil
 		cutscene:text("* Your "
 			.. (has_dess and "desstination" or "destination")
@@ -31,7 +34,10 @@ return {
 			return
 		end
 
-
+		if Assets.isLoading() then
+			cutscene:text("* (It's probably best if you wait for reality to finish loading first.)")
+			return
+		end
 		local has_dess = cutscene:getCharacter("dess") ~= nil
 		cutscene:text("* Your "
 			.. (has_dess and "desstination" or "destination")
@@ -134,5 +140,11 @@ return {
     end,
     lost_hero = function(cutscene)
 		cutscene:text("* (Nothing more than a past life.)")
+    end,
+    darkcade_pippins = function(cutscene)
+        cutscene:showNametag("Pippins")
+		cutscene:text("* This place SUCKS![wait:5] All of the games are totally rigged!")
+		cutscene:text("* I want a refund, dammit!")
+		cutscene:hideNametag()
     end,
 }

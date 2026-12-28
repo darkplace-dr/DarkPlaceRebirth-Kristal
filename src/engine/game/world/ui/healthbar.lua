@@ -5,7 +5,7 @@ local HealthBar, super = Class(Object)
 function HealthBar:init()
     super.init(self, 0, -80)
 
-    self.layer = 1 -- TODO
+    self.layer = WORLD_LAYERS["ui"]
 
     self.parallax_x = 0
     self.parallax_y = 0
@@ -81,7 +81,7 @@ end
 function HealthBar:update()
     self.animation_timer = self.animation_timer + DTMULT
     self.auto_hide_timer = self.auto_hide_timer + DTMULT
-    if Game.world.menu or Game.world:inBattle() then
+    if Game.world.menu or Game.world:inBattle() or (Game.world.player ~= nil and Game.world.player.state == "CLIMB") then
         -- If we're in an overworld battle, or the menu is open, we don't want the health bar to disappear
         self.auto_hide_timer = 0
     end

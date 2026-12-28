@@ -61,19 +61,19 @@ function item:init()
         noelle = "(Will Susie like me more?)",
         brenda = "Mario.",
         dess = "Fuck yea!",
-        YOU = {
-            susie = "Heh, looking good YOU.",
-			noel = "(Did you get taller?)",
-        },
 		jamm = "if I was an Italian plumber whose girlfriend was constantly being imprisoned in castles by an evil fire breathing lizard I would simply not take part in recreational go-kart races with aforementioned lizard",
+        calypso = "(Did I just get...)",
 		mario = "Imma feel lightheaded! Wheeee!",
 		noel = "I'm big now?",
         ceroba = "W-what happened to me?!",
+        len = "It... It doesn't work on me...",
     }
 end
 
 function item:onWorldUse(target)
     Game.world:heal(target, self.heal_amount)
+    if target.id == "len" then return end
+
     self.map_id = Game.world.map.id
     Game.stage.timer:everyInstant(1/30, function()
         if self.map_id ~= Game.world.map.id then
@@ -107,6 +107,8 @@ end
 
 function item:onBattleUse(user, target)
     target:heal(self.heal_amount)
+    if target.id == "len" then return end
+
     self.map_id = Game.world.map.id
     Game.stage.timer:everyInstant(1/30, function()
         if self.map_id ~= Game.world.map.id then

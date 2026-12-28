@@ -42,8 +42,10 @@ function item:init()
     -- Character reactions (key = party member id)
     self.reactions = {
 	    jamm = "Ooh, spicy~!",
+        calypso = "It reminds me of the curry I ate on the sea.",
         noel = "... Nothing happened...",
-        ceroba = "What a curious mix of tastes."
+        ceroba = "What an interesting mix of flavors.",
+        len = "My tongue! My tongue is on fire! AHH!",
     }
 end
 

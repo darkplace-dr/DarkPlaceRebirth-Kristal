@@ -43,6 +43,9 @@ function actor:initChapter1()
 
     -- Table of sprite animations
     self.animations = {
+        -- Movement animations
+        ["slide"]               = {"slide", 4/30, true},
+
         -- Battle animations
         ["battle/idle"]         = {"battle/idle", 1/6, true},
 
@@ -75,9 +78,10 @@ function actor:initChapter1()
         ["pullhat"]             = {"pullhat", 0.25, true},
         ["removehood"]          = {"removehood", 0.25, false, next="walk/down"},
         ["reveal"]              = {"reveal", 0.3, false},
+
+        ["sing_ready"]          = {"sing_1", 16/30, true},
         ["sing"]                = {"sing", 0.4, true},
         ["sit"]                 = {"sit", 0.1, false},
-
     }
 
     -- Tables of sprites to change into in mirrors
@@ -91,7 +95,7 @@ function actor:initChapter1()
         ["walk_blush/up"] = "walk_blush/down",
         ["walk_blush/left"] = "walk_blush/left",
         ["walk_blush/right"] = "walk_blush/right",
-        
+
         ["walk_unhappy/down"] = "walk_unhappy/up",
         ["walk_unhappy/up"] = "walk_unhappy/down",
         ["walk_unhappy/left"] = "walk_unhappy/left",
@@ -110,6 +114,8 @@ function actor:initChapter1()
         ["walk_blush/left"] = {0, 0},
         ["walk_blush/right"] = {0, 0},
         ["walk_blush/up"] = {0, 0},
+
+        ["slide"] = {-2, 2},
 
         -- Battle offsets
         ["battle/idle"] = {-7, -2},
@@ -139,8 +145,14 @@ function actor:initChapter1()
         ["sing"] = {-10, -2},
         ["sit"] = {0, 0},
         ["shock"] = {-17, -4},
-        ["fallen"] = {-8, 20}
+        ["fallen"] = {-8, 20},
     }
+
+    -- The x and y offsets of the "target" sprite
+    self.target_offset = { -3, -2 }
+
+    -- The x and y offsets of the ReviveSong spotlight
+    self.spotlight_offset = { 10, -5 }
 end
 
 function actor:initChapter2()
@@ -153,7 +165,7 @@ function actor:initChapter2()
 
     -- Hitbox for this actor in the overworld (optional, uses width and height by default)
     self.hitbox = {1, 28, 19, 14}
-    
+
     -- A table that defines where the Soul should be placed on this actor if they are a player.
     -- First value is x, second value is y.
     self.soul_offset = {10.5, 24}
@@ -210,6 +222,7 @@ function actor:initChapter2()
         -- Cutscene animations
         ["jump_fall"]           = {"fall", 1/5, true},
         ["jump_ball"]           = {"ball", 1/15, true},
+        ["jump_ball_slow"]      = {"ball", 4/30, true},
 
         ["laugh"]               = {"laugh", 4/30, true},
 
@@ -219,13 +232,31 @@ function actor:initChapter2()
         ["wave_start"]          = {"wave_start", 5/30, false, next="wave_down"},
         ["wave_down"]           = {"wave_down", 5/30, true},
 
+        ["sing_ready"]          = {"sing_1", 16/30, true},
+        ["sing"]                = {"sing", 4/30, true},
+
         ["dance"]               = {"dance", 1/6, true},
 
         ["pirouette"]           = {"pirouette", 4/30, true},
 
         ["nuzzle"]              = {"nuzzle", 1/10, false},
-
-        ["sing"]                = {"sing", 1/5, true},
+		
+		-- Rhythm Game
+        ["rhythm_game/idle"]         = {"rhythm_game/idle", 0, false},
+        ["rhythm_game/ready"]        = {"rhythm_game/sing_polite_closed", 0, false},
+        ["rhythm_game/ready_lc"]     = {"rhythm_game/sing_polite_closed_lc", 0, false},
+        ["rhythm_game/play"]         = {"rhythm_game/sing_polite", 0, false},
+        ["rhythm_game/play_lc"]      = {"rhythm_game/sing_polite_lc", 0, false},
+        ["rhythm_game/play_rude"]    = {"rhythm_game/sing_rude", 0, false},
+        ["rhythm_game/play_rude_lc"] = {"rhythm_game/sing_rude_lc", 0, false},
+        ["rhythm_game/clap"]         = {"rhythm_game/clap", 0, false},
+        ["rhythm_game/clap_lc"]      = {"rhythm_game/clap_lc", 0, false},
+        ["rhythm_game/clap_wait"]    = {"rhythm_game/clap_wait", 0, false},
+        ["rhythm_game/clap_wait_lc"] = {"rhythm_game/clap_wait_lc", 0, false},
+        ["rhythm_game/cuss"]         = {"rhythm_game/cuss", 0, false},
+        ["rhythm_game/cuss_lc"]      = {"rhythm_game/cuss", 0, false},
+        ["rhythm_game/shock"]        = {"rhythm_game/shock", 0, false},
+        ["rhythm_game/shock_lc"]     = {"rhythm_game/shock", 0, false},
     }
 
     -- Tables of sprites to change into in mirrors
@@ -239,7 +270,7 @@ function actor:initChapter2()
         ["walk_unhappy/up"] = "walk_unhappy/down",
         ["walk_unhappy/left"] = "walk_unhappy/left",
         ["walk_unhappy/right"] = "walk_unhappy/right",
-        
+
         ["walk_blush/down"] = "walk_blush/up",
         ["walk_blush/up"] = "walk_blush/down",
         ["walk_blush/left"] = "walk_blush/left",
@@ -307,6 +338,10 @@ function actor:initChapter2()
 
         ["splat"] = {-15, 21},
         ["stool"] = {-11, 18},
+
+        ["sing_ready"] = {-10, -2},
+        ["sing"] = {-2, -2},
+
         ["sneak/left"] = {-5, -3},
         ["sneak/right"] = {7, -3},
 
@@ -323,7 +358,30 @@ function actor:initChapter2()
         ["nuzzle"] = {-1, 0},
         ["shocked_right"] = {14, -6},
         ["shocked_left"] = {0, -6},
+		
+		-- Rhythm Game
+        ["rhythm_game/idle"]      = {0, 0},
+        ["rhythm_game/ready"]     = {-5, 1},
+        ["rhythm_game/ready_lc"]     = {-5, 1},
+        ["rhythm_game/play"]      = {-5, 1},
+        ["rhythm_game/play_lc"]      = {-5, 1},
+        ["rhythm_game/play_rude"] = {-12, 5},
+        ["rhythm_game/play_rude_lc"] = {-12, 5},
+        ["rhythm_game/clap"]      = {-5, 1},
+        ["rhythm_game/clap_lc"]      = {-5, 1},
+        ["rhythm_game/clap_wait"] = {-5, 1},
+        ["rhythm_game/clap_wait_lc"] = {-5, 1},
+        ["rhythm_game/cuss"]      = {-5, 1},
+        ["rhythm_game/cuss_lc"]      = {-5, 1},
+        ["rhythm_game/shock"]     = {-5, 1},
+        ["rhythm_game/shock_lc"]     = {-5, 1},
     }
+
+    -- The x and y offsets of the "target" sprite
+    self.target_offset = { -2, -6 }
+
+    -- The x and y offsets of the ReviveSong spotlight
+    self.spotlight_offset = { 10, -5 }
 
     self.menu_anim = "pose"
 

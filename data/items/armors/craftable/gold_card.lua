@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "A golden charm that increases\ndropped money by 25%"
+	-- Fusion description
+	self.fusion_description = "$ Gained +25%"
 
     -- Default shop price (sell price is halved)
     self.price = 1000
@@ -47,11 +49,16 @@ function item:init()
     self.reactions = {
         susie = "I'M RICH!!",
         ralsei = "So shiny, haha!",
-        noelle = "I think I had a few jewels like that?", -- maybe I'm overestimating the Holidays' riches but I mean if she get tired of eating CAVIAR...
+        noelle = "I think I had a few jewels like that?", -- maybe I'm overestimating the Holidays' riches but I mean if she get tired of eating CAVIAR... -- she also has hundreds of dollars at the festival, I think you predicted this well
         dess = "man i love debt",
         jamm = "I GUESS I could take another.",
-        noel = "",
+        calypso = {
+            calypso = "This be digital currency?",
+            jamm = "Well, not exactly..."
+        },
+        noel = "I love gold. Wish I could see it for real.",
         ceroba = "Is that... Real gold?",
+        len = "Riches! Riches! money and Riches!",
     }
 end
 

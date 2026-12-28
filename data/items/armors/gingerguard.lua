@@ -51,7 +51,9 @@ function item:init()
         noelle = "This smells amazing! Um, sorry.",
         dess = "nom",
         jamm = "Christmas time already...?",
-        ceroba = "(If only I could bake...)"
+        calypso = "It smells of gingerbread...",
+        ceroba = "(If only I could bake...)",
+        len = "Mhh, sugar- what? no! i didn't lick it!",
     }
 end
 

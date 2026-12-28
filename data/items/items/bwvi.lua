@@ -26,11 +26,12 @@ function item:init()
         susie = 60,
         ralsei = 60,
         noelle = 60,
-        YOU = 60,
         dess = nil,
         brenda = 60,
 		jamm = 60,
+        calypso = 60,
         noel = 60,
+        len = -100,
     }
 
     -- Default shop price (sell price is halved)
@@ -61,8 +62,10 @@ function item:init()
         noelle = "(I'll just lick it off...)",
 		dess = "throw it at a window instead",
 		jamm = "Remind me to visit the dentist after this.",
+        calypso = "...How did that work?",
         ceroba = "I'm NOT eating the brick.",
         berdly = "Afraid I'll have to leave the solid part.",
+        len = "A brick? a brick with ice-cream??? really?", -- Len still eats it either way
     }
 end
 

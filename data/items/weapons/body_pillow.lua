@@ -45,6 +45,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         dess = true,
+        len = true,
     }
 
     -- Character reactions
@@ -52,12 +53,16 @@ function item:init()
 		dess = "yo omori reference",
 		ralsei = "It'l get dirty as a weapon!",
 		susie = "...That's not a weapon.",
-        suzy = "...That's armor AT BEST.",
 		noelle = "Maybe we can replace the sleeve...",
         brenda = "Why do we have this?",
-		jamm = "I am not THAT desperate...",
+		jamm = {
+            jamm = "I am not THAT desperate...",
+            calypso = "Lu..."
+        },
+        calypso = "...Ye can't be serious.",
         ceroba = "No.",
-        noel = "Soft, Sad, and Ineffective."
+        noel = "Soft, Sad, and Ineffective.",
+        len = "Soft as fur.",
     }
 end
 

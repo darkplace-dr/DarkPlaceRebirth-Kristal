@@ -21,7 +21,7 @@ function Mimic:init()
     self.defense = 2
     -- Enemy reward
     self.money = 1000
-    self.experience = 50
+    self.experience = 0
 	self.service_mercy = 0
     self.milestone = true
 	

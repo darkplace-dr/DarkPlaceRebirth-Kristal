@@ -18,6 +18,8 @@
 ---@field down_limit_callback fun()? # A callback that is called when the cursor reaches the bottom of the input.
 ---@field pressed_callback (fun(key:string):boolean?)? # A callback that is called when a key is pressed.
 ---@field text_callback fun(text:string)? # A callback that is called when text is inputted.
+---@field escape_callback fun()? # A callback that is called when escape is pressed.
+---@field cancelled_callback fun()? # A callback that is called when the input is cancelled.
 ---
 ---@field multiline boolean # Whether this input is multiline.
 ---@field enter_submits boolean # Whether pressing enter submits the input.
@@ -51,6 +53,8 @@ function TextInput.init()
     TextInput.down_limit_callback = nil
     TextInput.pressed_callback = nil
     TextInput.text_callback = nil
+    TextInput.escape_callback = nil
+    TextInput.cancelled_callback = nil
 
     TextInput.setOptions(nil)
     TextInput.reset()
@@ -65,7 +69,7 @@ end
 
 --- Set the system's options.
 ---
---- This does not reset the system, and should be used alongside {@link TextInput.reset}, or anything which calls it.
+--- This does not reset the system, and should be used alongside [`TextInput.reset`](lua://TextInput.reset), or anything which calls it.
 ---@param options TextInput.inputOptions? # The new options to use. If nil, the default options are used.
 function TextInput.setOptions(options)
     options = options or {} --[[@as TextInput.inputOptions]]
@@ -85,6 +89,10 @@ end
 ---@param tbl string[]
 ---@param options TextInput.inputOptions?
 function TextInput.attachInput(tbl, options)
+    if TextInput.active and TextInput.cancelled_callback ~= nil then
+        TextInput.cancelled_callback()
+    end
+
     Kristal.showCursor()
     TextInput.active = true
     love.keyboard.setTextInput(true)
@@ -99,6 +107,8 @@ function TextInput.attachInput(tbl, options)
     TextInput.down_limit_callback = nil
     TextInput.pressed_callback = nil
     TextInput.text_callback = nil
+    TextInput.escape_callback = nil
+    TextInput.cancelled_callback = nil
 end
 
 ---@param tbl string[]
@@ -155,7 +165,7 @@ function TextInput.submit()
     if TextInput.submit_callback then
         TextInput.submit_callback()
     else
-        Kristal.Console:warn("No submit callback set!")
+        Logging.warn("No submit callback set!")
     end
     if TextInput.clear_after_submit then
         TextInput.clear()
@@ -199,15 +209,20 @@ function TextInput.onKeyPressed(key)
         end
     end
     if (key == "c") and Input.ctrl() then
+        Input.clear("c", true)
         love.system.setClipboardText(TextInput.getSelectedText())
     elseif (key == "x") and Input.ctrl() then
+        Input.clear("x", true)
         love.system.setClipboardText(TextInput.getSelectedText())
         TextInput.removeSelection()
     elseif (key == "v") and Input.ctrl() then
+        Input.clear("v", true)
         TextInput.insertString(love.system.getClipboardText())
     elseif (key == "a") and Input.ctrl() then
+        Input.clear("a", true)
         TextInput.selectAll()
     elseif key == "return" then
+        Input.clear("return", true)
         if TextInput.enter_submits then
             if TextInput.multiline and Input.shift() then
                 TextInput.insertString("\n")
@@ -221,8 +236,10 @@ function TextInput.onKeyPressed(key)
             end
         end
     elseif key == "tab" then
+        Input.clear("tab", true)
         TextInput.insertString("    ")
     elseif key == "backspace" then
+        Input.clear("backspace", true)
         if TextInput.selecting then
             TextInput.removeSelection()
             return
@@ -262,6 +279,7 @@ function TextInput.onKeyPressed(key)
             TextInput.input[TextInput.cursor_y] = string_1 .. string_2
         end
     elseif key == "delete" then
+        Input.clear("delete", true)
         if TextInput.selecting then
             TextInput.removeSelection()
             return
@@ -303,6 +321,7 @@ function TextInput.onKeyPressed(key)
             TextInput.input[TextInput.cursor_y] = string_1 .. string_2
         end
     elseif key == "up" then
+        Input.clear("up", true)
         if TextInput.checkSelecting() == "stopped" then
             if TextInput.cursor_y > TextInput.cursor_select_y then
                 TextInput.cursor_y = TextInput.cursor_select_y
@@ -321,6 +340,7 @@ function TextInput.onKeyPressed(key)
             TextInput.cursor_x = math.min(TextInput.cursor_x_tallest, StringUtils.len(TextInput.getCurrentLine()))
         end
     elseif key == "end" then
+        Input.clear("end", true)
         TextInput.checkSelecting()
 
         if Input.ctrl() then
@@ -329,6 +349,7 @@ function TextInput.onKeyPressed(key)
             TextInput.sendCursorToEndOfLine()
         end
     elseif key == "home" then
+        Input.clear("home", true)
         TextInput.checkSelecting()
 
         if Input.ctrl() then
@@ -336,7 +357,17 @@ function TextInput.onKeyPressed(key)
         else
             TextInput.sendCursorToStartOfLine(true)
         end
+    elseif key == "escape" then
+        Input.clear("escape", true)
+        if TextInput.selecting then
+            TextInput.selecting = false
+        else
+            if TextInput.escape_callback then
+                TextInput.escape_callback()
+            end
+        end
     elseif key == "down" then
+        Input.clear("down", true)
         if TextInput.checkSelecting() == "stopped" then
             if TextInput.cursor_y < TextInput.cursor_select_y then
                 TextInput.cursor_y = TextInput.cursor_select_y
@@ -355,10 +386,12 @@ function TextInput.onKeyPressed(key)
             TextInput.cursor_x = math.min(TextInput.cursor_x_tallest, StringUtils.len(TextInput.getCurrentLine()))
         end
     elseif key == "insert" then
+        Input.clear("insert", true)
         if TextInput.allow_overtyping then
             TextInput.overtyping = not TextInput.overtyping
         end
     elseif key == "left" then
+        Input.clear("left", true)
         if TextInput.checkSelecting() == "stopped" then
             if (TextInput.cursor_y > TextInput.cursor_select_y) or (TextInput.cursor_x > TextInput.cursor_select_x) then
                 TextInput.cursor_x = TextInput.cursor_select_x
@@ -391,6 +424,7 @@ function TextInput.onKeyPressed(key)
             end
         end
     elseif key == "right" then
+        Input.clear("right", true)
         if TextInput.checkSelecting() == "stopped" then
             if (TextInput.cursor_y < TextInput.cursor_select_y) or (TextInput.cursor_x < TextInput.cursor_select_x) then
                 TextInput.cursor_x = TextInput.cursor_select_x

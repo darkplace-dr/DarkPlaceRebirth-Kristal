@@ -1,7 +1,7 @@
 ---@class DebugSystem : Object
 ---
 ---@field flag_type             string          The current flag filter setting for value type
----@field flag_query            { [1]: string } The current flag filter query 
+---@field flag_query            { [1]: string } The current flag filter query
 ---@field flag_filter_mode      string          The current flag filter mode
 ---
 ---@field temp_flag_type        string          Temporary version of [`flag_type`](lua://DebugSystem.flag_type). Only set as filter once the settings are saved.
@@ -144,7 +144,7 @@ function DebugSystem:onMousePressed(x, y, button, istouch, presses)
     if button == 3 then
         if self:selectionOpen() then
             self:closeSelection()
-        else
+        elseif Kristal.isDevMode() then
             self:openSelection()
         end
         return
@@ -358,6 +358,7 @@ function DebugSystem:appendBool(desc, bool)
 end
 
 function DebugSystem:refresh()
+    self:changeHeartTexture()
     self.menus = {}
     self.exclusive_menus = {}
     self.exclusive_menus["OVERWORLD"] = { "encounter_select", "select_shop", "select_map", "cutscene_select", "legend_select" }
@@ -457,6 +458,7 @@ function DebugSystem:enterMenu(menu, soul, skip_history)
     self.current_menu = menu
     self.current_selecting = soul or self.current_selecting or 1
     self:updateBounds(self:getValidOptions())
+    self.menu_y = self.menu_target_y
 
     if (self.menu_entry_callbacks[self.current_menu]) then
         self.menu_entry_callbacks[self.current_menu]()
@@ -571,7 +573,6 @@ function DebugSystem:registerSubMenus()
     )
 
     self:registerConfigOption("engine_options", "Frame Skip", "Toggle frame skipping.", "frameSkip")
-    self:registerOption("engine_options", "Print Performance", "Show performance in the console.", function() PERFORMANCE_TEST_STAGE = "UPDATE" end)
     self:registerOption("engine_options", "Force GC", "Force a garbage collection.", function() collectgarbage("collect") end)
     self:registerOption("engine_options", "Force Crash", "Force a crash.", function() error("Debug crash!") end)
     self:registerOption("engine_options", "Back", "Go back to the previous menu.", function() self:returnMenu() end)
@@ -612,7 +613,7 @@ function DebugSystem:registerSubMenus()
     end)
 
     self:registerOption("engine_option_fps", "Back", "Go back to the previous menu.", function() self:returnMenu() end)
-    
+
     self:registerMenu("fast_forward", "Fast Forward")
     self:registerOption(
         "fast_forward",
@@ -794,6 +795,7 @@ function DebugSystem:registerSubMenus()
 
     for i, v in ipairs(dlc_ids) do
         self:registerOption("dlc_select", v, "Enter this DLC.", function ()
+            self:changeHeartTexture(true)
             Game:swapIntoMod(v, false)
             self:closeMenu()
         end)
@@ -1078,8 +1080,6 @@ function DebugSystem:registerSubMenus()
         )
     end
 
-    -- TODO: toggle rather than only give
-
     self:registerMenu("give_spell", "Give Spell", "search")
 
     for id, _ in pairs(Registry.party_members) do
@@ -1177,6 +1177,18 @@ function DebugSystem:registerDefaults()
 
     self:registerOption(
         "main",
+        "Logger Popups",
+        function()
+            return string.format("Whether or not the logger's pop-ups are only warnings or not. (%s)", Kristal.Config["loggerOnlyWarns"] and "Warnings Only" or "All")
+        end,
+        function()
+            Kristal.Config["loggerOnlyWarns"] = not Kristal.Config["loggerOnlyWarns"]
+            Kristal.saveConfig()
+        end
+    )
+
+    self:registerOption(
+        "main",
         "Hotswap",
         "Swap out code from the files. Might be unstable.",
         function()
@@ -1191,7 +1203,7 @@ function DebugSystem:registerDefaults()
         local hard_reset = Kristal.getModOption("hardReset")
         if hard_reset then
             self:registerOption(
-                "main", "Reload", "Reload the mod.",
+                "main", "Reload", "Reload the project.",
                 function()
                     love.event.quit("restart")
                 end,
@@ -1201,7 +1213,7 @@ function DebugSystem:registerDefaults()
             self:registerOption(
                 "main",
                 "Reload (tempsave)",
-                "Reload the mod, creating a temporary save.",
+                "Reload the project, creating a temporary save.",
                 function()
                     if Kristal.getModOption("hardReset") then
                         love.event.quit("restart")
@@ -1216,7 +1228,7 @@ function DebugSystem:registerDefaults()
                 self:registerOption(
                     "main",
                     "Reload (from save)",
-                    "Reload the mod from your current save.",
+                    "Reload the project from your current save.",
                     function()
                         Kristal.quickReload("save")
                     end,
@@ -1247,6 +1259,14 @@ function DebugSystem:registerDefaults()
 
     self:registerOption(
         "main",
+        "Invincibility",
+        function() return self:appendBool("Toggle invincibility.", INVINCIBILITY) end,
+        function() INVINCIBILITY = not INVINCIBILITY end,
+        in_game
+    )
+
+    self:registerOption(
+        "main",
         "Give Item",
         "Give an item.",
         function()
@@ -1263,12 +1283,14 @@ function DebugSystem:registerDefaults()
                 function(text)
                     local money = tonumber(text)
                     if money then
-                        if Game:isLight() then
-                            Game.lw_money = Game.lw_money + money
-                        else
-                            Game.money = Game.money + money
+                        if not MathUtils.isNaN(money) and not (money == math.huge) then
+                            if Game:isLight() then
+                                Game.lw_money = Game.lw_money + money
+                            else
+                                Game.money = Game.money + money
+                            end
+                            Assets.stopAndPlaySound("bell_bounce_short")
                         end
-                        Assets.stopAndPlaySound("bell_bounce_short")
                     end
                 end
             )
@@ -1411,13 +1433,23 @@ function DebugSystem:registerDefaults()
         end
     )
 
+    self:registerOption(
+        "main",
+        "Kill Party",
+        "Applies fatal damage to all party members.",
+        function()
+            Game.world:hurtParty(math.huge)
+            self:closeMenu()
+        end,
+        in_overworld
+    )
+
     self:registerOption("main", "Select DLC", "Select a DLC to load into.",
         function()
             self:enterMenu("dlc_select", 0)
         end,
         in_overworld
     )
-
 
 	self:registerOption("main", "Party Menu", "Enter the Party Menu.",
         function()
@@ -1444,6 +1476,17 @@ function DebugSystem:registerDefaults()
         "Start multiple waves at once.",
         function()
             self:enterMenu("wave_select_multiple", 0)
+        end,
+        in_battle
+    )
+
+    self:registerOption(
+        "main",
+        "Kill Party",
+        "Applies fatal damage to all party members.",
+        function()
+            Game.battle:hurt(math.huge, true, "ALL")
+            self:closeMenu()
         end,
         in_battle
     )
@@ -1510,14 +1553,18 @@ function DebugSystem:closeSelection()
     self:setState("IDLE")
 end
 
-function DebugSystem:openMenu()
-    Assets.playSound("ui_select")
+function DebugSystem:changeHeartTexture(force_default)
     self.heart:setColor(Kristal.getSoulColor())
-    if (Kristal.getState() == Game) then
+    if (Kristal.getState() == Game) and not force_default then
         self.heart:setSprite("player/"..Game:getSoulPartyMember():getSoulFacing().."/heart_menu")
     else
         self.heart:setSprite("player/heart_menu")
     end
+end
+
+function DebugSystem:openMenu()
+    Assets.playSound("ui_select")
+    self:changeHeartTexture()
     self:setState("MENU")
 
     if (self.current_menu ~= nil) then
@@ -1563,7 +1610,11 @@ function DebugSystem:onStateChange(old, new)
         Kristal.showCursor()
     elseif new == "IDLE" then
         self:unselectObject()
-        self.menu_anim_timer = 0
+
+        if old ~= "IDLE" then
+            self.menu_anim_timer = 0
+        end
+
         OVERLAY_OPEN = false
 
         Kristal.hideCursor()
@@ -1623,7 +1674,7 @@ function DebugSystem:onStateChange(old, new)
 end
 
 ---@param options table|number
-function DebugSystem:updateBounds(options)
+function DebugSystem:updateBounds(options, is_repeat)
     local is_search = (self.menus[self.current_menu].type == "search")
     if self.state == "FLAGS" then
         is_search = false
@@ -1634,6 +1685,11 @@ function DebugSystem:updateBounds(options)
     end
 
     local limit = is_search and 0 or 1
+
+    if is_repeat then
+        self.current_selecting = MathUtils.clamp(self.current_selecting, limit, options)
+    end
+
     if self.current_selecting < limit then self.current_selecting = options end
     if self.current_selecting > options then self.current_selecting = limit end
     if self.state == "MENU" or self.state == "FLAGS" or self.state == "FLAG_FILTERS" then
@@ -1706,6 +1762,7 @@ function DebugSystem:onKeyPressed(key, is_repeat)
                 if option then
                     local menu = self.current_menu
                     local failsound = option.func() == false
+                    Input.clear("confirm")
                     if failsound then
                         Assets.playSound("ui_cant_select")
                     elseif menu ~= "sound_test" then
@@ -1716,15 +1773,38 @@ function DebugSystem:onKeyPressed(key, is_repeat)
         end
 
         local limit = (self.menus[self.current_menu].type == "search") and 0 or 1
-        if Input.is("down", key) and (not is_repeat or self.current_selecting < #options) then
-            Assets.playSound("ui_move")
+        local old_selecting = self.current_selecting
+
+        if Input.is("down", key) then
             self.current_selecting = self.current_selecting + 1
         end
-        if Input.is("up", key) and (not is_repeat or self.current_selecting > limit) then
-            Assets.playSound("ui_move")
+
+        if Input.is("up", key) then
             self.current_selecting = self.current_selecting - 1
         end
-        self:updateBounds(options)
+
+        if Input.is("left", key) then
+            if self.current_selecting == limit and not is_repeat then
+                self.current_selecting = #options
+            else
+                self.current_selecting = math.max(self.current_selecting - 5, limit)
+            end
+        end
+
+        if Input.is("right", key) then
+            if self.current_selecting == #options and not is_repeat then
+                self.current_selecting = limit
+            else
+                self.current_selecting = math.min(self.current_selecting + 5, #options)
+            end
+        end
+
+        self:updateBounds(options, is_repeat)
+
+        if old_selecting ~= self.current_selecting then
+            Assets.playSound("ui_move")
+        end
+
     elseif self.state == "SELECTION" and not is_repeat then
         -- Gamepad
         if (key == "gamepad:a") and Input.usingGamepad() then
@@ -2074,7 +2154,11 @@ function DebugSystem:draw()
             if type(color) == "function" then
                 color = color()
             end
-            self:printShadow(name, text_offset + 19, y_off + menu_y + (index - 1) * 32 + 16 + (is_search and 64 or 0) + self.menu_y, color)
+            local x = text_offset + 19
+            local y = y_off + menu_y + (index - 1) * 32 + 16 + (is_search and 64 or 0) + self.menu_y
+            if y > 0 and y < SCREEN_HEIGHT then
+                self:printShadow(name, x, y, color)
+            end
         end
         Draw.popScissor()
 
@@ -2103,9 +2187,13 @@ function DebugSystem:draw()
 
         Draw.setColor(1, 1, 1, 1)
 
+        local texture_found = {}
         local textures = {}
         for id in Assets.iterate("sprite", "face/") do
-            table.insert(textures, id:sub(6))
+            if not texture_found[id] then
+                table.insert(textures, id:sub(6))
+                texture_found[id] = true
+            end
         end
 
         -- Sort textures alphabetically
@@ -2133,7 +2221,11 @@ function DebugSystem:draw()
             local x = (i - 1) % faces_per_row
             local y = math.floor((i - 1) / faces_per_row)
             local texture = Assets.getTexture("face/" .. texture_id)
-            Draw.draw(texture, x_offset + (x * gap), y_offset + (self.faces_y + (y * gap)), 0, 2, 2)
+            local draw_x = x_offset + (x * gap)
+            local draw_y = y_offset + (self.faces_y + (y * gap))
+            if draw_y > 0 and draw_y < SCREEN_HEIGHT then
+                Draw.draw(texture, draw_x, draw_y, 0, 2, 2)
+            end
 
             local width = texture:getWidth() * 2
             local height = texture:getHeight() * 2
@@ -2421,12 +2513,10 @@ function DebugSystem:draw()
             end
             local info = object:getDebugInfo()
 
-            local small = #info > 7
-
             for i, line in ipairs(info) do
                 self:printShadow(
-                    line, x_offset, (32 * inc) + ((i - 1) * (small and 16 or 32)) + 10, { 1, 1, 1, self.selected_alpha },
-                    self.current_text_align, limit * (small and 2 or 1), small and 0.5 or 1
+                    line, x_offset, (32 * inc) + ((i - 1) * 16) + 10, { 1, 1, 1, self.selected_alpha },
+                    self.current_text_align, limit * 2, 0.5
                 )
             end
         end

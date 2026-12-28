@@ -43,6 +43,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         kris = true,
+        len = true,
     }
 
     -- Character reactions
@@ -51,13 +52,20 @@ function item:init()
         ralsei = "Not my shade of green...",
         noelle = "Okay! ...? What do you mean, unused!?",
         jamm = "I'm not a billboard!",
+        calypso = "...No.",
 		dess = "unused item alert",
         ceroba = "Lucky charm?",
+        len = "Can i eat the moss?",
     }
 end
 
-function item:applyMoneyBonus(gold)
-    return gold * 1.05
+function item:calculateBattleMoney(money, base_money, num_equipped)
+    -- DIFFERENCE: In DELTARUNE, this does not stack, as you cannot have multiple equipped.
+    return money + (math.floor(money / 20) * num_equipped)
+end
+
+function item:calculateBattleMoneyPriority()
+    return 0.1
 end
 
 function item:convertToLightEquip(chara)

@@ -1,4 +1,5 @@
---- The PartyMember class is a type of data class that stores information about a member of the party. \
+--- The PartyMember class is a type of data class that stores information about a member of the party.
+---
 --- PartyMembers are stored in `scripts/data/party`, and extend this class. Their filepath starting from here becomes their id, unless an id is specified as an argument to `Class()`.
 ---@class PartyMember : Class
 ---
@@ -133,7 +134,7 @@ function PartyMember:init()
 
     -- Max stats from level-ups
     self.max_stats = {}
-    
+
     -- Party members which will also get stronger when this character gets stronger, even if they're not in the party
     self.stronger_absent = {}
 
@@ -280,8 +281,8 @@ function PartyMember:onActionBox(box, overworld) end
 -- Getters
 
 function PartyMember:getName() return self.name end
-function PartyMember:getTitle() return "LV" .. self:getLevel() .. " " .. self.title end
-function PartyMember:getLevel() return self.level end
+function PartyMember:getTitle() return "LV" .. Game.fountain_level .. " " .. self.title end
+function PartyMember:getLevel() return Game.fountain_level end
 
 function PartyMember:getLightLV() return self.lw_lv end
 function PartyMember:getLightEXP() return self.lw_exp end
@@ -362,6 +363,23 @@ function PartyMember:getAttackSprite() return self.attack_sprite end
 function PartyMember:getAttackSound() return self.attack_sound end
 function PartyMember:getAttackPitch() return self.attack_pitch end
 
+--- *(Override)* Gets the size of the critical hit box when this party member is attacking in battle.
+---
+--- The size is both visual and equivalent to the frame leniency of the attack (at 30fps). The default is `1`, meaning you only have 1 frame to crit.
+---
+--- By default, this redirects to `Item:getAttackCritBoxSize` for the equipped weapon (if any).
+---@param battler PartyBattler # The attacker's battler.
+---@return number size # The size of the critical hit box.
+function PartyMember:getAttackCritBoxSize(battler)
+    local weapon = self:getWeapon()
+
+    if weapon ~= nil then
+        return weapon:getAttackCritBoxSize(battler)
+    end
+
+    return 1
+end
+
 ---@return number x
 ---@return number y
 function PartyMember:getBattleOffset()
@@ -409,6 +427,10 @@ end
 --- Sets this party member's health value
 ---@param health number
 function PartyMember:setHealth(health)
+    if INVINCIBILITY and health < self:getHealth() then
+        return
+    end
+
     if Game:isLight() then
         self.lw_health = health
     else
@@ -465,7 +487,8 @@ function PartyMember:resetBuffs()
     self.stat_buffs = {}
 end
 
---- Gets this party member's reaction for using or seeing someone use a particular item \
+--- Gets this party member's reaction for using or seeing someone use a particular item
+---
 --- *By default, calls [`item:getReaction()`](lua://Item.getReaction) for reaction text*
 ---@param item Item
 ---@param user PartyMember
@@ -533,6 +556,16 @@ function PartyMember:addSpell(spell)
     table.insert(self.spells, spell)
 end
 
+--- Inserts a spell to this party member's set of available spells at `index` position
+---@param index number
+---@param spell string|Spell
+function PartyMember:insertSpell(index, spell)
+    if type(spell) == "string" then
+        spell = Registry.createSpell(spell)
+    end
+    table.insert(self.spells, index, spell)
+end
+
 --- Removes a spell from this party member's available spells
 ---@param spell string|Spell
 function PartyMember:removeSpell(spell)
@@ -556,8 +589,9 @@ function PartyMember:hasSpell(spell)
     return false
 end
 
---- Replaces one of this party member's spells with another \
---- If `spell` is not in this party member's spell list, they will not learn `replacement`
+--- Replaces one of this party member's spells with a different spell.
+---
+--- If `spell` is not in this party member's spell list, they will **not** learn the new spell.
 ---@param spell string|Spell
 ---@param replacement string
 function PartyMember:replaceSpell(spell, replacement)
@@ -634,7 +668,8 @@ function PartyMember:checkArmor(id)
     return result, count
 end
 
---- *(Override)* Checks whether this party member is able to equip a specific item \
+--- *(Override)* Checks whether this party member is able to equip a specific item.
+---
 --- *By default, calls [`item:canEquip()`](lua://Item.canEquip) to check equippability, and rejects trying to unequip the item if the slot type is `"weapon"`*
 ---@param item          Item?
 ---@param slot_type     string?
@@ -664,7 +699,7 @@ end
 function PartyMember:getEquipmentBonus(stat)
     local total = 0
     for _, item in ipairs(self:getEquipment()) do
-        total = total + item:getStatBonus(stat)
+        total = total + item:getStatBonus(stat, self)
     end
     return total
 end
@@ -673,7 +708,7 @@ end
 function PartyMember:getStats(light)
     local stats = TableUtils.copy(self:getBaseStats(light))
     for _, item in ipairs(self:getEquipment()) do
-        for stat, amount in pairs(item:getStatBonuses()) do
+        for stat, amount in pairs(item:getStatBonuses(self)) do
             if stats[stat] then
                 stats[stat] = stats[stat] + amount
             else
@@ -733,7 +768,7 @@ function PartyMember:convertToLight()
 
     if last_weapon then
         local result = last_weapon:convertToLightEquip(self)
-        if result then
+        if result ~= nil then
             if type(result) == "string" then
                 result = Registry.createItem(result)
             end
@@ -745,7 +780,7 @@ function PartyMember:convertToLight()
     for i = 1, 2 do
         if last_armors[i] then
             local result = last_armors[i]:convertToLightEquip(self)
-            if result then
+            if result ~= nil then
                 if type(result) == "string" then
                     result = Registry.createItem(result)
                 end
@@ -849,16 +884,16 @@ function PartyMember:loadEquipment(data)
                     weapon:load(data.weapon)
                     self:setWeapon(weapon)
                 else
-                    Kristal.Console:error("Could not load weapon \"" .. data.weapon.id .. "\"")
+                    Logging.errorNotify("Could not load weapon \"" .. data.weapon.id .. "\"")
                 end
             else
-                Kristal.Console:error("Could not load weapon \"" .. data.weapon.id .. "\"")
+                Logging.errorNotify("Could not load weapon \"" .. data.weapon.id .. "\"")
             end
         else
             if Registry.getItem(data.weapon) then
                 self:setWeapon(data.weapon)
             else
-                Kristal.Console:error("Could not load weapon \"" .. (data.weapon or "nil") .. "\"")
+                Logging.errorNotify("Could not load weapon \"" .. (data.weapon or "nil") .. "\"")
             end
         end
     end
@@ -874,23 +909,23 @@ function PartyMember:loadEquipment(data)
                         armor:load(v)
                         self:setArmor(tonumber(k), armor)
                     else
-                        Kristal.Console:error("Could not load armor \"" .. v.id .. "\"")
+                        Logging.errorNotify("Could not load armor \"" .. v.id .. "\"")
                     end
                 else
-                    Kristal.Console:error("Could not load armor \"" .. v.id .. "\"")
+                    Logging.errorNotify("Could not load armor \"" .. v.id .. "\"")
                 end
             else
                 if Registry.getItem(v) then
                     self:setArmor(tonumber(k), v)
                 else
-                    Kristal.Console:error("Could not load armor \"" .. (v or "nil") .. "\"")
+                    Logging.errorNotify("Could not load armor \"" .. (v or "nil") .. "\"")
                 end
             end
         end
     end
 end
 
----@return string[] spells An array of the spell IDs this party member knows 
+---@return string[] spells An array of the spell IDs this party member knows
 function PartyMember:saveSpells()
     local result = {}
     for _, v in pairs(self.spells) do
@@ -906,7 +941,7 @@ function PartyMember:loadSpells(data)
         if Registry.getSpell(v) then
             self:addSpell(v)
         else
-            Kristal.Console:error("Could not load spell \"" .. (v or "nil") .. "\"")
+            Logging.errorNotify("Could not load spell \"" .. (v or "nil") .. "\"")
         end
     end
 end
@@ -925,8 +960,7 @@ function PartyMember:save()
         lw_stats = self.lw_stats,
         spells = self:saveSpells(),
         equipped = self:saveEquipment(),
-        flags = self.flags,
-        kills = self.kills
+        flags = self.flags
     }
     self:onSave(data)
     return data
@@ -949,7 +983,6 @@ function PartyMember:load(data)
     self.flags = data.flags or self.flags
     self.health = data.health or self:getStat("health", 0, false)
     self.lw_health = data.lw_health or self:getStat("health", 0, true)
-    self.kills = data.kills or self.kills
 
     self:onLoad(data)
 end

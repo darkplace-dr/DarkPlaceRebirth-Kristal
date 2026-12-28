@@ -17,6 +17,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "Two ribbons. You'll have to put\nyour hair into pigtails."
+	-- Fusion description
+	self.fusion_description = "Graze Area+"
 
     -- Default shop price (sell price is halved)
     self.price = 400
@@ -44,7 +46,6 @@ function item:init()
 
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
-        susie = false,
         dess = false,
 		jamm = false,
     }
@@ -52,15 +53,38 @@ function item:init()
     -- Character reactions
     self.reactions = {
         hero = "Actually, it fits.",
-        susie = "... it gets worse and worse.",
+        susie = "NOT the hair though.",
         ralsei = "Try around my horns!",
         noelle = "... nostalgic, huh.",
         dess = "ew i hate cute AND pink things",
         jamm = "Woah! Pop idle much???",
         ["jamm+marcy"] = "Sorry, Marcy. It won't stay.",
+        calypso = "I guess I'll tie me hair... twice?",
         noel = "Two bracelets?",
-        ceroba = "This here, that there... Perfect.",
+        ceroba = "This here, that there... Nice.",
+        len = "One with the other... join the tips and, there.",
     }
+    self.susie_rejection = "... it gets worse and worse."
+end
+
+function item:canEquip(character, slot_type, slot_index)
+    if character.id == "susie" and not character:getFlag("can_wear_ribbons", false) then
+        return false
+    end
+
+    return super.canEquip(self, character, slot_type, slot_index)
+end
+
+function item:getReaction(user_id, reactor_id)
+    if user_id == "susie" and reactor_id == "susie" then
+        local susie = Game:getPartyMember("susie")
+
+        if not susie:getFlag("can_wear_ribbons", false) then
+            return self.susie_rejection
+        end
+    end
+
+    return super.getReaction(self, user_id, reactor_id)
 end
 
 return item

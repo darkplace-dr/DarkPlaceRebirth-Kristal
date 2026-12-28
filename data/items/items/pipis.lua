@@ -23,7 +23,7 @@ function item:init()
     -- Default shop price (sell price is halved)
     self.price = 0
     -- Whether the item can be sold
-    self.can_sell = true
+    self.can_sell = false
 
     -- Consumable target mode (ally, party, enemy, enemies, or none)
     self.target = "ally"
@@ -67,12 +67,24 @@ function item:init()
         ralsei = "Is... that, um, nutritious?",
         noelle = "C... Can we keep it?",
         ceroba = "... that's just a blue ball.",
-        jamm = "Looks like a giant egg..."
+        jamm = "Looks like a giant egg...",
+        calypso = {
+            calypso = "...Sure, why not.",
+            hero = "God...",
+            susie = "DID YOU JUST-",
+            ralsei = "Where'd it go?",
+            noelle = "...",
+            ceroba = "(Did she just...!?)",
+            jamm = "(Oh, so you CAN crack it...)"
+        },
+        len = {
+            len = "(... I-I'll eat it when no one's looking.)",
+        }
     }
 end
 
 function item:onWorldUse(target)
-    if target.id == "kris" or target.id == "dess" then
+    if target.id == "kris" or target.id == "dess" or target.id == "calypso" or target.id == "len" then
         -- ????
         Game.world:heal(target, 100)
         return true

@@ -17,7 +17,7 @@ function Dummy:init()
     self.defense = 2
     -- Enemy reward
     self.money = Game:getFlag("booty_finished") and 0 or 100
-    self.experience = Game:getFlag("booty_finished") and 0 or 50
+    self.experience = 0
 	self.service_mercy = 0
     self.milestone = true
 
@@ -47,7 +47,7 @@ end
 
 function Dummy:onAct(battler, name)
     if name == "Standard" then
-		if battler.chara.id == "jamm" and Game:getFlag("marcy_joined") then
+		if battler.chara.id == "jamm" and battler.chara:hasMarcy() then
 			return "* But neither Jamm nor Marcy knew what to do."
 		end
         return "* But "..battler.chara:getName().." didn't know what to do."

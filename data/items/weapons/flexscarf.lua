@@ -52,7 +52,9 @@ function item:init()
         ralsei = "So pliable, like me!",
         noelle = "Twist it and... it's a wreath!",
         jamm = "Flexible...",
-        ceroba = "(... I could use it for my hair.)"
+        calypso = "Arr, that be the last scarf I use...",
+        ceroba = "What's that, a toy?",
+        len = "(Perfect for my... back.)", -- Len's definetly using it on the tail here
     }
 end
 

@@ -43,6 +43,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         noelle = true,
+        len = true,
     }
 
     -- Character reactions
@@ -51,12 +52,14 @@ function item:init()
         ralsei = "Are you... proposing?",
         noelle = "(Thank goodness...)",
         jamm = "It's pretty cold, huh...",
+        calypso = "...No.",
 		dess = "snowgrave route heheheheh",
         ceroba = {
             ceroba = "I'm a widow, but not free to take.",
-            brenda = "There goes MY plans for tonight...",
-            jamm = "Preach, Ceroba. You got this."
-        }
+            brenda = "There go MY plans for tonight...",
+            jamm = "Preach, Ceroba. You got this.",
+        },
+        len = "Yes! wdym you're not proposing?",
     }
 end
 

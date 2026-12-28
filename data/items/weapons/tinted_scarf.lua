@@ -44,6 +44,7 @@ function item:init()
     self.can_equip = {
         ralsei = true,
         prince = true,
+        len = true,
     }
 
     -- Character reactions
@@ -54,8 +55,10 @@ function item:init()
         prince = "Going classy, are we?",
         noelle = "Huh? N-No, I'm not cold.",
 		jamm = "Missed a spot. Yeah, right there.",
+        calypso = "Ye did a bad job on this.",
         noel = "*thumbs up*",
-        ceroba = "Painted quite... Badly."
+        ceroba = "Painted quite... Badly.",
+        len = "I really like the design.",
     }
 end
 

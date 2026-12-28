@@ -19,12 +19,15 @@ function item:init()
     self.shop = "Double the\nnut.\n60HP 2x"
     -- Menu description
     self.description = "An overly large Peanut\nwith two Nuts inside. +60HP. Double the crunch!"
+	-- Fusion description
+	self.fusion_description = "Heal 60 HPx2"
 
     -- Amount healed (HealItem variable)
     self.heal_amount = 60
     -- Amount this item heals for specific characters in the overworld (optional)
     self.world_heal_amounts = {
-        ["noelle"] = 80
+        ["noelle"] = 80,
+        ["len"] = 78,
     }
 
     -- Default shop price (sell price is halved)
@@ -56,7 +59,9 @@ function item:init()
         ralsei = "NUTJOKE",
         noelle = "Erm, maybe give Susie the rest?",
         jamm = "Oh, there's some left over!",
+        calypso = "Still some left...",
         ceroba = "Ah, there's another one...",
+        len = "Ow, ow, (ow.)",
     }
 end
 

@@ -1,12 +1,14 @@
---- An enemy found in the Overworld that can chase the player and start encounters. \
---- `ChaserEnemy` is an `Event`* - naming an object `enemy` on an `objects` layer in a map creates this object. *(Does not inherit the `Event` class, inherits [`Character`](lua://Character.lua)) \
+--- An enemy found in the Overworld that can chase the player and start encounters.
+---
+--- `ChaserEnemy` is an `Event`* - naming an object `enemy` on an `objects` layer in a map creates this object. *(Does not inherit the `Event` class, inherits [`Character`](lua://Character.lua))
+---
 --- See this object's Fields for the configurable properties on this object.
 ---
 ---@class ChaserEnemy : Character
 ---
 ---@field encounter string *[Property `encounter`]* The encounter ID that will trigger when the player collides with the enemy.
 ---@field enemy string *[Property `enemy`]* The actor ID to use for this enemy.
----@field group string *[Property `group`]* An arbitrary ID that can be be used to group enemies together in a room. When one enemy in a group is defeated, all enemies in the group are defeated as well. 
+---@field group string *[Property `group`]* An arbitrary ID that can be be used to group enemies together in a room. When one enemy in a group is defeated, all enemies in the group are defeated as well.
 ---
 ---@field path string *[Property `path`]* The name of a path shape in the current map that the enemy will follow.
 ---@field speed number *[Property `speed`]* The speed that the enemy will move along the path specified in `path`, if defined.
@@ -36,7 +38,7 @@
 ---
 ---*[Property `actor`]* Actor to use for this enemy \
 ---*[Property `sprite` or `animation`]* Default sprite/animation to set on this enemy
----@field sprite ActorSprite 
+---@field sprite ActorSprite
 ---
 ---@field chase_timer number
 ---@field pace_timer number
@@ -302,7 +304,7 @@ function ChaserEnemy:update()
         if self.alert_timer == 0 and self.can_chase and not self.chasing then
             if self.world.player then
                 Object.startCache()
-                local in_radius = self.world.player:collidesWith(CircleCollider(self.world, self.x, self.y, self.chase_dist))
+                local in_radius = self.world.player:meetsCollider(CircleCollider(self.world, self.x, self.y, self.chase_dist))
                 if in_radius then
                     local sight = LineCollider(self.world, self.x, self.y, self.world.player.x, self.world.player.y)
                     if not self.world:checkCollision(sight, true) and not self.world:checkCollision(self.collider, true) then
@@ -326,7 +328,8 @@ function ChaserEnemy:update()
     super.update(self)
 end
 
---- *(Override)* Called whenever the enemy is alerted of the player's presence. \
+--- *(Override)* Called whenever the enemy is alerted of the player's presence.
+---
 --- *By default, used to cancel any potentially active movement for standard pacetypes.*
 function ChaserEnemy:onAlerted()
     if self.physics.move_target and self.physics.move_target.after then
@@ -340,7 +343,8 @@ function ChaserEnemy:onAlerted()
     self.physics.move_path = nil
 end
 
---- *(Override)* Responsible for movement of the `ChaserEnemy` when it has been alerted of a player's presence. \
+--- *(Override)* Responsible for movement of the `ChaserEnemy` when it has been alerted of a player's presence.
+---
 --- This function can be hooked to add custom chase types.
 function ChaserEnemy:chaseMovement()
     if not self.world.player then
@@ -369,7 +373,8 @@ function ChaserEnemy:chaseMovement()
 
 end
 
---- *(Override)* Responsible for movement of the `ChaserEnemy` when idle. Only called if `pace_type` is set. \
+--- *(Override)* Responsible for movement of the `ChaserEnemy` when idle. Only called if `pace_type` is set.
+---
 --- This function can be hooked to add custom pace types.
 function ChaserEnemy:paceMovement()
     self.pace_timer = self.pace_timer + DTMULT

@@ -20,9 +20,13 @@ function actor:init()
     self.flip = nil
 
     -- Path to this actor's sprites (defaults to "")
-    self.path = "world/npcs/fuselings"
+    self.path = "world/npcs"
     -- This actor's default sprite or animation, relative to the path (defaults to "")
-    self.default = ""
+    if Game:getFlag("fuseling", false) == false then
+    self.default = "fuselings_1"
+    else
+    self.default = "fuselings_2"
+    end
 
     -- Sound to play when this actor speaks (optional)
     self.voice = nil

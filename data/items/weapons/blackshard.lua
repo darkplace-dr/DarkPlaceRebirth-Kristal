@@ -47,6 +47,7 @@ function item:init()
         kris = true,
         noelle = true,
         hero = true,
+        len = true,
     }
 
     -- Character reactions
@@ -54,11 +55,18 @@ function item:init()
         susie = "... how is this a weapon?",
         ralsei = "I... shouldn't use it.",
         jamm = "...And you got this from the Knight?",
-        ceroba = "I just... Don't trust this thing."
+        calypso = "I don't trust this.",
+        ceroba = "I just... Don't trust this thing.",
+        len = "Let's embrace my dark side.",
+
     }
 end
 
 function item:convertToLightEquip(chara)
+    return "light/blackshard"
+end
+
+function item:convertToLight(inventory)
     return "light/blackshard"
 end
 

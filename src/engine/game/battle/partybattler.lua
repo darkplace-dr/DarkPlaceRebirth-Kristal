@@ -1,5 +1,7 @@
---- `PartyBattler`s are a type of `Battler` that represent [`PartyMember`](lua://PartyMember.init)s when they are in battle. \
---- The set of `PartyBattler`s in the current battle are stored in [`Game.battle.party`](lua://Battle.party). \
+--- `PartyBattler`s are a type of `Battler` that represent [`PartyMember`](lua://PartyMember.init)s when they are in battle.
+---
+--- The set of `PartyBattler`s in the current battle are stored in [`Game.battle.party`](lua://Battle.party).
+---
 --- Unlike `EnemyBattler`, party members do not need to define a `PartyBattler` in a file as their PartyMember file defines everything necessary and is utilised by `PartyBattler`.
 ---
 ---@class PartyBattler : Battler
@@ -53,7 +55,8 @@ function PartyBattler:init(chara, x, y)
     self.darken_timer = 0
     self.darken_fx = self:addFX(RecolorFX())
 
-    self.target_sprite = Sprite("ui/battle/chartarget")
+    local offset_x, offset_y = self.actor:getTargetSpriteOffset()
+    self.target_sprite = Sprite("ui/battle/chartarget", offset_x, offset_y)
     self.target_sprite:play(10 / 30)
     self.target_sprite.visible = false
     self:addChild(self.target_sprite)
@@ -93,8 +96,9 @@ function PartyBattler:calculateDamage(amount)
     return math.max(amount, 1)
 end
 
---- Less complex damage calculation than [`PartyBattler:calculateDamage()`](lua://PartyBattler.calculateDamage) \
---- (unused?)
+--- A much less complex damage calculation than [`PartyBattler:calculateDamage()`](lua://PartyBattler.calculateDamage).
+---
+--- This is currently unused, but will be used in the future.
 ---@param amount number
 ---@return integer
 function PartyBattler:calculateDamageSimple(amount)
@@ -139,7 +143,6 @@ function PartyBattler:hurt(amount, exact, color, options)
     local swoon = options["swoon"]
 
     if not options["all"] then
-        Assets.playSound("hurt")
         if not exact then
             amount = self:calculateDamage(amount)
             if self.defending then
@@ -153,7 +156,10 @@ function PartyBattler:hurt(amount, exact, color, options)
             amount = item:onBattleDamage(amount, swoon, false) or amount
         end
 
-        self:removeHealth(amount, swoon)
+        local dealt_damage, override_swoon = self:removeHealth(amount, swoon)
+        amount = dealt_damage
+        swoon = override_swoon or swoon
+        if dealt_damage then Assets.playSound("hurt") end
     else
         -- We're targeting everyone.
         if not exact then
@@ -174,7 +180,7 @@ function PartyBattler:hurt(amount, exact, color, options)
     end
 
     if (self.chara:getHealth() <= 0) then
-        self:statusMessage("msg", swoon and "swoon" or "down", color, true)
+        self:statusMessage("msg", swoon and "swoon" or "down", COLORS.red, true)
     else
         self:statusMessage("damage", amount, color, true)
     end
@@ -207,34 +213,85 @@ end
 ---@param amount number
 ---@param swoon boolean? Whether to swoon rather than down
 function PartyBattler:removeHealth(amount, swoon)
+    local dealt_damage
+    local override_dmg, override_swoon
+    if self.chara.onPreHurt then
+        override_dmg, override_swoon = self.chara:onPreHurt(amount, swoon)
+    end
+    if override_dmg == true then return end
+    amount = override_dmg or amount
+    swoon = override_swoon or swoon
     if (self.chara:getHealth() <= 0) then
         amount = MathUtils.round(amount / 4)
+        dealt_damage = amount
         self.chara:setHealth(self.chara:getHealth() - amount)
+        if self.chara.onHurt then
+            self.chara:onHurt(self.chara:getHealth() - amount)
+        end
+        if self.chara.onPostHurt then
+            self.chara:onPostHurt(self.chara:getHealth() - amount, false)
+        end
     else
         self.chara:setHealth(self.chara:getHealth() - amount)
+        if self.chara.onHurt then
+            self.chara:onHurt(self.chara:getHealth() - amount)
+        end
         if (self.chara:getHealth() <= 0) then
             if swoon then
+                dealt_damage = -999
                 self.chara:setHealth(-999)
+                if self.chara.onPostHurt then
+                    self.chara:onPostHurt(-999, true)
+                end
             else
                 amount = math.abs((self.chara:getHealth() - (self.chara:getStat("health") / 2)))
+                dealt_damage = self.chara:getStat("health") / 2
                 self.chara:setHealth(MathUtils.round(((-self.chara:getStat("health")) / 2)))
+                if self.chara.onPostHurt then
+                    self.chara:onPostHurt(MathUtils.round(((-self.chara:getStat("health")) / 2)), false)
+                end
+            end
+        else
+            if self.chara.onPostHurt then
+                self.chara:onPostHurt(amount, false)
             end
         end
     end
     self:checkHealth(swoon)
+    return dealt_damage or amount, swoon
 end
 
 --- A variant of [`PartyBattler:removeHealth()`](lua://PartyBattler.removeHealth) that uses Kris' (or the first party member)'s HP for downed hp values (used for deltarune accuracy)
 ---@param amount number
 ---@param swoon boolean? Whether to swoon rather than down
 function PartyBattler:removeHealthBroken(amount, swoon)
+    local override_dmg, override_swoon
+    if self.chara.onPreHurt then
+        override_dmg, override_swoon = self.chara:onPreHurt(amount, swoon)
+    end
+    if override_dmg == true then return end
+    amount = override_dmg or amount
+    swoon = override_swoon or swoon
     self.chara:setHealth(self.chara:getHealth() - amount)
+    if self.chara.onHurt then
+        self.chara:onHurt(self.chara:getHealth() - amount)
+    end
     if (self.chara:getHealth() <= 0) then
         if swoon then
             self.chara:setHealth(-999)
+            if self.chara.onPostHurt then
+                self.chara:onPostHurt(-999, true)
+            end
         else
             -- BUG: Use Kris' max health...
             self.chara:setHealth(MathUtils.round(((-Game.party[1]:getStat("health")) / 2)))
+            if self.chara.onPostHurt then
+                self.chara:onPostHurt(MathUtils.round(((-Game.party[1]:getStat("health")) / 2)), false)
+            end
+        end
+    else
+        if self.chara.onPostHurt then
+            self.chara:onPostHurt(amount, false)
         end
     end
     self:checkHealth(swoon)
@@ -315,12 +372,12 @@ function PartyBattler:heal(amount, sparkle_color, show_up, playsound)
     self:checkHealth(false)
 
     if max_hp then
-        self:statusMessage("msg", "max", nil, nil, 8)
+        self:statusMessage("msg", "max", COLORS.lime, nil, 8)
     else
         if show_up and was_down ~= self.is_down then
-            self:statusMessage("msg", "up", nil, nil, 1)
+            self:statusMessage("msg", "up", COLORS.lime, nil, 1)
         else
-            self:statusMessage("heal", amount, { 0, 1, 0 }, nil, show_up and 1 or 8)
+            self:statusMessage("heal", amount, COLORS.lime, nil, show_up and 1 or 8)
         end
     end
 
@@ -400,7 +457,31 @@ function PartyBattler:resetSprite()
     end
 end
 
---- Sets the battler's sprite for performing ACTs, including the additional flash effect
+--- Creates an "acting effect" (flash and two afterimages)
+---@param sprite?   string
+---@param ox?       number
+---@param oy?       number
+function PartyBattler:actEffect(sprite, ox, oy)
+    local x = self.x - (self.actor:getWidth() / 2 - ox) * 2
+    local y = self.y - (self.actor:getHeight() - oy) * 2
+    local flash = FlashFade(sprite, x, y)
+    flash:setOrigin(0, 0)
+    flash:setScale(self:getScale())
+    self.parent:addChild(flash)
+
+    local afterimage1 = AfterImage(self, 1)
+    local afterimage2 = AfterImage(self, 0.6)
+    afterimage1.physics.speed_x = 2.5
+    afterimage2.physics.speed_x = 5
+
+    afterimage1.layer = afterimage1.layer - 1
+    afterimage2.layer = afterimage1.layer - 1
+
+    self:addChild(afterimage1)
+    self:addChild(afterimage2)
+end
+
+--- Sets the battler's sprite for performing ACTs, including the additional acting effect
 --- Acts as a shorthand of [`ActorSprite:setCustomSprite()`](lua://ActorSprite.setCustomSprite) and [`ActorSprite:play()`](lua://ActorSprite.play)
 ---@param sprite?   string
 ---@param ox?       number
@@ -409,25 +490,8 @@ end
 ---@param loop?     boolean
 ---@param after?    fun(ActorSprite)
 function PartyBattler:setActSprite(sprite, ox, oy, speed, loop, after)
-
     self:setCustomSprite(sprite, ox, oy, speed, loop, after)
-
-    local x = self.x - (self.actor:getWidth() / 2 - ox) * 2
-    local y = self.y - (self.actor:getHeight() - oy) * 2
-    local flash = FlashFade(sprite, x, y)
-    flash:setOrigin(0, 0)
-    flash:setScale(self:getScale())
-    self.parent:addChild(flash)
-
-    local afterimage1 = AfterImage(self, 0.5)
-    local afterimage2 = AfterImage(self, 0.6)
-    afterimage1.physics.speed_x = 2.5
-    afterimage2.physics.speed_x = 5
-
-    afterimage2.layer = afterimage1.layer - 1
-
-    self:addChild(afterimage1)
-    self:addChild(afterimage2)
+    self:actEffect(sprite, ox, oy)
 end
 
 --- Shorthand for [`ActorSprite:setSprite()`](lua://ActorSprite.setSprite) and [`ActorSprite:play()`](lua://ActorSprite.play)

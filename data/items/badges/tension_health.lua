@@ -19,12 +19,22 @@ function badge:init()
 end
 
 function badge:update(equipped)
+    if equipped and Game.tension >= 1 and not (Game.battle) then
+        Game.tension = Game.tension - 1
+        local party = TableUtils.pick(Game.party)
+        party:setHealth(math.min(party:getHealth() + 1, party:getStat("health")))
+    end
     if equipped and Game.battle and Game.tension >= 1 then
         local state = Game.battle.state
         if state == "DEFENDING" or state == "DEFENDINGBEGIN" or state == "ENEMYDIALOGUE" or state == "DEFENDINGEND" then
-            Game.tension = Game.tension -1
-            local number = math.random(1, #Game.battle.party)
-            Game.battle.party[number].chara.health = math.min(Game.battle.party[number].chara.health + 1, Game.battle.party[number].chara.stats.health)
+            Game.tension = Game.tension - 1
+            local battler = TableUtils.pick(Game.battle.party)
+            local last_health = battler.chara:getHealth()
+            battler.chara:setHealth(math.min(battler.chara:getHealth() + 1, battler.chara:getStat("health")))
+            if last_health <= 0 and battler.chara:getHealth() > 0 then
+                battler:checkHealth(false)
+                battler:statusMessage("msg", "up", COLORS.lime, nil, 1)
+            end
         end
     end
 end

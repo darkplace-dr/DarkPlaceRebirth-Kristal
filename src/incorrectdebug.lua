@@ -6,8 +6,6 @@ function Debug:enter(previous, save)
 
     self.stage = Stage()
 
-    self.save_data = save
-
     local _NOTHING = function(...) return true end
 
     self.old_lovequit = love.quit
@@ -54,6 +52,9 @@ function Debug:enter(previous, save)
 
     self.shown_textbox = false
 
+    self.leave_now = false
+    self.leave_to_menu = nil
+
     self:changeTextText()
 end
 
@@ -72,19 +73,35 @@ function Debug:leave()
     love.quit = self.old_lovequit
     Kristal.Overlay.update = self.old_overlayupdate
     Kristal.Overlay.draw = self.old_overlaydraw
+end
 
-    Kristal.loadAssets("", "mods", "", function ()
-        Kristal.loadMod(self.save_data.mod, self.save_data.save_id, self.save_data.name, function ()
-            if Kristal.preInitMod(self.save_data.mod) then
-                Kristal.setDesiredWindowTitleAndIcon()
-                Kristal.setState("Game", self.save_data)
-            end
-        end)
-    end)
+function Debug:onKeyPressed(key)
+    if key == "f11" then
+        self.leave_now = true
+        self.leave_to_menu = false
+    elseif key == "f12" then
+        self.leave_now = true
+        self.leave_to_menu = true
+    end
 end
 
 function Debug:update()
     self.timer = self.timer+DTMULT
+
+    if self.leave_now then
+        if self.leave_to_menu then
+            Kristal.clearModState()
+            -- Apparently I have to use Kristal.loadAssets() first before switching to the MainMenu state
+            Kristal.setState("Empty")
+            Kristal.loadAssets("", "mods", "", function()
+                Kristal.setDesiredWindowTitleAndIcon()
+                Kristal.setState("MainMenu")
+            end)
+        else
+            Kristal.popState()
+        end
+        return
+    end
 
     if self.timer >= 600 and not self.shown_textbox then
         self.shown_textbox = true
@@ -117,7 +134,8 @@ function Debug:update()
 
         self.error_done = true
 
-        Kristal.setState({})
+        Kristal.popState()
+        return
     end
 
     local function fcolor(h, s, v)

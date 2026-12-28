@@ -2,8 +2,9 @@
 --modRequire("scripts/main/utils_general")
 
 function Mod:init()
-    print("Loaded "..self.info.name.."!")
-    
+    Mod.logger = Logger("Dark Place", ConsoleFormatting({ 0, 0, 1 }, {EscapeSequences.FOREGROUND_BLUE}))
+    Mod.logger:info("Loaded "..self.info.name.."!")
+
     self.voice_timer = 0
     self.pipis_timer = 0
     self.pipis_tweet_timer = 0
@@ -19,6 +20,33 @@ function Mod:init()
     end
 
     self:makeSpellsMissAgainstJackenstein()
+	self:doKikkyWorldHooks()
+	self:createEvents()
+end
+
+function Mod:createEvents()
+    --Verlet Rope
+    Game:registerEvent("verlet_rope", function(data)
+        return VerletRope(data)
+    end)
+end
+
+function Mod:preUpdate()
+    if Game.world then
+		for _, obj in ipairs(Game.world.children) do
+			if obj and obj.active and obj.preUpdate then
+				obj:preUpdate()
+			end
+		end
+	end
+end
+
+function Mod:postUpdate()
+	for _, obj in ipairs(Game.world.children) do
+		if obj and obj.active and obj.postUpdate then
+			obj:postUpdate()
+		end
+	end
 end
 
 function Mod:postInit(new_file)
@@ -60,14 +88,54 @@ function Mod:postInit(new_file)
             item2 = "tensionbit"
         },
         {
+            result = "twistedswd",
+            item1 = "thornring",
+            item2 = "purecrystal"
+        },
+        {
+            result = "monarchrbn",
+            item1 = "scarfmark",
+            item2 = "princessrbn"
+        },
+        {
+            result = "truetie",
+            item1 = "tennatie",
+            item2 = "frayedbowtie"
+        },
+        {
+            result = "tvdinner",
+            item1 = "tvslop",
+            item2 = "tvslop"
+        },
+        {
+            result = "deluxedinner",
+            item1 = "tvdinner",
+            item2 = "tvdinner"
+        },
+        {
+            result = "punchbowl",
+            item1 = "scarlixir",
+            item2 = "powerband"
+        },
+        {
+            result = "tensionmax",
+            item1 = "scarlixir",
+            item2 = "mysticband"
+        },
+        {
+            result = "dogwidow",
+            item1 = "goldwidow",
+            item2 = "dogdollar"
+        },
+        {
             result = "tensiontie",
             item1 = "tennatie",
             item2 = "tentaser"
         },
         {
-            result = "triribbon",
+            result = "quadribbon",
             item1 = "twinribbon",
-            item2 = "princessrbn",
+            item2 = "twinribbon2",
         },
         {
             result = "royalpin",
@@ -119,10 +187,7 @@ function Mod:postInit(new_file)
 
     if new_file then
         local no_cutscene = false
-        Game:setFlag("library_love", 1)
-        Game:setFlag("library_experience", 0)
-        Game:setFlag("library_kills", 0)
-        
+
         if Game:isSpecialMode "SUPER" then
             Game.inventory:addItem("chaos_emeralds")
         end
@@ -146,9 +211,17 @@ function Mod:postInit(new_file)
         if not no_cutscene then
             Game.world:startCutscene("_main.introcutscene")
         end
+		if Featherfall then
+			Featherfall:setEnabled(false)
+		else
+			Game:setFlag("PLATFORMING_ENABLED", false)
+		end
     end
     
     if not Game:getFlag("FUN") then
+        if not new_file then
+            Mod.logger:warnNotify("FUN Value was not found! A new one will be set. Please save your game!")
+        end
         local random = love.math.random(1,100)
         Game:setFlag("FUN", random)
     end
@@ -244,25 +317,7 @@ function Mod:initializeImportantFlags(new_file)
     end
 end
 
-function Mod:postLoad()
-    -- Switch to the very cool debug mode!...?
-
-    if not Game:getFlag("FUN") then
-        local random = love.math.random(1,100)
-        Game:setFlag("FUN", random)
-    end
-
-    if (Game:getFlag("FUN") >= 90 or Game.save_name == "JOEY") and love.math.random() < 0.1 then
-        if Game.world and Game.world:hasCutscene() then
-            Game.world:stopCutscene()
-        end
-        Game:setFlag("FUN", love.math.random(1,100))
-        local save_data = Utils.copy(Game:save(Game.world.player:getPosition()), true)
-        Kristal.clearModState()
-        Kristal.DebugSystem:refresh()
-        Kristal.setState("Debug", save_data)
-    end
-    
+function Mod:postLoad()    
     if type(MicController) == "function" or type(MicController) == "table" then
         self.mic_controller = MicController()
         if self.mic_controller ~= nil then
@@ -278,24 +333,40 @@ function Mod:postLoad()
             end
         end
     end
+
+    -- Switch to the very cool debug mode!...?
+    if (Game:getFlag("FUN", 0) >= 90 or Game.save_name == "JOEY") and love.math.random() < 0.1 then
+        Game:setFlag("FUN", love.math.random(1,100))
+        Kristal.pushState("Debug")
+        -- bullshiiiiiit
+        -- The intro cutscene gets setup like 1 frame after the state switches
+        -- meaning it will make Game.world.music starts playing during the Debug event, which is not nice
+        -- So we have to shoot it in the back as soon as it dares play a note
+        Kristal.Stage.timer:during(1, function()
+            if not Mod or not Game then return false end
+            if Game:getActiveMusic():isPlaying() then
+                Game:getActiveMusic():pause()
+            end
+        end)
+    end
 end
 
 function Mod:enableMicAccess(id)
-    Game:setFlag("mic_active", true)
+    Game:setFlag("micActive", true)
 	if self.mic_controller.right_click_mic == 0 then
 		self.mic_controller:startRecordMic(id or 1)
 	end
 end
 
 function Mod:disableMicAccess()
-    Game:setFlag("mic_active", false)
+    Game:setFlag("micActive", false)
 	if self.mic_controller.right_click_mic == 0 then
 		self.mic_controller:stopRecordMic()
 	end
 end
 
 function Mod:openMicMenu()
-    if not Game:getFlag("mic_active", false) then
+    if not Game:getFlag("micActive", false) then
         Mod:enableMicAccess(1)
     end
     Game.world:openMenu(MicMenu())
@@ -395,55 +466,31 @@ end
 function Mod:unload()
     if self.mic_controller then
         -- I have no idea if this will even fix the potential memory leak but it's worth a shot
+		self.mic_controller:stopRecordMic()
         self.mic_controller.cleaning_up = true
-        self.mic_controller.mic_recording = false
-        if self.mic_controller.mic_data then
-            self.mic_controller.mic_data:release()
-            self.mic_controller.mic_data = nil
-        end
         if self.mic_controller.mic_inputs then
             for _, inputs in ipairs(self.mic_controller.mic_inputs) do
                 inputs:release()
             end
         end
+		if self.mic_controller.mic_thread then
+			self.mic_controller.mic_thread:release()
+		end
         self.mic_controller:remove()
         collectgarbage()
     end
 end
 
-function Mod:addGlobalEXP(exp)
-    Game:setFlag("library_experience", Utils.clamp(Game:getFlag("library_experience", 0) + exp, 0, 99999))
-
-    local max_love = #Kristal.getLibConfig("library_main", "global_xp_requirements")
-    local leveled_up = false
-    while
-        Game:getFlag("library_experience") >= Kristal.callEvent("getGlobalNextLvRequiredEXP")
-        and Game:getFlag("library_love", 1) < max_love
-    do
-        leveled_up = true
-        Game:addFlag("library_love", 1)
-        for _,party in ipairs(Game.party) do
-            party:onLevelUpLVLib(Game:getFlag("library_love"))
-        end
-    end
-
-    return leveled_up
-end
-
 function Mod:setMusicPitches()
-
     MUSIC_PITCHES["deltarune/cybercity"] = 0.97
     MUSIC_PITCHES["deltarune/cybercity_alt"] = 1.2
     MUSIC_PITCHES["lost_room"] = 0.8
     MUSIC_VOLUMES["trank_tv_static"] = 0.5
-end
-
-function Mod:getGlobalNextLvRequiredEXP()
-    return Kristal.getLibConfig("library_main", "global_xp_requirements")[Game:getFlag("library_love") + 1] or 0
-end
-
-function Mod:getGlobalNextLv()
-    return Utils.clamp(Kristal.callEvent("getGlobalNextLvRequiredEXP") - Game:getFlag("library_experience"), 0, 99999)
+    
+    -- these tracks are just a bit too loud normally, so we'll make 'em play at half-volume by default
+    MUSIC_VOLUMES["infinite_sanctuary"] = 0.5
+    MUSIC_VOLUMES["yiik"] = 0.5
+    MUSIC_VOLUMES["cemetary"] = 0.5
 end
 
 function Mod:onMapMusic(map, music)
@@ -465,10 +512,27 @@ function Mod:onMapMusic(map, music)
     if music == "deltarune/cybercity" and can_kill == true then
         return "deltarune/cybercity_alt"
     end
+
     --TV World music
     if map.id:find("floortv/") and can_kill == true then
         return "deltarune/tv_results_screen"
     end
+
+    -- Gamer Time boss room music
+    if music == "gamertime_boss" then
+        if not Game:getFlag("POST_SNOWGRAVE") then
+            return { "deltarune/spamton_neo_meeting", 1, 1.3 }
+        end
+        return "deltarune/spamton_neo_meeting"
+    end
+    
+	-- Garden Floor music
+	if music == "garden" then
+		if Game.world.music.current ~= "deltarune/field_of_hopes_insaneintherain" and Game:getFlag("sawGardenMusicLogo", false) then
+			return Assets.getMusic("deltarune/field_of_hopes_insaneintherain").loop_path
+		end
+        return "deltarune/field_of_hopes_insaneintherain"
+	end
 end
 
 function Mod:onMapBorder(map, border)
@@ -501,97 +565,108 @@ function Mod:onJukeboxPlay(song)
     Game:setFlag("curJukeBoxSong", song.file)
 end
 
+function Mod:doKikkyWorldHooks()
+	HookSystem.hook(NPC, "onAdd", function(orig, self, parent)
+		self.world = Game.world
+	end)
+	HookSystem.hook(World, "onKeyPressed", function(orig, self, key)	
+		if Kristal.isDevMode() and Input.ctrl() then
+			if key == "m" then
+				if self.music then
+					if self.music:isPlaying() then
+						self.music:pause()
+					else
+						self.music:resume()
+					end
+				end
+			end
+			if key == "s" then
+				local save_pos = nil
+				if Input.shift() then
+					save_pos = { self.player.x, self.player.y }
+				end
+				if Game:getConfig("smallSaveMenu") then
+					self:openMenu(SimpleSaveMenu(Game.save_id, save_pos))
+				elseif Game:isLight() then
+					self:openMenu(LightSaveMenu(save_pos))
+				else
+					self:openMenu(SaveMenu(save_pos))
+				end
+			end
+			if key == "h" then
+				for _, party in ipairs(Game.party) do
+					party:heal(math.huge)
+				end
+			end
+			if key == "b" then
+				Game.world:hurtParty(math.huge)
+			end
+			if key == "k" then
+				Game:setTension(Game:getMaxTension())
+				Assets.playSound("cardrive", 0.8, 1.4)
+			end
+			if key == "n" then
+				NOCLIP = not NOCLIP
+				if NOCLIP then
+					Assets.playSound("petrify")
+				else
+					Assets.playSound("bump")
+				end
+			end
+			if key == "i" then
+				INVINCIBILITY = not INVINCIBILITY
+				if INVINCIBILITY then
+					Assets.playSound("sparkle_glock")
+				else
+					Assets.playSound("bump")
+				end
+			end
+		end
+
+		if Game.lock_movement then return end
+
+		if self.state == "GAMEPLAY" then
+			if not (Game.world.kikky_world and Game.world.kikky_world.gameplay_active) then
+				if Input.isConfirm(key) and self:canInteract() then
+					if self.player:interact() then
+						Input.clear("confirm")
+					end
+				elseif Input.isMenu(key) and self:canOpenMenu() then
+					self:openMenu(nil, WORLD_LAYERS["ui"] + 1)
+					Input.clear("menu")
+				end
+			end
+		elseif self.state == "MENU" then
+			if self.menu and self.menu.onKeyPressed then
+				self.menu:onKeyPressed(key)
+			end
+		end
+	end)
+end
+
+-- Jackenstein spell changes to make them miss
 function Mod:makeSpellsMissAgainstJackenstein()
-    -- Jackenstein spell changes to make them miss
+    -- Rude Buster
     local spell = Registry.getSpell("rude_buster")
-    HookSystem.hook(spell, "onCast", function (orig, self, user, target)
-        local buster_finished = false
-        local anim_finished = false
-        local function finishAnim()
-            anim_finished = true
-            if buster_finished then
-                Game.battle:finishAction()
-            end
+    HookSystem.hook(spell, "getDamage", function (orig, self, user, target, damage_bonus)
+        if Game.battle.encounter.is_jackenstein then
+            return 0
+        else
+            return orig(self, user, target, damage_bonus)
         end
-        if not user:setAnimation("battle/rude_buster", finishAnim) then
-            anim_finished = false
-            user:setAnimation("battle/attack", finishAnim)
-        end
-        Game.battle.timer:after(15/30, function()
-            Assets.playSound("rudebuster_swing")
-            local x, y = user:getRelativePos(user.width, user.height/2 - 10, Game.battle)
-            local tx, ty = target:getRelativePos(target.width/2, target.height/2, Game.battle)
-            local blast = RudeBusterBeam(false, x, y, tx, ty, function(damage_bonus, play_sound, miss)
-                if miss then                    
-                    target:hurt(0, user)
-                    buster_finished = true
-                    if anim_finished then
-                        Game.battle:finishAction()
-                    end
-                else
-                    local damage = self:getDamage(user, target, damage_bonus)
-                    if play_sound then
-                        Assets.playSound("scytheburst")
-                    end
-                    target:flash()
-                    target:hurt(damage, user)
-                    buster_finished = true
-                    if anim_finished then
-                        Game.battle:finishAction()
-                    end
-                end
-            end)
-            blast.layer = BATTLE_LAYERS["above_ui"]
-            Game.battle:addChild(blast)
-        end)
-        return false
     end)
+
+    -- Red Buster
     local spell = Registry.getSpell("red_buster")
-    HookSystem.hook(spell, "onCast", function (orig, self, user, target) 
-        Game.battle:incTemp(30)
-        
-        local buster_finished = false
-        local anim_finished = false
-        local function finishAnim()
-            anim_finished = true
-            if buster_finished then
-                Game.battle:finishAction()
-            end
+    HookSystem.hook(spell, "getDamage", function (orig, self, user, target, damage_bonus)
+        if Game.battle.encounter.is_jackenstein then
+            return 0
+        else
+            return orig(self, user, target, damage_bonus)
         end
-        if not user:setAnimation("battle/rude_buster", finishAnim) then
-            anim_finished = false
-            user:setAnimation("battle/attack", finishAnim)
-        end
-        Game.battle.timer:after(15/30, function()
-            Assets.playSound("rudebuster_swing")
-            local x, y = user:getRelativePos(user.width, user.height/2 - 10, Game.battle)
-            local tx, ty = target:getRelativePos(target.width/2, target.height/2, Game.battle)
-            local blast = RudeBusterBeam(true, x, y, tx, ty, function(damage_bonus, play_sound, miss)
-                if miss then                    
-                    target:hurt(0, user)
-                    buster_finished = true
-                    if anim_finished then
-                        Game.battle:finishAction()
-                    end
-                else
-                    local damage = self:getDamage(user, target, damage_bonus)
-                    if play_sound then
-                        Assets.playSound("scytheburst")
-                    end
-                    local flash = target:flash()
-                    flash.color_mask:setColor(1, 0, 0)
-                    target:hurt(damage, user)
-                    buster_finished = true
-                    if anim_finished then
-                        Game.battle:finishAction()
-                    end
-                end
-            end)
-            blast.layer = BATTLE_LAYERS["above_ui"]
-            Game.battle:addChild(blast)
-        end)
-        return false
     end)
+
+    -- Ice Beam
     local spell = Registry.getSpell("ice_beam")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         Game.battle:decTemp(30)
@@ -674,63 +749,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
 
         return false
     end)
-    local spell = Registry.getSpell("gammabeam")
-    HookSystem.hook(spell, "onCast", function (orig, self, user, target) 
-        local damage = math.floor(((user.chara:getStat("attack") * 150) / 50 + (user.chara:getStat("magic") * 100) / 50) -
-            (target.defense * 3))
-        local targetX, targetY = target:getRelativePos(target.width / 2, target.height / 2, Game.battle)
-        local userX, userY = user:getRelativePos(user.width, user.height / 2, Game.battle)
-        local angle = Utils.angle(userX, userY, targetX, targetY)
-        if Game.battle.encounter.is_jackenstein then
-            target_y = target_y - 60
-        end
-        
-        local beam_start = Sprite("effects/spells/brenda/gammabeam_start", userX + 32, userY)
-        beam_start:setOrigin(0, 0.5)
-        beam_start:setScale(2)
-        beam_start.rotation = angle
-        Assets.playSound("rainbowbeam")
-        Game.battle:addChild(beam_start)
-        Game.battle.timer:after(0.6, function()
-            beam_start:fadeOutAndRemove(0.5)
-        end)
 
-        local newX = beam_start.x + 60
-        local newY = beam_start.y + angle * 60
-        Game.battle.timer:every(1 / 20, function()
-            local beam_section = Sprite("effects/spells/brenda/gammabeam_section", newX, newY)
-            beam_section:setOrigin(0, 0.5)
-            beam_section:setScale(2)
-            beam_section.rotation = angle
-            Game.battle:addChild(beam_section)
-            newX = beam_section.x + 60
-            newY = beam_section.y + angle * 60
-            Game.battle.timer:after(0.6, function()
-                beam_section:fadeOutAndRemove(0.5)
-            end)
-        end)
-
-        Game.battle.timer:after(0.3, function()
-            Game.battle.timer:script(function(wait)
-                if Game.battle.encounter.is_jackenstein then
-                    target:hurt(0, user)
-                else
-                    for _ = 1, 5 do
-                        if target.health > 0 then
-                            Assets.stopAndPlaySound("damage")
-                            target:hurt(damage, user)
-                            target:shake(6, 0, 0.5)
-                        end
-                        wait(0.1)
-                        if target.health <= 0 then break end
-                    end
-                    Game.battle:finishActionBy(user)
-                end
-            end)
-        end)
-
-        return false
-    end)
+    -- Shooting Star
     local spell = Registry.getSpell("shooting_star")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         -- Code the cast effect here
@@ -759,7 +779,7 @@ function Mod:makeSpellsMissAgainstJackenstein()
             wait(1/30)
             -- Initial star
             -- FIXME: ???
-            Assets.playSound("snd_crow")
+            Assets.playSound("crow")
             particles = createParticle(userx, -25)
 
             -- Move star to target
@@ -798,58 +818,18 @@ function Mod:makeSpellsMissAgainstJackenstein()
 
         return false
     end)
-    local spell = Registry.getSpell("supersling")
-    HookSystem.hook(spell, "onCast", function (orig, self, user, target)
-        local damage = math.floor((user.chara:getStat("attack") * 15))
 
-        local function generateSlash(scale_x, miss)
-            local cutAnim = Sprite("effects/attack/sling")
-            Assets.playSound("scytheburst")
-            Assets.playSound("criticalswing", 1.2, 1.3)
-            user.overlay_sprite:setAnimation("battle/attack") -- Makes the afterimages use the first frame of the attack animation
-            user:toggleOverlay(true)
-            local afterimage1 = AfterImage(user, 0.5)
-            local afterimage2 = AfterImage(user, 0.6)
-            user:toggleOverlay(false)
-            afterimage1.physics.speed_x = 2.5
-            afterimage2.physics.speed_x = 5
-            afterimage2:setLayer(afterimage1.layer - 1)
-            user:setAnimation("battle/attack", function()
-                user:setAnimation("battle/idle")
-            end)
-            user:flash()
-            cutAnim:setOrigin(0.5, 0.5)
-            cutAnim:setScale(2.5 * scale_x, 2.5)
-            if miss then
-                cutAnim:setPosition(target:getRelativePos(target.width/2, target.height/2-60))
-            else
-                cutAnim:setPosition(target:getRelativePos(target.width/2, target.height/2))
-            end
-            cutAnim.layer = target.layer + 0.01
-            cutAnim:play(1/15, false, function(s) s:remove() end)
-            user.parent:addChild(cutAnim)
-            user.parent:addChild(afterimage1)
-            user.parent:addChild(afterimage2)
+    -- Heal Sling
+    local spell = Registry.getSpell("healsling")
+    HookSystem.hook(spell, "getDamage", function (orig, self, user, target)
+        if Game.battle.encounter.is_jackenstein then
+            return 0
+        else
+            return orig(self, user, target)
         end
-
-        Game.battle.timer:after(0.1/2, function()
-            if Game.battle.encounter.is_jackenstein then
-                generateSlash(1, true)
-                target:hurt(0, user)
-            else
-                generateSlash(1, false)
-                local mult = 1
-                if target.health == target.max_health then
-                    mult = 0.5
-                end
-                target:heal(damage)
-                if target:canService(self.id) then
-                    target:addMercy(math.ceil(target.service_mercy*1.3*mult))
-                end
-                target:onService(self.id)
-            end
-        end)
     end)
+
+    -- Jackpot Jab
     local spell = Registry.getSpell("jackpot_jab")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         if Game.battle.encounter.is_jackenstein then
@@ -922,6 +902,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
         end
         return false
     end)
+
+    -- Life Steal
     local spell = Registry.getSpell("life_steal")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         if Game.battle.encounter.is_jackenstein then
@@ -936,26 +918,18 @@ function Mod:makeSpellsMissAgainstJackenstein()
             user:heal(user.chara:getStat("magic") * 20 + 10)
         end
     end)
-    local spell = Registry.getSpell("xslash")
-    HookSystem.hook(spell, "onCast", function (orig, self, user, target)
-    local damage = math.floor((((user.chara:getStat("attack") * 150) / 20) - 3 * (target.defense)) * 1.3)
 
-        ---@type XSlashSpell
-        local spellobj = XSlashSpell(user,target)
+    --X-Slash
+    local spell = Registry.getSpell("xslash")
+    HookSystem.hook(spell, "getDamage", function (orig, self, user, target)
         if Game.battle.encounter.is_jackenstein then
-            spellobj.y = spellobj.y - 60
+            return 0
+        else
+            return orig(self, user, target)
         end
-        Game.battle:addChild(spellobj):setLayer(BATTLE_LAYERS["above_battlers"])
-        spellobj.damage_callback = function(self, hit_action_command)
-            local strikedmg = damage
-            if Game.battle.encounter.is_jackenstein then
-                target:hurt(0, user)
-            else
-                target:hurt(strikedmg, user)
-            end
-        end
-        return false
     end)
+
+    --Ice Shock
     local spell = Registry.getSpell("ice_shock")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         Game.battle:decTemp(16)
@@ -1020,6 +994,8 @@ function Mod:makeSpellsMissAgainstJackenstein()
 
         return false
     end)
+
+    -- Flower Shot
     local spell = Registry.getSpell("flowershot")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         local userX, userY = user:getRelativePos(user.width, user.height/2, Game.battle)
@@ -1080,147 +1056,18 @@ function Mod:makeSpellsMissAgainstJackenstein()
 
         return false
     end)
+
+    -- Flower Barrage
     local spell = Registry.getSpell("flower_barrage")
-    HookSystem.hook(spell, "onCast", function (orig, self, user, target)
-        local damage = self:getDamage(user, target)
-        self.flowers = {}
-        local targetX, targetY = target:getRelativePos(target.width / 2, target.height / 2, Game.battle)
-        local positions = {
-            {50, -50}, {80, 0}, {50, 50}, {-50, 50}, {-80, 0}, {-50, -50}
-        }
-
-        -- Function to create a flower at a specific position
-        local function createFlower(index)
-            local offsetX, offsetY = unpack(positions[index])
-            local flower = Sprite("effects/spells/ceroba/flower")
-            flower:setOrigin(0.5, 0.5)
-            flower:setScale(2, 2)
-            flower:setPosition(targetX + offsetX, targetY + offsetY)
-            flower.layer = target.layer + 1
-            flower.alpha = 0 -- Start fully transparent
-            flower:fadeTo(1, 0.1) -- Fade in over 0.1 seconds
-            flower:play(1 / 15, true)
-            Game.battle:addChild(flower)
-            table.insert(self.flowers, flower)
+    HookSystem.hook(spell, "getDamage", function (orig, self, user, target)
+        if Game.battle.encounter.is_jackenstein then
+            return 0
+        else
+            return orig(self, user, target)
         end
-
-        -- Create flowers one by one with a delay
-        for i = 1, #positions do
-            Game.battle.timer:after((i - 1) * 0.1, function()
-                createFlower(i)
-            end)
-        end
-
-        -- After all flowers are created, reel them back (enlarge the circle) and then close in
-        Game.battle.timer:after(#positions * 0.1 + 0.35, function()
-            Assets.playSound("ceroba_swoosh", 3)
-
-            -- Reel back: enlarge the circle
-            for i, flower in ipairs(self.flowers) do
-                local offsetX, offsetY = unpack(positions[i])
-                local reelBackX = offsetX * 1.5 -- Enlarge the circle by 1.5x
-                local reelBackY = offsetY * 1.5
-                flower:slideTo(targetX + reelBackX, targetY + reelBackY, 0.3, "out-cubic")
-            end
-
-            -- Close in after reeling back
-            Game.battle.timer:after(0.3, function()
-                for _, flower in ipairs(self.flowers) do
-                    flower:slideTo(targetX, targetY, 0.1, "in-cubic")
-                end
-            end)
-
-            -- Remove flowers and create explosion
-            Game.battle.timer:after(0.5, function()
-                for _, flower in ipairs(self.flowers) do
-                    flower:remove()
-                end
-                local explosion = Sprite("effects/spells/ceroba/explosion", targetX, targetY)
-                explosion:setOrigin(0.5, 0.5)
-                explosion:setScale(2, 2)
-                explosion.layer = BATTLE_LAYERS["above_battlers"]
-                Game.battle:addChild(explosion)
-                Assets.playSound("ceroba_boom")
-                explosion:play(1 / 10, false, function(this)
-                    this:remove()
-                end)
-            end)
-        end)
-
-        -- Deal damage to the target
-        Game.battle.timer:after(#positions * 0.1 + 0.85, function()
-            if Game.battle.encounter.is_jackenstein then
-                target:hurt(0, user)
-            else
-                target:hurt(damage, user)
-            end
-        end)
-
-        -- Finish the action
-        Game.battle.timer:after(#positions * 0.1 + 1, function()
-            Game.battle:finishActionBy(user)
-        end)
-
-        return false
     end)
-    local spell = Registry.getSpell("multiflare")
-    HookSystem.hook(spell, "onCast", function (orig, self, user, target)
-        Game.battle:incTemp(12)
-        
-        user:setAnimation("battle/multiflare")
 
-        Game.battle.timer:after(1/4, function()
-            for i = 1, 10, 1 do
-                Game.battle.timer:after((i * 0.15), function()
-                    if #Game.battle:getActiveEnemies() >= 1 then
-                        target = Game.battle:getActiveEnemies()[love.math.random(1,#Game.battle:getActiveEnemies())]
-
-                        if target.id == "darkclone/brenda" then
-                            local skillknow = false
-                            for _, v in ipairs(target.usedskills) do
-                                if v == "multiflare" then
-                                    skillknow = true
-                                end
-                            end
-                            if skillknow == false then
-                                table.insert(target.usedskills, "multiflare")
-                            end
-                            if target.powder then
-                                target.defense = Game:getPartyMember("brenda"):getStat("defense") + Game:getPartyMember("brenda"):getStat("magic") / 2
-                                target.powder_immunity = true
-                            end
-                        end
-
-                        Assets.playSound("noise")
-                        local x, y = user:getRelativePos(user.width, user.height/2 - 4, Game.battle)
-                        local tx, ty = target:getRelativePos(target.width/2, target.height/2, Game.battle)
-                        if Game.battle.encounter.is_jackenstein then
-                            ty = ty - 60
-                        end
-                        local flare = MultiFlareFireball(x, y, tx, ty, function(miss)
-                            if miss    then
-                                target:hurt(0, user)
-                            else
-                                local damage = self:getDamage(user, target)
-                                target:hurt(damage, user)
-                                if target.powder then
-                                    Assets.playSound("bomb")
-                                end
-                            end
-                        end)
-                        flare.layer = BATTLE_LAYERS["above_ui"]
-                        Game.battle:addChild(flare)
-                    end
-                end)
-            end
-        end)
-
-        Game.battle.timer:after(3, function()
-            Game.battle:finishActionBy(user)
-        end)
-
-        return false
-    end)
+    -- Starshot
     local spell = Registry.getSpell("starshot")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         local targetX, targetY = target:getRelativePos(target.width/2, target.height/2, Game.battle)
@@ -1284,6 +1131,7 @@ function Mod:makeSpellsMissAgainstJackenstein()
         return false
     end)
 
+    -- Spear Blaster
     local spell = Registry.getSpell("spearblaster")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         user:setAnimation("battle/super_jump")
@@ -1327,31 +1175,18 @@ function Mod:makeSpellsMissAgainstJackenstein()
         --Game.battle:finishAction()
         return false
     end)
+
+    -- Rage
     local spell = Registry.getSpell("rage")
-    HookSystem.hook(spell, "onCast", function (orig, self, user, target)
-        local targer = Game.battle:getActiveEnemies()[love.math.random(#Game.battle:getActiveEnemies())]
-        user.chara.rage = true
-        user.chara.rage_counter = 6
-        user:setAnimation("battle/attack")
-        Assets.playSound("scytheburst")
-        Assets.playSound("criticalswing", 1.2, 1.3)
-        
-        Game.battle.timer:after(15/30, function()
-            local damage = math.ceil(((user.chara:getStat("attack") * 100) / 5) - (targer.defense * 3))
-            
-            if Game.battle.encounter.is_jackenstein then
-                targer:hurt(0, user)
-            else
-                targer:hurt(damage, user)
-                Assets.playSound("damage")
-            end
-            user:setAnimation("battle/idle")
-            Game.battle.timer:after(15/30, function()
-                Game.battle:finishAction()
-            end)
-        end)
-        return false
+    HookSystem.hook(spell, "getDamage", function (orig, self, user, target)
+        if Game.battle.encounter.is_jackenstein then
+            return 0
+        else
+            return orig(self, user, target)
+        end
     end)
+
+    -- Fireball
     local spell = Registry.getSpell("fireball")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         local damage = math.floor((((user.chara:getStat("attack") * 400) / 20) - 3 * (target.defense)) * 1)
@@ -1364,175 +1199,38 @@ function Mod:makeSpellsMissAgainstJackenstein()
         end
         Game.battle:incTemp(15)
     end)
+
+    -- Electric Havoc
     local spell = Registry.getSpell("electric_havoc")
-    HookSystem.hook(spell, "onCast", function (orig, self, user, target)
-        local damage = 200
-        
-        if target.defense >= 99 then
-            damage = 0
-        end
-
-        local function shock(scale_x, miss)
-            local cutAnim = Sprite("party/jamm/dark/special/shock")
-            cutAnim:setOrigin(0.5, 1)
-            cutAnim:setScale(2 * scale_x, 2)
-            if miss then
-                cutAnim:setPosition(target:getRelativePos(target.width/2, target.height/2-60))
-            else
-                cutAnim:setPosition(target:getRelativePos(target.width/2, target.height/2))
-            end
-            cutAnim.layer = target.layer + 0.01
-            user.parent:addChild(cutAnim)
-            Assets.playSound("shock", 1, 1)
-            Game.stage.timer:tween(0.5, cutAnim, {alpha = 0}, "linear", function()
-                cutAnim:remove()
-            end)
-        end
-
+    HookSystem.hook(spell, "getDamage", function (orig, self, user, target)
         if Game.battle.encounter.is_jackenstein then
-            Game.battle.timer:after(0.25, function()
-                shock(1, true)
-                target:hurt(0, user)
-                Game.battle.timer:after(0.25, function()
-                    shock(-1, true)
-                    target:hurt(0, user)
-                    Game.battle.timer:after(0.25, function()
-                        shock(1, true)
-                        target:hurt(0, user)
-                    end)
-                end)
-            end)
+            return 0
         else
-            Game.battle.timer:after(0.25, function()
-            shock(1, false)
-                target:hurt(damage, user)
-                Game.battle.timer:after(0.25, function()
-                    shock(-1, false)
-                    target:hurt(damage, user)
-                    Game.battle.timer:after(0.25, function()
-                        shock(1, false)
-                        target:hurt(damage, user)
-                    end)
-                end)
-            end)
+            return orig(self, user, target)
         end
     end)
+
+    -- Dark Sling
     local spell = Registry.getSpell("darksling")
-    HookSystem.hook(spell, "onCast", function (orig, self, user, target)
-        local damage = math.floor((((user.chara:getStat("attack") * 400) / 20) - 3 * (target.defense)) * 1.3)
-        if target.boss then
-            damage = math.floor((((user.chara:getStat("attack") * 130) / 20) - 3 * (target.defense)) * 1.7)
-        end
-
-        local function generateSlash(scale_x, miss)
-            local cutAnim = Sprite("effects/attack/sling")
-            Assets.playSound("scytheburst")
-            Assets.playSound("criticalswing", 1.2, 1.3)
-            user.overlay_sprite:setAnimation("battle/attack") -- Makes the afterimages use the first frame of the attack animation
-            user:toggleOverlay(true)
-            local afterimage1 = AfterImage(user, 0.5)
-            local afterimage2 = AfterImage(user, 0.6)
-            user:toggleOverlay(false)
-            afterimage1.physics.speed_x = 2.5
-            afterimage2.physics.speed_x = 5
-            afterimage2:setLayer(afterimage1.layer - 1)
-            user:setAnimation("battle/attack", function()
-                user:setAnimation("battle/idle")
-            end)
-            user:flash()
-            cutAnim:setOrigin(0.5, 0.5)
-            cutAnim:setScale(2.5 * scale_x, 2.5)
-            if miss then
-                cutAnim:setPosition(target:getRelativePos(target.width/2, target.height/2-60))
-            else
-                cutAnim:setPosition(target:getRelativePos(target.width/2, target.height/2))
-            end
-            cutAnim:setPosition(target:getRelativePos(target.width/2, target.height/2))
-            cutAnim.layer = target.layer + 0.01
-            cutAnim:play(1/15, false, function(s) s:remove() end)
-            user.parent:addChild(cutAnim)
-            user.parent:addChild(afterimage1)
-            user.parent:addChild(afterimage2)
-        end
-
+    HookSystem.hook(spell, "getDamage", function (orig, self, user, target)
         if Game.battle.encounter.is_jackenstein then
-            generateSlash(1,true)
-            target:hurt(0, user)
+            return 0
         else
-            generateSlash(1,false)
-            target:hurt(damage, user)
+            return orig(self, user, target)
         end
     end)
-    local spell = Registry.getSpell("numbshot") -- Don't know why this was Darkshot before
-    HookSystem.hook(spell, "onCast", function (orig, self, user, target)
-        local damage = math.floor((((user.chara:getStat("attack") * 4)) - 3 * target.defense))
 
-        local function generateSlash(scale_x, miss)
-            local cutAnim = Sprite("effects/attack/sling")
-            Assets.playSound("scytheburst")
-            Assets.playSound("criticalswing", 1.2, 1.3)
-            user.overlay_sprite:setAnimation("battle/attack") -- Makes the afterimages use the first frame of the attack animation
-            user:toggleOverlay(true)
-            local afterimage1 = AfterImage(user, 0.5)
-            local afterimage2 = AfterImage(user, 0.6)
-            user:toggleOverlay(false)
-            afterimage1.physics.speed_x = 2.5
-            afterimage2.physics.speed_x = 5
-            afterimage2:setLayer(afterimage1.layer - 1)
-            user:setAnimation("battle/attack", function()
-                user:setAnimation("battle/idle")
-            end)
-            user:flash()
-            cutAnim:setOrigin(0.5, 0.5)
-            cutAnim:setScale(2.5 * scale_x, 2.5)
-            if miss then
-                cutAnim:setPosition(target:getRelativePos(target.width/2, target.height/2-60))
-            else
-                cutAnim:setPosition(target:getRelativePos(target.width/2, target.height/2))
-            end
-            cutAnim.layer = target.layer + 0.01
-            cutAnim:play(1/15, false, function(s) s:remove() end)
-            user.parent:addChild(cutAnim)
-            user.parent:addChild(afterimage1)
-            user.parent:addChild(afterimage2)
-        end
-
+    -- Numb Shot
+    local spell = Registry.getSpell("numbshot")
+    HookSystem.hook(spell, "getDamage", function (orig, self, user, target)
         if Game.battle.encounter.is_jackenstein then
-            generateSlash(1,true)
-            target:hurt(0, user)
+            return 0
         else
-            generateSlash(1,false)
-            target:hurt(damage, user)
-            if target.health > 0 then
-                if target.tired then
-                    Assets.playSound("spell_pacify")
-
-                    target:spare(true)
-
-                    local pacify_x, pacify_y = target:getRelativePos(target.width/2, target.height/2)
-                    local z_count = 0
-                    local z_parent = target.parent
-                    Game.battle.timer:every(1/15, function()
-                        z_count = z_count + 1
-                        local z = SpareZ(z_count * -40, pacify_x, pacify_y)
-                        z.layer = target.layer + 0.002
-                        z_parent:addChild(z)
-                    end, 8)
-                else
-                    local recolor = target:addFX(RecolorFX())
-                    Game.battle.timer:during(8/30, function()
-                        recolor.color = ColorUtils.mergeColor(recolor.color, {0, 0, 1}, 0.12 * DTMULT)
-                    end, function()
-                        Game.battle.timer:during(8/30, function()
-                            recolor.color = ColorUtils.mergeColor(recolor.color, {1, 1, 1}, 0.16 * DTMULT)
-                        end, function()
-                            target:removeFX(recolor)
-                        end)
-                    end)
-                end
-            end
+            return orig(self, user, target)
         end
     end)
+
+    -- Chain Slash
     local spell = Registry.getSpell("chainslash")
     HookSystem.hook(spell, "onCast", function (orig, self, user, target)
         local damage = ((((user.chara:getStat("attack") * 150) / 20) - 3 * (target.defense)) * 1.3)
@@ -1575,6 +1273,16 @@ function Mod:makeSpellsMissAgainstJackenstein()
         end
         return false
     end)
+
+    -- Paci-Buster
+    local spell = Registry.getSpell("pacibuster")
+    HookSystem.hook(spell, "getDamage", function (orig, self, user, target, damage_bonus)
+        if Game.battle.encounter.is_jackenstein then
+            return 0
+        else
+            return orig(self, user, target, damage_bonus)
+        end
+    end)
 end
 
 function Mod:isInRematchMode()
@@ -1595,7 +1303,7 @@ function Mod:registerTextCommands(text)
     end)
 end
 
-Utils.hook(Text,"drawChar", function(orig, self, node, state, use_color)
+HookSystem.hook(Text,"drawChar", function(orig, self, node, state, use_color)
     if(state.float_dist and state.float_dist > 0) then
         --A*sin( w*t + theta )
         state.offset_y = state.float_dist * math.sin( (state.float_speed * Kristal.getTime()) + (state.float_phase * state.typed_characters) )
@@ -1604,3 +1312,54 @@ Utils.hook(Text,"drawChar", function(orig, self, node, state, use_color)
     end
     orig(self, node, state, use_color)
 end)
+
+function Mod:getPartyNPCProperties(map, pm_id)
+    if map.id == "floor2/dev/party" then
+        if pm_id == "kris" then
+            return { cutscene = "partyroom.kris" }
+        elseif pm_id == "susie" then
+            return { cutscene = "partyroom.susie", sprite = "wall_right" }
+        elseif pm_id == "ralsei" then
+            return { cutscene = "partyroom.ralsei", turn = true }
+        elseif pm_id == "noelle" then
+            return { cutscene = "partyroom.noelle", turn = true }
+        elseif pm_id == "berdly" then
+            return { cutscene = "partyroom.berdly", turn = true }
+        elseif pm_id == "hero" then
+            return { cutscene = "partyroom.hero", turn = true }
+        elseif pm_id == "dess" then
+            return { cutscene = "partyroom.dess", turn = true }
+        elseif pm_id == "pauling" then
+            return { cutscene = "partyroom.pauling" }
+        elseif pm_id == "mario" then
+            return { cutscene = "partyroom.mario", turn = true }
+        elseif pm_id == "ostarwalker" then
+            return { cutscene = "partyroom.ostarwalker", turn = true }
+        end
+    elseif map.id == "floor2/dev/dance" then
+        return { cutscene = "danceroom." .. pm_id, animation = "dance" }
+    end
+end
+
+function Mod:c4lCreateFilterFX(type, properties)
+    local fxtype = (type or "hsv"):lower()
+    if fxtype == "hsv" then
+        return HSVShiftFX()
+    elseif fxtype == "blue_glows" then
+        return ShaderFX("blue_glows")
+    elseif fxtype == "finalhsv" then
+		local hsv_fx = HSVShiftFX(true)
+		hsv_fx.hue_start = 290
+        hsv_fx.hue_target = 230
+        hsv_fx.val_start = 0.8
+        hsv_fx.val_target = 0.9
+		hsv_fx.heartbeat_mode = true
+		return hsv_fx
+    elseif fxtype == "prophecyscroll" then
+        return ProphecyScrollFX()
+    end
+end
+
+function Mod:updateLightBeams(alpha)
+
+end

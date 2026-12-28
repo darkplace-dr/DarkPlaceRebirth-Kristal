@@ -49,7 +49,9 @@ function item:init()
         ralsei = "Behold! Heal Prayer!",
         noelle = "(The other flavor is better)",
         jamm = "Here we go, DarkSling!",
-        ceroba = "Flower Barrage, don't let me down."
+        calypso = "Aye, Tide Break!",
+        ceroba = "Flower Barrage, don't let me down.",
+        len = "At last! prepare and go my Dark Prayer!",
     }
 end
 

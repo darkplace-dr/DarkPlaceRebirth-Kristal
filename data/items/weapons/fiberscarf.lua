@@ -44,6 +44,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         ralsei = true,
+        len = true,
     }
 
     -- Character reactions
@@ -53,7 +54,9 @@ function item:init()
         noelle = "Sure, I'll... huh? It's a weapon?",
 		dess = "i dont have a reaction to EVERYTHING dipshit",
         jamm = "Too soft... Too... zzz...",
-        ceroba = "Comfortable... But I won't fight with it."
+        calypso = "Aye! Static shock...",   -- Thanks, Ralsei
+        ceroba = "Comfortable... But I won't fight with it.",
+        len = "(This tickles me...)",
     }
 end
 

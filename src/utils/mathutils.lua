@@ -4,8 +4,8 @@ local MathUtils = {}
 ---
 --- Checks if a number is an integer.
 ---
---- @param value number # The number to check.
---- @return boolean is_integer # Whether the value is an integer or not.
+---@param value number # The number to check.
+---@return boolean is_integer # Whether the value is an integer or not.
 ---
 function MathUtils.isInteger(value)
     return (math.floor(value) == value)
@@ -115,7 +115,8 @@ function MathUtils.sign(num)
 end
 
 ---
---- Moves the specified value towards a target value by a specified amount, without exceeding the target. \
+--- Moves the specified value towards a target value by a specified amount, without exceeding the target.
+---
 --- If the target is less than the value, then the amount will be subtracted from the value instead to approach it.
 ---
 ---@param val number     # The initial value.
@@ -133,7 +134,8 @@ function MathUtils.approach(val, target, amount)
 end
 
 ---
---- Moves the specified angle towards a target angle by a specified amount, properly accounting for wrapping around. \
+--- Moves the specified angle towards a target angle by a specified amount, properly accounting for wrapping around.
+---
 --- Will always approach in the direction with the shorter distance.
 ---
 ---@param val number     # The initial angle.
@@ -177,7 +179,22 @@ function MathUtils.lerpPoint(x1, y1, x2, y2, t)
 end
 
 ---
---- Maps a value between a specified range to its equivalent position in a new range. \
+--- Performs an inverse lerp, returning the percentage (from 0 to 1) that a value is between two numbers.
+---
+---@param a number     # The start value of the range.
+---@param b number     # The end value of the range.
+---@param value number # The value to check.
+---@return number t # The percentage (from 0 to 1) that the value is between the specified range.
+function MathUtils.inverseLerp(a, b, value)
+    if a == b then
+        return 0
+    end
+    return (value - a) / (b - a)
+end
+
+---
+--- Maps a value between a specified range to its equivalent position in a new range.
+---
 --- Does not automatically clamp.
 ---
 ---@param val number     # The initial value in the initial range.
@@ -198,8 +215,10 @@ function MathUtils.rangeMap(val, min_a, max_a, min_b, max_b)
 end
 
 ---
---- Returns a randomly generated decimal value between the lower bound (inclusive) and the upper bound (exclusive). \
---- If no upper bound is entered, it will be 1. \
+--- Returns a randomly generated decimal value between the lower bound (inclusive) and the upper bound (exclusive).
+---
+--- If no upper bound is entered, it will be 1.
+---
 --- If no lower bound is entered, it will be 0.
 ---
 ---@param upper? number # The upper bound.
@@ -224,7 +243,8 @@ function MathUtils.random(lower, upper)
 end
 
 ---
---- Returns a randomly generated integer value between the lower bound (inclusive) and the upper bound (exclusive). \
+--- Returns a randomly generated integer value between the lower bound (inclusive) and the upper bound (exclusive).
+---
 --- If no lower bound is entered, it will be 0.
 ---
 ---@param upper integer # The upper bound.
@@ -480,7 +500,7 @@ function MathUtils.angleLerp(a, b, t)
 end
 
 ---
----Lerps between two angles properly accounting for wrap arounds
+--- Lerps between two angles properly accounting for wrap arounds
 ---
 ---@param from number # The starting angle (in radians)
 ---@param to number # The target angle (in radians)

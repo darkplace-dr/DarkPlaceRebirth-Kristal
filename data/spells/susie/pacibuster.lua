@@ -9,7 +9,7 @@ function spell:init()
     self.cast_name = nil
 
     -- Battle description
-    self.effect = "Damage&\nPacify"
+    self.effect = "Damage &\nPacify"
     -- Menu description
     self.description = "Rude Buster that pacifies the enemies.\nTwice as low damage if the enemy is TIRED."
     -- Light menu description
@@ -70,8 +70,7 @@ function spell:onCast(user, target)
                 Assets.playSound("spell_pacify", 1, 1.1)
                 target:spare(true)
             else
-                local flash = target:flash()
-                flash.color_mask:setColor(0, 0, 1)
+                target:flash(nil, nil, nil, nil, {0, 0, 1})
             end
         end)
         blast.layer = BATTLE_LAYERS["above_ui"]
@@ -99,8 +98,7 @@ function spell:onLightCast(user, target)
                 Assets.playSound("spell_pacify", 1, 1.1)
                 target:spare(true)
             else
-                local flash = target:flash()
-                flash.color_mask:setColor(0, 0, 1)
+                target:flash(nil, nil, nil, nil, {0, 0, 1})
             end
         end)
         blast.layer = LIGHT_BATTLE_LAYERS["above_arena_border"]
@@ -110,19 +108,40 @@ function spell:onLightCast(user, target)
 end
 
 function spell:getDamage(user, target, damage_bonus)
-    local damage = math.ceil((user.chara:getStat("magic") * 5) + (user.chara:getStat("attack") * 11) - (target.defense * 3)) + damage_bonus
     if Game:isLight() then
-        damage = math.ceil((user.chara:getStat("magic") * 2) + (user.chara:getStat("attack") * 4) - (target.defense * 3)) + math.ceil(damage_bonus / 1.5)
-    end
-    if target.tired then
-        damage = math.ceil(damage/2)
-    end
-    if user.chara:checkWeapon("virobuster") then
-        if target.health <= target.chara:getStat("health") / 2 then
-            damage = damage * 2
+        local damage = math.ceil((user.chara:getStat("magic") * 2) + (user.chara:getStat("attack") * 4) - (target.defense * 3)) + math.ceil(damage_bonus / 1.5)
+
+        if target.tired then
+            damage = math.ceil(damage / 2)
         end
+
+        return damage
+    else
+        local _, yellowhat_count = user.chara:checkArmor("yellowhat")
+
+        local magic_part = user.chara:getStat("magic") * (5 + (yellowhat_count * 0.5))
+        local attack_part = user.chara:getStat("attack") * (11 + yellowhat_count)
+
+        local damage = math.ceil(magic_part + attack_part - (target.defense * 3)) + damage_bonus
+
+        damage = math.ceil(damage / target:getResistance("RUDE"))
+
+        if user.chara:checkWeapon("virobuster") then
+            if target.health <= target.max_health / 2 then
+                damage = damage * 2
+            end
+        end
+
+        if (Game.battle and Game.battle.headwind > 0) then
+            damage = math.floor(damage * 1.25)
+        end
+
+        if target.tired then
+            damage = math.ceil(damage / 2)
+        end
+
+        return damage
     end
-    return damage
 end
 
 return spell

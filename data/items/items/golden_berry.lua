@@ -39,6 +39,7 @@ function item:init()
     -- Character reactions (key = party member id)
     self.reactions = {
         jamm = "HAPPY 1 YEAR, DEOXYNN!",
+        calypso = "It be free Vitamin C...",
         dess = "ew fruit",
         mario = "Blech! That tastes like shit!",
         brenda = {
@@ -46,6 +47,7 @@ function item:init()
             jamm = "No, it just grows that way."
         },
         ceroba = "Not the best kind of berry I had...",
+        len = "(It's literally made of gold???)",
     }
 end
 

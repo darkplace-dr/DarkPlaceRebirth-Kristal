@@ -26,6 +26,9 @@ function item:init()
 
     self.reactions = {
         jamm = "The taste is deceptive...",
+        calypso = "It be a good taste...",
+        ceroba = "Everything about it is weird.",
+        len = "Tasty!",
     }
 end
 

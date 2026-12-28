@@ -26,7 +26,7 @@ function actor:init()
     self.talk_sprites = {}
 
     self.animations = {
-        ["idle"] = {"idle", 0.25, true},
+        ["idle"] = {"idle", 1/3, true},
         ["powerup"] = {"powerup", 1/15, true},
         ["hit"] = {"hit", 1/15, false},
     }

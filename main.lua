@@ -10,8 +10,16 @@ require("src.engine.vendcust")
 
 DiscordRPC = require("src.lib.discordrpc")
 
----@diagnostic disable-next-line: lowercase-global
-https = require("src.lib.https")
+local major, _, _, _ = love.getVersion()
+
+if major >= 12 then
+    ---@diagnostic disable-next-line: lowercase-global
+    https = require("https")
+    HTTPS_AVAILABLE = true
+else
+    ---@diagnostic disable-next-line: lowercase-global, different-requires
+    https = require("src.lib.https")
+end
 
 ---@diagnostic disable-next-line: lowercase-global
 utf8 = require("utf8")
@@ -29,6 +37,20 @@ NativeFS = require("src.lib.nativefs")
 Class = require("src.utils.class")
 require("src.utils.graphics")
 
+LoggingOutputListener = require("src.utils.logging.loggingoutputlistener")
+ConsoleOutputListener = require("src.utils.logging.consoleoutputlistener")
+StandardOutputListener = require("src.utils.logging.standardoutputlistener")
+
+EscapeSequences = require("src.utils.logging.escapesequences")
+ConsoleFormatting = require("src.utils.logging.consoleformatting")
+ConsoleFormats = require("src.utils.logging.consoleformats")
+FormatStringPart = require("src.utils.logging.formatstringpart")
+FormatString = require("src.utils.logging.formatstring")
+Logger = require("src.utils.logging.logger")
+Logging = require("src.utils.logging.logging")
+
+Debug = require("src.utils.debug")
+
 ColorUtils = require("src.utils.colorutils")
 MathUtils = require("src.utils.mathutils")
 StringUtils = require("src.utils.stringutils")
@@ -36,11 +58,13 @@ TableUtils = require("src.utils.tableutils")
 ClassUtils = require("src.utils.classutils")
 TiledUtils = require("src.utils.tiledutils")
 FileSystemUtils = require("src.utils.filesystemutils")
+CollisionUtils = require("src.utils.collisionutils")
+ShapeUtils = require("src.utils.shapeutils")
 HookSystem = require("src.utils.hooksystem")
 Utils = require("src.utils.utils")
 
 GitFinder = require("src.utils.gitfinder")
-CollisionUtil = require("src.utils.collision")
+CollisionUtil = require("src.utils.collision") -- TODO: Rename ??????? Why did i do this
 Draw = require("src.utils.draw")
 GeneralUtils = require("src.utils.utils_general")
 
@@ -91,6 +115,7 @@ MainMenuTitle = require("src.engine.menu.mainmenutitle")
 MainMenuSubtitle = require("src.engine.menu.mainmenusubtitle")
 MainMenuOptions = require("src.engine.menu.mainmenuoptions")
 MainMenuCredits = require("src.engine.menu.mainmenucredits")
+MainMenuAbout = require("src.engine.menu.mainmenuabout")
 MainMenuModList = require("src.engine.menu.mainmenumodlist")
 MainMenuModCreate = require("src.engine.menu.mainmenumodcreate")
 MainMenuModConfig = require("src.engine.menu.mainmenumodconfig")
@@ -135,6 +160,8 @@ GradientFX = require("src.engine.drawfx.gradientfx")
 ScissorFX = require("src.engine.drawfx.scissorfx")
 PaletteFX = require("src.engine.drawfx.palettefx")
 
+CollisionRegistry = require("src.engine.colliders.collisionregistry")
+KristalCollisions = require("src.engine.colliders.kristalcollisions")
 Collider = require("src.engine.colliders.collider")
 ColliderGroup = require("src.engine.colliders.collidergroup")
 Hitbox = require("src.engine.colliders.hitbox")
@@ -188,10 +215,19 @@ Tileset = require("src.engine.game.world.tileset")
 TileLayer = require("src.engine.game.world.tilelayer")
 Character = require("src.engine.game.world.character")
 Follower = require("src.engine.game.world.follower")
+
 Player = require("src.engine.game.world.player")
+PlayerClimbState = require("src.engine.game.world.playerclimbstate")
+PlayerSlideBaseState = require("src.engine.game.world.playerslidebasestate")
+PlayerSlideState = require("src.engine.game.world.playerslidestate")
+PlayerSlideLockState = require("src.engine.game.world.playerslidelockstate")
+PlayerSlideFreeState = require("src.engine.game.world.playerslidefreestate")
+
 OverworldSoul = require("src.engine.game.world.overworldsoul")
 WorldBullet = require("src.engine.game.world.worldbullet")
 ChaserEnemy = require("src.engine.game.world.chaserenemy")
+ClimbEnemy = require("src.engine.game.world.climbenemy")
+
 Nametag = require("src.engine.game.world.nametag")
 InputMenu = require("src.engine.game.world.inputmenu")
 
@@ -232,6 +268,11 @@ PunchOutBaseball = require("src.engine.game.minigames.punchout.punchoutbaseball"
 RareCats = require("src.engine.game.minigames.rarecats.rarecats")
 RareCatsEntity = require("src.engine.game.minigames.rarecats.rarecatsentity")
 
+RhythmGame = require("src.engine.game.minigames.rhythmgame.rhythmgame")
+RhythmGameChart = require("src.engine.game.minigames.rhythmgame.rhythmgamechart")
+RhythmGameSong = require("src.engine.game.minigames.rhythmgame.rhythmgamesong")
+RhythmGamePerformer = require("src.engine.game.minigames.rhythmgame.rhythmgameperformer")
+
 SaveMenu = require("src.engine.game.world.ui.savemenu")
 SimpleSaveMenu = require("src.engine.game.world.ui.simplesavemenu")
 LightSaveMenu = require("src.engine.game.world.ui.lightsavemenu")
@@ -244,7 +285,6 @@ DarkMenu = require("src.engine.game.world.ui.dark.darkmenu")
 DarkItemMenu = require("src.engine.game.world.ui.dark.darkitemmenu")
 DarkEquipMenu = require("src.engine.game.world.ui.dark.darkequipmenu")
 DarkPowerMenu = require("src.engine.game.world.ui.dark.darkpowermenu")
-DarkConfigMenu = require("src.engine.game.world.ui.dark.darkconfigmenu")
 DarkAPMMenu = require("src.engine.game.world.ui.dark.darkapmmenu")
 DarkMenuPartySelect = require("src.engine.game.world.ui.dark.darkmenupartyselect")
 DarkStorageMenu = require("src.engine.game.world.ui.dark.darkstoragemenu")
@@ -252,12 +292,29 @@ DarkBadgeMenu = require("src.engine.game.world.ui.dark.darkbadgemenu")
 DarkCharacterMenu = require("src.engine.game.world.ui.dark.darkcharactermenu")
 DarkPartyMenu = require("src.engine.game.world.ui.dark.darkpartymenu")
 
+-- Config menu
+
+-- States
+DarkConfigVolumeState = require("src.engine.game.world.ui.dark.config.darkconfigvolumestate")
+DarkConfigBorderState = require("src.engine.game.world.ui.dark.config.darkconfigborderstate")
+DarkConfigRebindState = require("src.engine.game.world.ui.dark.config.darkconfigrebindstate")
+
+-- Options
+DarkConfigOption = require("src.engine.game.world.ui.dark.config.options.darkconfigoption")
+DarkConfigBooleanOption = require("src.engine.game.world.ui.dark.config.options.darkconfigbooleanoption")
+DarkConfigVolumeOption = require("src.engine.game.world.ui.dark.config.options.darkconfigvolumeoption")
+DarkConfigBorderOption = require("src.engine.game.world.ui.dark.config.options.darkconfigborderoption")
+
+DarkConfigMenu = require("src.engine.game.world.ui.dark.darkconfigmenu")
+
 LightMenu = require("src.engine.game.world.ui.light.lightmenu")
 LightItemMenu = require("src.engine.game.world.ui.light.lightitemmenu")
 LightStatMenu = require("src.engine.game.world.ui.light.lightstatmenu")
 LightCellMenu = require("src.engine.game.world.ui.light.lightcellmenu")
 
 EventRegistry = require("src.engine.game.world.eventregistry")
+
+-- Events
 
 Event = require("src.engine.game.world.event")
 Script = require("src.engine.game.world.events.script")
@@ -287,6 +344,14 @@ FountainFloor = require("src.engine.game.world.events.fountainfloor")
 QuicksaveEvent = require("src.engine.game.world.events.quicksave")
 MirrorArea = require("src.engine.game.world.events.mirror")
 SuperStar = require("src.engine.game.world.events.superstar")
+ClimbEntry = require("src.engine.game.world.events.climbing.climbentry")
+ClimbExit = require("src.engine.game.world.events.climbing.climbexit")
+ClimbLanding = require("src.engine.game.world.events.climbing.climblanding")
+ClimbArea = require("src.engine.game.world.events.climbing.climbarea")
+ClimbUnsafe = require("src.engine.game.world.events.climbing.climbunsafe")
+FallingClimbArea = require("src.engine.game.world.events.climbing.fallingclimbarea")
+ClimbMover = require("src.engine.game.world.events.climbing.climbmover")
+CoinBowl = require("src.engine.game.world.events.climbing.coinbowl")
 
 ToggleController = require("src.engine.game.world.events.controllers.togglecontroller")
 FountainShadowController = require("src.engine.game.world.events.controllers.fountainshadowcontroller")
@@ -305,7 +370,6 @@ GrazeSprite = require("src.engine.game.battle.grazesprite")
 ArenaSprite = require("src.engine.game.battle.arenasprite")
 ArenaMask = require("src.engine.game.battle.arenamask")
 SnowGraveSpell = require("src.engine.game.battle.snowgravespell")
-XSlashSpell = require("src.engine.game.battle.xslashspell")
 Quicktime = require("src.engine.game.battle.quicktime")
 Slapper = require("src.engine.game.battle.slapper")
 Combo = require("src.engine.game.battle.combo")
@@ -319,7 +383,15 @@ BattleDarkener = require("src.engine.game.battle.ui.battledarkener")
 BattleUI = require("src.engine.game.battle.ui.battleui")
 ActionBox = require("src.engine.game.battle.ui.actionbox")
 ActionBoxDisplay = require("src.engine.game.battle.ui.actionboxdisplay")
+
 ActionButton = require("src.engine.game.battle.ui.actionbutton")
+FightButton = require("src.engine.game.battle.ui.buttons.fightbutton")
+ActButton = require("src.engine.game.battle.ui.buttons.actbutton")
+MagicButton = require("src.engine.game.battle.ui.buttons.magicbutton")
+ItemButton = require("src.engine.game.battle.ui.buttons.itembutton")
+DefendButton = require("src.engine.game.battle.ui.buttons.defendbutton")
+SpareButton = require("src.engine.game.battle.ui.buttons.sparebutton")
+
 AttackBox = require("src.engine.game.battle.ui.attackbox")
 AttackBar = require("src.engine.game.battle.ui.attackbar")
 TensionBar = require("src.engine.game.battle.ui.tensionbar")
@@ -327,17 +399,21 @@ TensionBarGlow = require("src.engine.game.battle.ui.tensionbarglow")
 SpeechBubble = require("src.engine.game.battle.ui.speechbubble")
 
 FlashFade = require("src.engine.game.effects.flashfade")
+SpriteCutHalf = require("src.engine.game.effects.spritecuthalf")
 DamageNumber = require("src.engine.game.effects.damagenumber")
 RecruitMessage = require("src.engine.game.effects.recruitmessage")
 HeartBurst = require("src.engine.game.effects.heartburst")
 HealSparkle = require("src.engine.game.effects.healsparkle")
 SpareSparkle = require("src.engine.game.effects.sparesparkle")
 SpareZ = require("src.engine.game.effects.sparez")
+CherubFeather = require("src.engine.game.effects.cherubfeather")
+ReviveSongEffect = require("src.engine.game.effects.revivesongeffect")
 SleepMistEffect = require("src.engine.game.effects.sleepmisteffect")
 SnowglobeEffect = require("src.engine.game.effects.snowglobeeffect")
 IceSpellEffect = require("src.engine.game.effects.icespelleffect")
 IceSpellBurst = require("src.engine.game.effects.icespellburst")
 SnowGraveSnowflake = require("src.engine.game.effects.snowgravesnowflake")
+ScythemareEffect = require("src.engine.game.effects.scythemareeffect")
 FatalEffect = require("src.engine.game.effects.fataleffect")
 RudeBusterBeam = require("src.engine.game.effects.rudebusterbeam")
 RudeBusterBurst = require("src.engine.game.effects.rudebusterburst")
@@ -349,8 +425,9 @@ IceBurst = require("src.engine.game.effects.iceburst")
 MirrorEffect = require("src.engine.game.effects.mirroreffect")
 MultiFlareFireball = require("src.engine.game.effects.multiflarefireball")
 PaciBusterBeam = require("src.engine.game.effects.pacibusterbeam")
-SoulExpandEffect = require("src.engine.game.effects.soulexpandeffect")
+HeartEffectShard = require("src.engine.game.effects.hearteffectshard")
 CerobaDiamondBuff = require("src.engine.game.effects.cerobadiamondbuff")
+FlowerBarrageBullet = require("src.engine.game.effects.flowerbarragebullet")
 
 ChaosEmerald = require("src.engine.game.effects.chaosemerald")
 
@@ -417,9 +494,6 @@ FitSizing = require("src.engine.ui.sizing.fit")
 FillSizing = require("src.engine.ui.sizing.fill")
 
 Hotswapper = require("src.hotswapper")
-
--- Register required in the hotswapper
-Hotswapper.updateFiles("required")
 
 function love.run()
     if not love.timer then
@@ -538,8 +612,8 @@ function love.run()
             end
         else
             local err_msg_expose
-            local success, result = xpcall(mainLoop, 
-                function(err_msg) 
+            local success, result = xpcall(mainLoop,
+                function(err_msg)
                     --has a chance of failing due to a stack overflow. try and catch that, but this *also* might cause a stack overflow
                     local ok, msg = pcall(Kristal.errorHandler, err_msg, 4)
                     if(ok) then
@@ -556,7 +630,7 @@ function love.run()
                 error_result = result
             else
                 --this should only happen when there's an internal error with the errorhandler or the callstack overflows
-                --the LUA_ERRERR state is set internally by the lua engine for both of these cases 
+                --the LUA_ERRERR state is set internally by the lua engine for both of these cases
                 --see https://www.lua.org/source/5.4/ldo.c.html
                 error_result = Kristal.errorHandler({ critical = result, msg = err_msg_expose })
             end

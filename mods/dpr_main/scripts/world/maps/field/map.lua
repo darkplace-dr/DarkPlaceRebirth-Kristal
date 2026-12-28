@@ -13,7 +13,7 @@ function field:onEnter()
 	-- I wish I could do more for her, but all I can really do is be there for her, I just hope one day that everything will go well for her. \
 	-- For anyone else reading this, feel free to leave your own messages wishing her well. \
 	-- I love you, Lizzie. \
-    --      - BrendaK7200
+    --      - NorthernlightBella
 	---@type string[]
 	self.hopes_and_dreams = {
 		"Racckoon, I hope you end up okay.", -- This deserves to show up twice as often.
@@ -33,7 +33,6 @@ function field:onEnter()
 		"I hope my brother stays safe.",
 		"I hope all of the fighting can end.",
 		"I pray for everyone who has passed on.",
-		"I hope VexSaber will be okay.",
 		"I hope this world grows until it ends.\nI want too see how far we've gone.",
 		"I pray for a good night's rest.",
 		"I dream about this magical world.",

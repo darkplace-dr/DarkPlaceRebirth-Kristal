@@ -30,11 +30,11 @@ function MainMenuModCreate:init(menu)
     self.options = {
         name = { "" },
         id = { "" },
-        chapter = 4
+        chapter = 5
     }
     self.selected_option = 1
 
-    self.chapter_options = { 1, 2, 3, 4 }
+    self.chapter_options = { 1, 2, 3, 4, 5 }
     self.id_adjusted = false
 
     self.input_pos_x = 0
@@ -65,7 +65,7 @@ function MainMenuModCreate:onEnter(old_state)
     self.options = {
         name = { "" },
         id = { "" },
-        chapter = 4
+        chapter = 5
     }
     self.selected_option = 1
 
@@ -244,10 +244,10 @@ function MainMenuModCreate:onStateChange(old_state, state)
     if state == "MENU" then
         self.menu.heart_target_x = 45
     elseif state == "NAME" then
-        self.menu.heart_target_x = 45 + 167
+        self.menu.heart_target_x = 45 + 240
         self:openInput("name")
     elseif state == "ID" then
-        self.menu.heart_target_x = 45 + 167
+        self.menu.heart_target_x = 45 + 240
         self:openInput("id", function(letter)
             local disallowed = { "/", "\\", "*", ".", "?", ":", "\"", "<", ">", "|" }
             if TableUtils.contains(disallowed, letter) then
@@ -257,7 +257,7 @@ function MainMenuModCreate:onStateChange(old_state, state)
             return letter:lower()
         end)
     elseif state == "CHAPTER" then
-        self.menu.heart_target_x = 45 + 167 + 64
+        self.menu.heart_target_x = 45 + 231
     end
 end
 

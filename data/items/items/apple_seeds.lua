@@ -55,8 +55,10 @@ function item:init()
 		dess= "yummy cyanide",
         brenda = "Why did I eat that?",
 		jamm = "I could've used those for my sling...",
+        calypso = "They be terrible...",
 		noel = "Why not?",
         ceroba = "*aggressive coughing*",
+        len = "..."
     }
 end
 
@@ -66,12 +68,12 @@ function item:onWorldUse(target)
         health_dec = 15
     elseif target.id == "ralsei" then
         health_dec = 30
-    elseif target.id == "YOU" then
-        health_dec = 50
 	elseif target.id == "dess" and not Game:getFlag("realDess") then
         health_dec = -10
-    elseif target.id == "jamm" then
+    elseif target.id == "jamm" or target.id == "calypso" then
         health_dec = 40
+    elseif target.id == "len" then
+        health_dec = 0
     end
     target.health = math.max(1, target.health - health_dec)
     Assets.playSound("hurt")
@@ -93,6 +95,9 @@ function item:onBattleUse(user, target)
         end
         local char_health = target.chara:getHealth()
         if char_health > 1 then
+            if target.id == "len" then
+                char_health = char_health + 1
+            end
             target.chara:setHealth(char_health - 1)
             poison_left = poison_left - 1
         else

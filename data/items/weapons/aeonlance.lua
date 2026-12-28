@@ -43,7 +43,8 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         kris = true,
-        hero = true
+        hero = true,
+        len = true,
     }
 
     -- Character reactions
@@ -55,11 +56,14 @@ function item:init()
 		jamm = {
             jamm = "I never was a swords guy.",
             brenda = "Uhh... lances aren't swords?",
+            calypso = "Learn yer weapons, Lu...",
         },
+        calypso = "Yer crazy...",
 	    kris = {
         },
         ceroba = "Looks like something ancient...",
         noel = "Surely you joust?",
+        len = "This has such a huge tactical adventage.",
     }
 end
 

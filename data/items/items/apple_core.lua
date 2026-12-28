@@ -27,11 +27,11 @@ function item:init()
         susie = 10,
         ralsei = 5,
         noelle = 5,
-        YOU = 10,
         dess = 15,
         brenda = 5,
 		jamm = 0,
         noel = 128,
+        len = 1,
     }
 
     -- Default shop price (sell price is halved)
@@ -65,9 +65,11 @@ function item:init()
 		dess = "yeah this is still good",
         brenda = "...Ew.",
 		jamm = "Yeah... No way am I eating that...",
+        calypso = "It be a terrible part...",
         ["jamm+marcy"] = "...But we don't eat this part, Marcy.",
 		noel = "Don't waste food.",
         ceroba = "God, the taste is awful...",
+        len = "(Brings back memories...)",
     }
 end
 

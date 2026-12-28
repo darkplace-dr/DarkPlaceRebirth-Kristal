@@ -51,8 +51,10 @@ function item:init()
         dess = "merry crimmins",
         jamm = "I think Marcy would like this...",
         ["jamm+marcy"] = "Here, Marcy, let me... Oh, you got it?",
+        calypso = "Huh... Neat.",
         noel = "Guess I'm a tree now.",
         ceroba = "The light is almost hypnotising...",
+        len = "This light is hurting my eyes...",
     }
 end
 

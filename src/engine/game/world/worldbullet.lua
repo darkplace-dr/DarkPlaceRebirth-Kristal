@@ -1,5 +1,7 @@
---- The class that all World bullets in Kristal originate from. \
---- Generic bullets can be spawned into the world with `Game.world:spawnBullet(texture, x, y)` \
+--- The class that all World bullets in Kristal originate from.
+---
+--- Generic bullets can be spawned into the world with `Game.world:spawnBullet(texture, x, y)`
+---
 --- Files in `scripts/world/bullets` will also be loaded as world bullets and should Extend this class.
 --- Extension bullets can be spawned into the world with `Game.world:spawnBullet(id, ...)` - their `id` defaults to their filepath, starting from `scripts/world/bullets`. Additional arguments `...` are passed into the bullet type's init function.
 ---
@@ -10,7 +12,7 @@
 ---@field collider          Collider?
 ---
 ---@field damage            number
----@field inv_timer         number
+---@field inv_frames        number
 ---@field destroy_on_hit    boolean
 ---
 ---@field battle_fade       boolean
@@ -40,8 +42,8 @@ function WorldBullet:init(x, y, texture)
 
     -- Damage given to the player when hit by this bullet (Defaults to `10`)
     self.damage = 10
-    -- Invulnerability timer to apply to the player when hit by this bullet (Defaults to 4/3 seconds)
-    self.inv_timer = (4/3)
+    -- Invulnerability frames to apply to the player when hit by this bullet
+    self.inv_frames = Game:getDefaultInvulnFrames()
     -- Whether this bullet gets removed on collision with the player (Defaults to `false`)
     self.destroy_on_hit = false
 
@@ -66,24 +68,64 @@ function WorldBullet:getDamage()
     return self.damage
 end
 
+--- Get the invulnerability frames that will be applied to the soul upon this bullet hitting it.
+---@return number frames # The length of invulnerability frames from this bullet.
+function WorldBullet:getInvulnFrames()
+    -- DEPRECATED in 0.11.0
+    ---@diagnostic disable-next-line: undefined-field
+    local deprecated_time = self.inv_timer
 
---- *(Override)* Called when the bullet hits the player's soul without invulnerability frames. \
+    if deprecated_time ~= nil then
+        Logging.warnNotify("Deprecated use of \"inv_time\". Use \"inv_frames\" instead.")
+        return deprecated_time * 30
+    end
+
+    return self.inv_frames
+end
+
+--- *(Override)* Called when the bullet hits the player's soul without invulnerability frames.
+---
 --- Not calling `super.onDamage()` here will stop the normal damage logic from occurring.
 ---@param soul OverworldSoul
 function WorldBullet:onDamage(soul)
-    if self:getDamage() > 0 then
-        self.world:hurtParty(self.damage)
+    local damage = self:getDamage()
+    if damage > 0 then
+        self.world:hurtParty(damage)
 
-        soul.inv_timer = self.inv_timer
+        local inv_frames = self:getInvulnFrames()
+
+        -- TODO: Option to disable Invuln Bonus accuracy?
+        -- Equipment invulnerability bonuses are only applied for single-target damage as of Chapter 5
+
+        -- inv_frames = Game:applyInvulnBonuses(inv_frames)
+
+        Game:setInvulnFrames(inv_frames)
+
+        soul:onDamage(self, damage)
     end
 end
 
 --- *(Override)* Called when the bullet collides with the player's soul, before invulnerability checks.
 ---@param soul OverworldSoul
 function WorldBullet:onCollide(soul)
-    if not self.world:inBattle() then return end
+    if not self.world:shouldBulletsHurt() then
+        return
+    end
 
-    if soul.inv_timer == 0 then
+    -- TODO: Please dont mix the "collides with Player" and "collides with OverworldSoul" function
+    -- Temporarily avoids a bug old behaviour didn't have because it checked a field that was only set on the OverworldSoul
+    if not (isClass(soul) and soul:includes(OverworldSoul)) then
+        return
+    end
+
+    local invulnerable = Game:hasInvulnerability()
+
+    -- Accuracy: Climbing invulnerability check assumes `0` is vulnerable (normally `-1` is vulnerable)
+    if Game.world.player ~= nil and Game.world.player:isClimbing() then
+        invulnerable = Game.inv_frames > 0
+    end
+
+    if not invulnerable then
         self:onDamage(soul)
     end
 
@@ -92,7 +134,7 @@ function WorldBullet:onCollide(soul)
     end
 end
 
----@param texture?      string|love.Image   The new texture or path to the texture to set on the sprite (Removes the bullet's sprite if undefined) 
+---@param texture?      string|love.Image   The new texture or path to the texture to set on the sprite (Removes the bullet's sprite if undefined)
 ---@param speed?        number              The time between frames of the sprite, in seconds (Defaults to 1/30th second)
 ---@param loop?         boolean             Whether the sprite should continuously loop. (Defaults to `true`)
 ---@param on_finished?  fun(Sprite)         A function that is called when the animation finishes.

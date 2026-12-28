@@ -1,7 +1,7 @@
 return {
   version = "1.11",
   luaversion = "5.1",
-  tiledversion = "1.12.1",
+  tiledversion = "1.12.2",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 7,
-  nextobjectid = 26,
+  nextobjectid = 29,
   properties = {
     ["music"] = "mainhub"
   },
@@ -54,7 +54,7 @@ return {
         53, 53, 53, 56, 53, 53, 54, 156, 43, 23, 24, 24, 24, 24, 25, 43, 154, 52, 53, 53, 55, 53, 53, 53,
         55, 53, 53, 53, 53, 53, 73, 43, 6, 9, 24, 24, 24, 24, 10, 8, 43, 52, 39, 53, 53, 53, 56, 53,
         53, 53, 39, 53, 53, 55, 54, 6, 9, 24, 24, 24, 24, 24, 24, 10, 8, 72, 53, 53, 53, 53, 53, 55,
-        70, 70, 70, 70, 70, 70, 71, 23, 24, 24, 24, 24, 24, 24, 24, 24, 25, 69, 70, 70, 70, 70, 70, 70,
+        70, 70, 70, 70, 70, 70, 71, 23, 24, 24, 24, 24, 24, 24, 24, 24, 25, 69, 87, 70, 70, 70, 70, 70,
         7, 7, 7, 7, 7, 7, 7, 9, 24, 24, 24, 24, 24, 24, 24, 24, 10, 7, 7, 7, 7, 7, 7, 7,
         24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24, 24,
         41, 41, 41, 41, 41, 41, 41, 26, 24, 24, 24, 24, 24, 24, 24, 24, 27, 41, 41, 41, 41, 41, 41, 41,
@@ -357,54 +357,6 @@ return {
           }
         },
         {
-          id = 19,
-          name = "dogconegroup",
-          type = "",
-          shape = "rectangle",
-          x = 0,
-          y = 600,
-          width = 40,
-          height = 40,
-          rotation = 0,
-          opacity = 1,
-          visible = true,
-          properties = {
-            ["default_state"] = true
-          }
-        },
-        {
-          id = 20,
-          name = "dogconegroup",
-          type = "",
-          shape = "rectangle",
-          x = 0,
-          y = 640,
-          width = 40,
-          height = 40,
-          rotation = 0,
-          opacity = 1,
-          visible = true,
-          properties = {
-            ["default_state"] = true
-          }
-        },
-        {
-          id = 21,
-          name = "dogconegroup",
-          type = "",
-          shape = "rectangle",
-          x = 0,
-          y = 560,
-          width = 40,
-          height = 40,
-          rotation = 0,
-          opacity = 1,
-          visible = true,
-          properties = {
-            ["default_state"] = true
-          }
-        },
-        {
           id = 23,
           name = "transition",
           type = "",
@@ -435,6 +387,23 @@ return {
           visible = true,
           properties = {
             ["cutscene"] = "floor2.deathlordsign"
+          }
+        },
+        {
+          id = 28,
+          name = "transition",
+          type = "",
+          shape = "rectangle",
+          x = -40,
+          y = 560,
+          width = 40,
+          height = 120,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["map"] = "floor2/jam/main",
+            ["marker"] = "entry_main_2"
           }
         }
       }

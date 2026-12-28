@@ -19,6 +19,8 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "Raises TP to full in battle."
+	-- Fusion description
+	self.fusion_description = "Heal 100% TP"
 
     -- Amount of TP this item gives (TensionItem variable)
     self.tp_amount = 100
@@ -47,7 +49,16 @@ function item:init()
     self.can_equip = {}
 
     -- Character reactions
-    self.reactions = {}
+    self.reactions = {
+        len = "..."
+    }
+end
+
+function item:getDescription()
+    if Game:getFlag("tension_storage", false) then
+        return "Raises TP to full."
+    end
+    return self.description
 end
 
 return item

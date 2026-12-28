@@ -17,7 +17,7 @@ local cliffside = {
     intro = function (cutscene, event)
         Kristal.hideBorder(0)
         cutscene:wait(function ()
-            if Game.world.map.id == [[grey_cliffside/cliffside_start]] then -- why is this using brackets instead of quotation marks lol. - J.A.R.U. -- Spamton G. Spamton / That's my fucking name / I am secret boss / in Deltarune game - BrendaK7200
+            if Game.world.map.id == [[grey_cliffside/cliffside_start]] then -- why is this using brackets instead of quotation marks lol. - J.A.R.U. -- Spamton G. Spamton / That's my fucking name / I am secret boss / in Deltarune game - NorthernlightBella
                 return true
             else
                 return false
@@ -219,6 +219,7 @@ local cliffside = {
 
             for e,a in ipairs(Game.party) do
                 Game.world:getCharacter(a.actor.id):setActor(a.lw_actor.id)
+                Game.world:getCharacter(a.actor.id):setAnimation("jump_ball")
             end
 
             Game.light = true
@@ -230,6 +231,7 @@ local cliffside = {
 
             for e,a in ipairs(Game.party) do
                 Game.world:getCharacter(a.lw_actor.id):setActor(a.actor.id)
+                Game.world:getCharacter(a.actor.id):setAnimation("jump_ball")
             end
 
             Game.light = false
@@ -331,7 +333,7 @@ local cliffside = {
             cutscene:wait(time)
             time = time - plir
         end
-        Game.world.player.slide_sound:stop()
+        Game.world.player.slide_state.slide_sound:stop()
 
         Game.world.player:setState("WALK")
         Assets.playSound("jump", 1, 0.5)
@@ -454,7 +456,11 @@ local cliffside = {
 
         local gus = cutscene:getCharacter("gus")
 
+        Assets.playSound("noise")
+        Assets.playSound("wing")
         gus:setAnimation("idle")
+        gus:shake(4)
+
         cutscene:textTagged("* HEEEEY THERE,[wait:5] LIL' BUDDY!", nil, gus, { nametag = "???" })
         cutscene:textTagged("* NAME'S GUS.\n[wait:5]* [color:yellow]fun[color:reset] GUS!", nil, gus)
         cutscene:textTagged("* AND I'M 'ERE TO TELL YA 'BOUT HOW MUCH [color:yellow]fun[color:reset] YOU'LL HAVE ON THIS 'ERE ADVENTURE!", nil, gus)
@@ -463,6 +469,7 @@ local cliffside = {
         local FUN = Game:getFlag("FUN")
         local prime = isPrime(FUN)
         cutscene:textTagged("* THE AMOUNT OF [color:yellow]fun[color:reset] YOU'LL HAVE WILL BE [color:yellow]"..FUN.."%[color:reset]!", nil, gus)
+        
         if FUN >= 0 and FUN <= 20 then
             gus:setSprite("asleep")
             cutscene:textTagged("* OOF... [wait:5]\n* PRETTY LOW PERCENTAGE THERE.", nil, gus)
@@ -475,7 +482,7 @@ local cliffside = {
             end
         elseif prime and not FUN == 67 then
             -- Note the fact that nothing tells you that you got this. Isn't that such great game design?
-            cutscene:textTagged("* HEEEY, S'POSE THAT MEANS IT'S PRIME TIME TO HAVE SUM [color:yellow]fun[color:reset], HUH?", nul, gus)
+            cutscene:textTagged("* HEEEY, S'POSE THAT MEANS IT'S PRIME TIME TO HAVE SUM [color:yellow]fun[color:reset], HUH?", nil, gus)
             Game.inventory:addItem("the_mushroom_hat_that_increases_the_rate_at_which_you_gain_nightmares")
         elseif FUN >= 21 and FUN <= 40 then
             cutscene:textTagged("* AH!\n * PRETTY DECENT PERCENTAGE!", nil, gus)
@@ -502,11 +509,12 @@ local cliffside = {
                 cutscene:text("[voice:none]* And when it does... you'll see what follows.")
                 cutscene:text("[voice:none]* Consider this as a threat, cruel chance.")
 
-                Game.party[1].stats.health = 67
-                Game.party[1].health = 67
-                Game.party[1].stats.max_health = 67
+                Assets.playSound("power", 0.8, 0.45)
+                Assets.playSound("power", 0.8, 0.8)
+                Game.party[1]:increaseStat("health", 67 - Game.party[1]:getStat("health"))
+                Game.party[1]:setHealth(67)
                 darkness:remove()
-                Game.world.timer:tween(2.5, Game.world.music, {pitch = 1})
+                Game.world.music:setPitch(1)
             else
                 cutscene:textTagged("* GOOOLLLY!![wait:5]\n* THAT'S A LOTTA [color:yellow]fun[color:reset]!", nil, gus)
                 if FUN >= 60 and FUN <= 69 then
@@ -565,6 +573,7 @@ local cliffside = {
             cutscene:textTagged("* AFTER ALL,[wait:5] THIS WORLD IS FULL INFINITE POSIBILITIES!!", nil, gus)
         end
 
+        -- These lines don't play if
         if FUN ~= 67 then
             cutscene:textTagged("* WELP !\n* THAT'LL BE ALL FROM YER OL' PAL GUS 'ERE!", nil, gus)
             cutscene:textTagged("* CHECK BACK FOR HOW MUCH [color:yellow]fun[color:reset] YOU'LL HAVE THE NEXT TIME!!", nil, gus)
@@ -588,467 +597,434 @@ local cliffside = {
         cutscene:text("* (Someone seems to be trapped inside it.)")
         cutscene:text("* (Would you like to free them?)")
 
-        local choicer = cutscene:choicer({"Yes", "No"})
-        local crystal
-        if Game.world.map.id == "grey_cliffside/dead_room1" then
-            crystal = Game.world:getEvent(49)
-        elseif Game.world.map.id == "seal_room/seal_room_2" then
-            crystal = Game.world:getEvent(50)
-        end
+        local crystal = Game.world:getEvent("neocrystal")
 
-        if choicer == 1 then
+        if cutscene:choicer({"Yes", "No"}) == 1 then
+            local leader_initlayer = Game.world.player:getLayer()
+
             if Game.world.player.facing == "up" then
-		        cutscene:wait(cutscene:walkTo(Game.world.player, 300, 260, 1))
-		        Game.world.player:setFacing("up")
-		        Game.world.music:pause()
-                cutscene:wait(1)
-
-		        local white_glows = Game.world.map.white_glows
-		        if white_glows then
-                    Game.world.timer:tween(5, white_glows, {alpha = 0})
-                end
-
-                for i,v in ipairs(Game.world.map.tile_layers) do
-                    Game.world.timer:tween(5, Game.world.map.tile_layers[i], {alpha = 0})
-                end
-
-                local leader = Game.world.player
-                local soul = Game.world:spawnObject(UsefountainSoul(leader.x, leader.y - leader.height + 10), "ui")
-                soul.color = Game:getPartyMember(Game.party[1].id).soul_color or {1,0,0}
-                cutscene:playSound("great_shine")
-
-                cutscene:wait(3)
-				cutscene:detachCamera()
-                Assets.playSound("kristal_intro", 1, 0.25)
-
-                Game.world.timer:tween(170/30, soul, {y = 160})
-                Game.world.timer:tween(5, crystal.trapped_party_member, {alpha = 0.70})
-                cutscene:wait(5)
-                local rev = Assets.playSound("revival")
-                soul:shine()
-
-                local flash_parts = {}
-                local flash_part_total = 12
-                local flash_part_grow_factor = 0.5
-                for i = 1, flash_part_total - 1 do
-                    -- width is 1px for better scaling
-                    local part = Rectangle((SCREEN_WIDTH / 2) - 20, 0, 1, SCREEN_HEIGHT)
-                    part:setOrigin(0.5, 0)
-                    part.layer = soul.layer - i
-                    part:setColor(1, 1, 1, -(i / flash_part_total))
-                    part.graphics.fade = flash_part_grow_factor / 16
-                    part.graphics.fade_to = math.huge
-                    part.scale_x = i*i * 2
-                    part.graphics.grow_x = flash_part_grow_factor*i * 2
-                    table.insert(flash_parts, part)
-                    Game.world:addChild(part)
-                end
-                cutscene:wait(2)
-		        rev:stop()
-		        if white_glows then
-		            white_glows.alpha = 1
-                end
-                for i,v in ipairs(Game.world.map.tile_layers) do
-                    Game.world.map.tile_layers[i].alpha = 1
-                end
-		        soul:remove()
-                for i,v in ipairs(flash_parts) do
-                    flash_parts[i]:remove()
-                end
-
-                local susie
-                if crystal.char == "susie" then
-                    susie = cutscene:spawnNPC("susie", Game.world.player.x, 180)
-                    susie:setSprite("shock_right")
-                else
-                    susie = cutscene:spawnNPC("suzy_lw", Game.world.player.x, 180)
-                end
-                crystal.broken = true
-                crystal.spawn_shards = true
-		        Assets.stopSound("kristal_intro")
-
-		        Assets.playSound("glassbreak", 0.4, 0.6)
-		        Assets.playSound("sparkle_glock", 0.5, 0.8)
-		        Assets.playSound("sparkle_glock", 0.5, 0.71)
-
-		        susie:shake()
-		        susie.alpha = 1
-		        cutscene:slideTo(susie, susie.x, 245, 0.5, "out-cubic")
-		        Game.world.player.x, Game.world.player.y = 300, 320
-		        cutscene:wait(0.3)
-		        susie:setSprite("fell")
-		        susie:shake()
-                Assets.playSound("bump")
-		        susie.sprite:removeFX()
-		        cutscene:wait(4)
-		        susie:shake()
-                Assets.playSound("bump")
-		        cutscene:wait(1)
-		        susie:shake()
-                Assets.playSound("bump")
-		        cutscene:wait(1)
-		        Assets.playSound("wing")
-
-                if susie.actor.name == "Suzy" then
-		            susie.x = Game.world.player.x
-		            susie:shake()
-		            susie:setFacing("up")
-		            susie:resetSprite()
-		            cutscene:wait(0.5)
-
-		            susie.x = Game.world.player.x
-		            susie:shake()
-		            susie:setFacing("down")
-		            susie:resetSprite()
-		            cutscene:wait(0.5)
-		            susie:alert()
-		            cutscene:wait(1)
-                    cutscene:text("* Is that you, [color:yellow]Mu[color:reset]-", nil, "suzy_lw", {auto = true})
-                    cutscene:text("* [shake:0.8]Nope.[wait:5] Nope.[wait:5]Nope.[wait:5]Nope.", "shocked", "hero")
-                    cutscene:text("* It's Hero.[wait:5][face:neutral_closed] My name is Hero.", "suspicious", "hero")
-
-                    --Game.world.music:play("demonic_little_grey_cliffs")
-                    cutscene:text("* This is all very much a placeholder text/cutscene. Please rewrite it if you want.")
-
-                    susie:convertToFollower()
-                    Game:addPartyMember("suzy")
-                    Game:unlockPartyMember("suzy")
-                    cutscene:attachCamera()
-                    cutscene:wait(cutscene:attachFollowers())
-                end
-                if susie.actor.name == "Susie" then
-                    susie.x = Game.world.player.x
-                    susie:shake()
-                    susie:setFacing("up")
-                    susie.actor.default = "walk_bangs_unhappy"
-                    susie:resetSprite()
-                    cutscene:wait(0.5)
-
-                    susie:setFacing("left")
-                    cutscene:wait(0.4)
-                    susie:setFacing("right")
-                    cutscene:wait(0.5)
-                    susie:setFacing("down")
-                    cutscene:wait(0.3)
-                    susie:setFacing("up")
-                    cutscene:wait(0.6)
-                    susie:alert()
-                    cutscene:wait(0.2)
-                    susie:setSprite("shock_behind")
-                    cutscene:wait(0.3)
-                    local susi_sound = Assets.playSound("whip_crack_only")
-                    susie:setSprite("turn_around")
-                    cutscene:wait(0.1)
-                    susi_sound:stop()
-                    susie:setSprite("shock_down")
-                    local sus_sound = Assets.playSound("sussurprise")
-
-                    cutscene:wait(cutscene:slideTo(susie, susie.x, susie.y - 20, 0.2, "out-cubic"))
-
-                    sus_sound:stop()
-                    susie:shake()
-                    Assets.playSound("impact")
-                    susie:setSprite("battle/hurt")
-                    cutscene:wait(0.5)
-
-                    susie:setSprite("battle/attackready_1")
-                    Assets.playSound("weaponpull_fast")
-                    cutscene:wait(cutscene:slideTo(susie, 130, 240, 0.5, "out-cubic"))
-                    local hero = Game.world:getCharacter("hero")
-                    hero:setFacing("left")
-
-                    cutscene:showNametag("???")
-                    cutscene:text("* Hey![wait:5] Back off-", "bangs/nervous_b", "susie", {auto = true})
-                    cutscene:text("* ...", "bangs/nervous_smile", "susie")
-                    cutscene:hideNametag()
-
-                    cutscene:showNametag("???")
-                    cutscene:text("* Oh,[wait:5] uh,[wait:5] sorry.", "bangs/nervous_smile", "susie")
-                    cutscene:text("* Thought you were something else.", "bangs/nervous", "susie")
-                    cutscene:hideNametag()
-                    cutscene:wait(1)
-                    Assets.playSound("equip")
-                    susie:setFacing("right")
-                    susie:resetSprite()
-                    cutscene:wait(1)
-
-                    cutscene:wait(cutscene:walkTo(susie, Game.world.player.x - 50, Game.world.player.y, 2, "right"))
-                    cutscene:text("[speed:0.3]* ...", "bangs/neutral", "susie")
-                    cutscene:showNametag("???")
-                    cutscene:text("* Who the hell are you anyway??", "bangs/annoyed", "susie")
-                    cutscene:showNametag("Hero")
-                    cutscene:text("* Uh,[wait:5] I'm Hero.", "neutral_closed", "hero")
-                    cutscene:text("* And you are?", "neutral_closed_b", "hero")
-                    cutscene:showNametag("???")
-                    cutscene:text("* Hero,[wait:5] huh?", "bangs/smile", "susie")
-                    cutscene:hideNametag()
-                    Assets.playSound("suslaugh")
-                    susie:setAnimation("laugh_right")
-                    cutscene:wait(1.5)
-                    susie:resetSprite()
-                    cutscene:showNametag("???")
-                    cutscene:text("* That is THE most cliche name I have ever heard.", "bangs/smile_c", "susie")
-                    cutscene:showNametag("Hero")
-                    cutscene:text("[speed:0.2]* ...", "really", "hero")
-                    cutscene:text("* ... and YOU[wait:2] are?", "really", "hero")
-                    susie:setFacing("up")
-                    cutscene:showNametag("???")
-                    cutscene:text("[speed:0.3]* ...", "bangs/down", "susie")
-                    cutscene:text("* You're the one who freed me from this crystal,[wait:5] right?", "bangs/neutral", "susie")
-                    cutscene:showNametag("Hero")
-                    cutscene:text("* Yyyyes?", "annoyed", "hero")
-                    cutscene:showNametag("???")
-                    cutscene:text("* Got it...", "bangs/neutral", "susie")
-                    cutscene:hideNametag()
-                    cutscene:wait(1.5)
-
-                    Assets.playSound("jump")
-                    susie:setFacing("right")
-                    cutscene:wait(0.1)
-                    susie:setFacing("down")
-                    cutscene:wait(0.1)
-                    susie:setFacing("left")
-                    cutscene:wait(0.1)
-                    susie:setFacing("up")
-                    cutscene:wait(0.1)
-                    susie:setFacing("right")
-                    cutscene:wait(0.1)
-                    susie:setFacing("down")
-                    cutscene:wait(0.1)
-                    susie:setFacing("left")
-                    cutscene:wait(0.1)
-                    susie:setFacing("up")
-                    cutscene:wait(0.1)
-                    susie:setFacing("right")
-                    cutscene:wait(0.1)
-                    Assets.playSound("impact")
-                    susie:setSprite("pose")
-                    cutscene:wait(0.5)
-
-                    local get_bus = Music("get_on_the_bus")
-                    --Game.world:spawnObject(MusicLogo(" Get on the Bus\n    Earthbound OST", 360, 220), WORLD_LAYERS["ui"]) --commenting this out cuz its a bit distracting.
-
-                    cutscene:showNametag("Susie")
-                    cutscene:text("* The name's Susie!", "closed_grin", "susie")
-                    susie.actor.default = "walk"
-                    susie:resetSprite()
-                    cutscene:text("* Hey,[wait:5] thanks for saving me.[wait:5] Dunno how long I was gonna be in there.", "smirk", "susie")
-                    cutscene:showNametag("Hero")
-                    cutscene:text("[speed:0.2]* ...", "really", "hero")
-                    susie:setSprite("shock_down")
-                    cutscene:showNametag("Susie")
-                    cutscene:text("* Uhhh,[wait:5] right.", "shock", "susie")
-                    susie:setAnimation("away_scratch")
-                    cutscene:text("* Sorry for calling your name cliched,[wait:5] I guess.", "shock_nervous", "susie")
-                    cutscene:showNametag("Hero")
-                    cutscene:text("* ...[wait:5] uh-huh.", "really", "hero")
-                    cutscene:text("* Anyways, how'd you wind up trapped in that crystal?", "neutral_closed_b", "hero")
-                    cutscene:text("* More importantly,[wait:5] how did you even end up here to begin with?", "neutral_closed", "hero")
-                    susie:resetSprite()
-                    get_bus:fade(0, 1)
-                    susie:setFacing("up")
-                    cutscene:showNametag("Susie")
-                    cutscene:text("* ...", "shy_down", "susie")
-                    cutscene:text("* I...[wait:5] don't really know...", "annoyed_down", "susie")
-                    cutscene:text("* Last thing I can remember was that I was chasing-", "neutral_side", "susie", {auto = true})
-                    cutscene:text("* ...!", "shock", "susie")
-
-                    Game.world.music:play("deltarune/creepydoor")
-                    Assets.playSound("wing")
-                    susie:shake()
-                    susie:setSprite("shock_down")
-                    cutscene:text("* Crap,[wait:5] right,[wait:5] The Knight!!", "surprise_frown", "susie")
-                    susie:setSprite("walk")
-                    susie:setFacing("up")
-                    cutscene:text("* They must've been the one who trapped me in this thing!", "angry_b", "susie")
-                    susie:setAnimation("look_down_arm_shake")
-                    cutscene:text("* Ugh,[wait:5] when I get my hands on that goddamn-", "angry_c", "susie")
-                    susie:setSprite("look_down_right_surprise")
-                    cutscene:showNametag("Hero")
-                    cutscene:text("* (ahem)", "neutral_opened", "hero")
-                    cutscene:hideNametag()
-                    susie:setSprite("walk_unhappy")
-                    susie:setFacing("right")
-
-                    cutscene:wait(1)
-                    cutscene:showNametag("Susie")
-                    cutscene:text("* Right,[wait:5] right...", "annoyed_down", "susie")
-                    cutscene:text("* Last I remember, I was chasing the Knight back at the Church.", "annoyed", "susie")
-                    cutscene:text("* They were trying to flee from me and my friends after it failed at...", "neutral_side", "susie")
-                    Assets.playSound("wing")
-                    susie:setAnimation("away_scratch")
-                    cutscene:text("* ...well,[wait:5] WHATEVER their plan was.", "sus_nervous", "susie")
-                    susie:setSprite("confused_right")
-                    cutscene:text("* What was it that Ralsei said?[wait:5] Something about a \"Titan\"?", "annoyed_down", "susie")
-                    cutscene:hideNametag()
-                    Game.world.music:fade(0, 1)
-                    cutscene:wait(0.5)
-                    susie:resetSprite()
-                    cutscene:showNametag("Susie")
-                    Assets.playSound("wing")
-                    susie:setSprite("away")
-                    cutscene:text("* Ehh,[wait:5] what does it matter?", "closed_grin", "susie")
-                    susie:setSprite("away_hand")
-                    cutscene:text("* I now know that whole prophecy's total bunk anyways.", "annoyed", "susie")
-                    susie:setSprite("walk_back_arm")
-                    susie:setFacing("left")
-                    cutscene:text("* Which means Kris and I don't need to worry about saving the world!", "closed_grin", "susie")
-                    cutscene:hideNametag()
-
-                    cutscene:wait(1)
-                    cutscene:showNametag("Hero")
-                    cutscene:text("* Uhhhhh yeah,[wait:5] about that...", "shocked", "hero")
-                    susie:setSprite("walk_unhappy")
-                    susie:setFacing("right")
-                    cutscene:showNametag("Susie")
-                    cutscene:text("* Huh?", "neutral_side", "susie")
-                    cutscene:showNametag("Hero")
-                    cutscene:text("* While,[wait:5] yes,[wait:5] the prophecy DID turn out to be false...", "neutral_closed_b", "hero")
-                    cutscene:text("* ... the fate of the world is still at stake,[wait:5] unfortunately.", "pout", "hero")
-                    Assets.playSound("wing")
-                    susie:shake()
-                    susie:setSprite("shock_right")
-                    cutscene:showNametag("Susie")
-                    cutscene:text("* WHAT?!", "surprise_frown", "susie")
-                    cutscene:slideTo(hero, hero.x + 10, hero.y, 0.2, "out-cubic")
-                    susie:shake()
-                    susie:setSprite("point_right_unhappy")
-                    cutscene:text("* How the hell would YOU know anything about that!?", "angry", "susie")
-                    cutscene:showNametag("Hero")
-                    cutscene:text("* (Oh boy...)", "pout", "hero")
-                    susie:setSprite("walk_unhappy")
-                    susie:setFacing("right")
-                    cutscene:text("* You might wanna sit down. This is gonna take a bit to explain...", "pout", "hero")
-                    cutscene:hideNametag()
-                    cutscene:wait(cutscene:fadeOut(1))
-                    cutscene:wait(2)
-
-                    local lore_board = Sprite("world/cutscenes/cliffside/lore_board")
-                    lore_board.x, lore_board.y = 190, 120
-                    Game.world:addChild(lore_board)
-                    lore_board:setScale(2)
-                    lore_board.layer = 0.6
-
-                    hero.x, hero.y = 366, 290
-                    susie.x, susie.y = 260, 290
-                    hero:setFacing("up")
-                    susie:setFacing("up")
-
-					cutscene:text("[noskip][speed:0.5]* (One excessively long lore summary later...)")
-                    cutscene:wait(cutscene:fadeIn(1))
-                    cutscene:wait(1)
-                    susie:setFacing("right")
-                    susie:setSprite("surprised_right")
-                    cutscene:showNametag("Susie")
-                    cutscene:text("* Oh damn.", "shock", "susie")
-                    hero:setFacing("left")
-                    cutscene:showNametag("Hero")
-                    cutscene:text("* Yeah...", "neutral_closed", "hero")
-                    cutscene:showNametag("Susie")
-                    susie:setSprite("confused_right")
-                    cutscene:text("* That, uh... certainly explains a lot.", "shock_nervous", "susie")
-                    susie:setSprite("exasperated_right")
-
-                    get_bus:fade(1, 1)
-                    Assets.playSound("whip_hard")
-                    susie:shake()
-                    cutscene:showNametag("Susie")
-                    cutscene:text("* Why didn't Ralsei ever tell me ANY of this?!", "teeth_b", "susie")
-                    susie:resetSprite()
-                    cutscene:text("* Like,[wait:5] the Roaring sounds more badass than what's going on here.", "teeth_smile", "susie")
-                    cutscene:text("* I'd get to fight TITANS and stuff!", "closed_grin", "susie")
-                    susie:setFacing("up")
-                    cutscene:text("* But reality collapsing in on itself??", "neutral_side", "susie")
-                    susie:setFacing("right")
-                    cutscene:text("* That's just lame,[wait:5] dude.", "annoyed", "susie")
-                    cutscene:showNametag("Hero")
-                    cutscene:text("* Well,[wait:5] I suppose that settles it then.", "smug_b", "hero")
-                    cutscene:text("* We'll find your friends, seal the fountains that the Knight made...", "smug", "hero")
-                    cutscene:text("* ... and just like that, reality will be saved.", "smug", "hero")
-                    cutscene:text("* Well, unless the Knight opens up MORE fountains but uh...", "shocked", "hero")
-                    cutscene:text("* I'm sure we can handle it.", "happy", "hero")
-                    cutscene:showNametag("Susie")
-                    cutscene:text("* Uhh,[wait:5] where even IS the Dark Fountain of this place anyways?", "nervous_side", "susie")
-                    cutscene:showNametag("Hero")
-                    cutscene:text("* That...[wait:5] is something I don't know.", "annoyed", "hero")
-                    susie:setSprite("exasperated_right")
-                    cutscene:showNametag("Susie")
-                    cutscene:text("* Oh great,[wait:5] don't tell me we're stuck here!", "teeth", "susie")
-                    susie:resetSprite()
-                    cutscene:showNametag("Hero")
-                    cutscene:text("* Hey,[wait:2] I'm sure there's a way out of here.", "neutral_closed_b", "hero")
-                    susie:setFacing("left")
-                    cutscene:text("* We just gotta keep going forward.", "neutral_closed", "hero")
-                    susie:setFacing("right")
-                    cutscene:showNametag("Susie")
-                    cutscene:text("* Yeah,[wait:5] guess I don't really have much of a choice now.", "annoyed_down", "susie")
-                    cutscene:text("* Well uhh,[wait:5] lead the way, Hero.", "sincere_smile", "susie")
-                    cutscene:hideNametag()
-
-                    get_bus:stop()
-                    get_bus:remove()
-
-					Game.world.music:pause()
-                    local party_jingle = Music("deltarune/charjoined")
-                    party_jingle:play()
-                    party_jingle:setLooping(false)
-                    cutscene:text("[noskip]* Susie joined the party.")
-                    party_jingle:remove()
-
-                    cutscene:wait(0.5)
-                    hero:setFacing("up")
-                    cutscene:wait(1)
-                    cutscene:showNametag("Hero")
-                    cutscene:text("* Oh yeah.[wait:5]\n* I should get rid of this thing for now.", "neutral_opened", "hero")
-                    cutscene:hideNametag()
-
-                    Assets.playSound("impact")
-                    lore_board:shake()
-                    hero:setSprite("walk/up_4")
-                    cutscene:wait(0.5)
-                    hero:setSprite("walk")
-                    hero:setFacing("up")
-                    susie:setFacing("up")
-                    cutscene:wait(1)
-                    susie:shake()
-                    susie:setSprite("shock_behind")
-
-                    local explosion = Explosion(lore_board.x + (lore_board.width), lore_board.y + (lore_board.height))
-                    explosion:setOrigin(0.5, 0.5)
-                    explosion:setScale(8, 4)
-                    explosion:setLayer(Game.world.player.layer - 0.1)
-                    Game.world:addChild(explosion)
-                    cutscene:wait(0.5)
-                    lore_board:remove()
-
-                    cutscene:wait(1)
-                    susie:setSprite("walk")
-                    susie:setFacing("up")
-                    cutscene:wait(1)
-                    hero:setFacing("left")
-                    susie:setFacing("right")
-
-                    cutscene:showNametag("Hero")
-                    cutscene:text("* Aight,[wait:5] let's get movin'.", "smug", "hero")
-                    cutscene:hideNametag()
-
-                    susie:convertToFollower()
-                    Game:setFlag("cliffside_susie", true)
-                    Game:addPartyMember("susie")
-                    Game:unlockPartyMember("susie")
-                    cutscene:attachCamera()
-                    cutscene:wait(cutscene:attachFollowers())
-                    cutscene:interpolateFollowers()
-
-                    Game.world.music:play("demonic_little_grey_cliffs", 1, 1)
-                end
-                cutscene:getEvent(65):remove()
-                Game:setFlag(crystal.flag, true)
-            
-                DP:completeAchievement("find_susie")
+	           cutscene:wait(cutscene:walkTo(Game.world.player, 300, 260, 1, "up", true))
             else
-                --cutscene:text("* You can't break a seal from the side you[color:yellow][wait:5] dummy[color:reset]!")
+                cutscene:wait(cutscene:walkPath(Game.world.player,
+                {
+                    {Game.world.player.x, 260},
+                    {300, 260}
+                }, {time=1.5}))
             end
+	        Game.world.player:setFacing("up")
+	        Game.world.music:pause()
+            cutscene:wait(1)
+
+            local leader = Game.world.player
+            leader.layer = leader.layer + 10
+
+            local darkener = Game.world:spawnObject(Rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT))
+            darkener:setParallax(0, 0)
+            darkener.layer = leader.layer - 1
+            darkener.color = {0, 0, 0}
+            darkener.alpha = 0
+
+            local soul = Game.world:spawnObject(UsefountainSoul(leader.x, leader.y - leader.height + 10), "ui")
+            soul.color = Game:getPartyMember(Game.party[1].id).soul_color or {1,0,0}
+            cutscene:playSound("great_shine")
+
+            cutscene:wait(3)
+			cutscene:detachCamera()
+            Assets.playSound("kristal_intro", 1, 0.25)
+
+            Game.world.timer:tween(170/30, soul, {y = 160})
+            Game.world.timer:tween(5, crystal.trapped_party_member, {alpha = 0.70})
+            Game.world.timer:tween(5, darkener, {alpha = 0.8})
+            cutscene:wait(5)
+            local rev = Assets.playSound("revival")
+            soul:shine()
+
+            local flash_parts = {}
+            local flash_part_total = 12
+            local flash_part_grow_factor = 0.5
+            for i = 1, flash_part_total - 1 do
+                -- width is 1px for better scaling
+                local part = Rectangle((SCREEN_WIDTH / 2) - 20, 0, 1, SCREEN_HEIGHT)
+                part:setOrigin(0.5, 0)
+                part.layer = soul.layer - i
+                part:setColor(1, 1, 1, -(i / flash_part_total))
+                part.graphics.fade = flash_part_grow_factor / 16
+                part.graphics.fade_to = math.huge
+                part.scale_x = i*i * 2
+                part.graphics.grow_x = flash_part_grow_factor*i * 2
+                table.insert(flash_parts, part)
+                Game.world:addChild(part)
+            end
+            cutscene:wait(2)
+	        rev:stop()
+
+	        soul:remove()
+	        darkener:remove()
+            for i,v in ipairs(flash_parts) do
+                flash_parts[i]:fadeOutSpeedAndRemove(0.25)
+            end
+
+            leader.layer = leader_initlayer
+
+            local susie = cutscene:spawnNPC("susie", Game.world.player.x, 180)
+            susie:setSprite("shock_right")
+            susie:addFX(ColorMaskFX({1,1,1}, 1), "mask")
+            Game.world.timer:tween(0.5, susie:getFX("mask"), {amount = 0})
+            crystal:breakCrystal()
+            Assets.playSound("explosion_mmx", 0.8, 0.8)
+            Assets.playSound("explosion_mmx", 0.8, 0.5)
+	        Assets.stopSound("kristal_intro")
+
+            local shockwave = Game.world:spawnObject(ClearBulletsFX(Game.world.player.x, 240))
+            shockwave:setParallax(0, 0)
+            shockwave.alpha = 1.2
+            shockwave.layer = WORLD_LAYERS["top"]
+
+	        susie:shake()
+	        susie.alpha = 1
+	        cutscene:slideTo(susie, susie.x, 245, 0.5, "out-cubic")
+	        Game.world.player.x, Game.world.player.y = 300, 320
+	        cutscene:wait(0.3)
+	        susie:setSprite("fell")
+	        susie:shake()
+            Assets.playSound("bump")
+	        susie.sprite:removeFX()
+	        cutscene:wait(4)
+	        susie:shake()
+            Assets.playSound("bump")
+	        cutscene:wait(1)
+	        susie:shake()
+            Assets.playSound("bump")
+	        cutscene:wait(1)
+	        Assets.playSound("wing")
+
+            susie.x = Game.world.player.x
+            susie:shake()
+            susie:setFacing("up")
+            susie.actor.default = "walk_bangs_unhappy"
+            susie:resetSprite()
+            cutscene:wait(0.5)
+
+            susie:setFacing("left")
+            cutscene:wait(0.4)
+            susie:setFacing("right")
+            cutscene:wait(0.5)
+            susie:setFacing("down")
+            cutscene:wait(0.3)
+            susie:setFacing("up")
+            cutscene:wait(0.6)
+            susie:alert()
+            cutscene:wait(0.2)
+            susie:setSprite("shock_behind")
+            cutscene:wait(0.3)
+            local susi_sound = Assets.playSound("whip_crack_only")
+            susie:setSprite("turn_around")
+            cutscene:wait(0.1)
+            susi_sound:stop()
+            susie:setSprite("shock_down")
+            local sus_sound = Assets.playSound("sussurprise")
+
+            cutscene:wait(cutscene:slideTo(susie, susie.x, susie.y - 20, 0.2, "out-cubic"))
+
+            sus_sound:stop()
+            susie:shake()
+            Assets.playSound("impact")
+            susie:setSprite("battle/hurt")
+            cutscene:wait(0.5)
+
+            susie:setSprite("battle/attackready_1")
+            Assets.playSound("weaponpull_fast")
+            cutscene:wait(cutscene:slideTo(susie, 130, 240, 0.5, "out-cubic"))
+            local hero = Game.world:getCharacter("hero")
+            hero:setFacing("left")
+
+            cutscene:showNametag("???")
+            cutscene:text("* Hey![wait:5] Back off-", "bangs/nervous_b", "susie", {auto = true})
+            cutscene:text("* ...", "bangs/nervous_smile", "susie")
+            cutscene:hideNametag()
+
+            cutscene:showNametag("???")
+            cutscene:text("* Oh,[wait:5] uh,[wait:5] sorry.", "bangs/nervous_smile", "susie")
+            cutscene:text("* Thought you were something else.", "bangs/nervous", "susie")
+            cutscene:hideNametag()
+            cutscene:wait(1)
+            Assets.playSound("equip")
+            susie:setFacing("right")
+            susie:resetSprite()
+            cutscene:wait(1)
+
+            cutscene:wait(cutscene:walkTo(susie, Game.world.player.x - 50, Game.world.player.y, 2, "right"))
+            cutscene:text("[speed:0.3]* ...", "bangs/neutral", "susie")
+            cutscene:showNametag("???")
+            cutscene:text("* Who the hell are you anyway??", "bangs/annoyed", "susie")
+            cutscene:showNametag("Hero")
+            cutscene:text("* Uh,[wait:5] I'm Hero.", "neutral_closed", "hero")
+            cutscene:text("* And you are?", "neutral_closed_b", "hero")
+            cutscene:showNametag("???")
+            cutscene:text("* Hero,[wait:5] huh?", "bangs/smile", "susie")
+            cutscene:hideNametag()
+            Assets.playSound("suslaugh")
+            susie:setAnimation("laugh_right")
+            cutscene:wait(1.5)
+            susie:resetSprite()
+            cutscene:showNametag("???")
+            cutscene:text("* That is THE most cliche name I have ever heard.", "bangs/smile_c", "susie")
+            cutscene:showNametag("Hero")
+            cutscene:text("[speed:0.2]* ...", "really", "hero")
+            cutscene:text("* ... and YOU[wait:2] are?", "really", "hero")
+            susie:setFacing("up")
+            cutscene:showNametag("???")
+            cutscene:text("[speed:0.3]* ...", "bangs/down", "susie")
+            cutscene:text("* You're the one who freed me from this crystal,[wait:5] right?", "bangs/neutral", "susie")
+            cutscene:showNametag("Hero")
+            cutscene:text("* Yyyyes?", "annoyed", "hero")
+            cutscene:showNametag("???")
+            cutscene:text("* Got it...", "bangs/neutral", "susie")
+            cutscene:hideNametag()
+            cutscene:wait(1.5)
+
+            Assets.playSound("jump")
+            susie:setFacing("right")
+            cutscene:wait(0.1)
+            susie:setFacing("down")
+            cutscene:wait(0.1)
+            susie:setFacing("left")
+            cutscene:wait(0.1)
+            susie:setFacing("up")
+            cutscene:wait(0.1)
+            susie:setFacing("right")
+            cutscene:wait(0.1)
+            susie:setFacing("down")
+            cutscene:wait(0.1)
+            susie:setFacing("left")
+            cutscene:wait(0.1)
+            susie:setFacing("up")
+            cutscene:wait(0.1)
+            susie:setFacing("right")
+            cutscene:wait(0.1)
+            Assets.playSound("impact")
+            susie:setSprite("pose")
+            cutscene:wait(0.5)
+
+            local get_bus = Music("get_on_the_bus")
+            --Game.world:spawnObject(MusicLogo(" Get on the Bus\n    Earthbound OST", 360, 220), WORLD_LAYERS["ui"]) --commenting this out cuz its a bit distracting.
+
+            cutscene:showNametag("Susie")
+            cutscene:text("* The name's Susie!", "closed_grin", "susie")
+            susie.actor.default = "walk"
+            susie:resetSprite()
+            cutscene:text("* Hey,[wait:5] thanks for saving me.[wait:5] Dunno how long I was gonna be in there.", "smirk", "susie")
+            cutscene:showNametag("Hero")
+            cutscene:text("[speed:0.2]* ...", "really", "hero")
+            susie:setSprite("shock_down")
+            cutscene:showNametag("Susie")
+            cutscene:text("* Uhhh,[wait:5] right.", "shock", "susie")
+            susie:setAnimation("away_scratch")
+            cutscene:text("* Sorry for calling your name cliched,[wait:5] I guess.", "shock_nervous", "susie")
+            cutscene:showNametag("Hero")
+            cutscene:text("* ...[wait:5] uh-huh.", "really", "hero")
+            cutscene:text("* Anyways, how'd you wind up trapped in that crystal?", "neutral_closed_b", "hero")
+            cutscene:text("* More importantly,[wait:5] how did you even end up here to begin with?", "neutral_closed", "hero")
+            susie:resetSprite()
+            get_bus:fade(0, 1)
+            susie:setFacing("up")
+            cutscene:showNametag("Susie")
+            cutscene:text("* ...", "shy_down", "susie")
+            cutscene:text("* I...[wait:5] don't really know...", "annoyed_down", "susie")
+            cutscene:text("* Last thing I can remember was that I was chasing-", "neutral_side", "susie", {auto = true})
+            cutscene:text("* ...!", "shock", "susie")
+
+            Game.world.music:play("deltarune/creepydoor")
+            Assets.playSound("wing")
+            susie:shake()
+            susie:setSprite("shock_down")
+            cutscene:text("* Crap,[wait:5] right,[wait:5] The Knight!!", "surprise_frown", "susie")
+            susie:setSprite("walk")
+            susie:setFacing("up")
+            cutscene:text("* They must've been the one who trapped me in this thing!", "angry_b", "susie")
+            susie:setAnimation("look_down_arm_shake")
+            cutscene:text("* Ugh,[wait:5] when I get my hands on that goddamn-", "angry_c", "susie")
+            susie:setSprite("look_down_right_surprise")
+            cutscene:showNametag("Hero")
+            cutscene:text("* (ahem)", "neutral_opened", "hero")
+            cutscene:hideNametag()
+            susie:setSprite("walk_unhappy")
+            susie:setFacing("right")
+
+            cutscene:wait(1)
+            cutscene:showNametag("Susie")
+            cutscene:text("* Right,[wait:5] right...", "annoyed_down", "susie")
+            cutscene:text("* Last I remember, I was chasing the Knight back at the Church.", "annoyed", "susie")
+            cutscene:text("* They were trying to flee from me and my friends after it failed at...", "neutral_side", "susie")
+            Assets.playSound("wing")
+            susie:setAnimation("away_scratch")
+            cutscene:text("* ...well,[wait:5] WHATEVER their plan was.", "sus_nervous", "susie")
+            susie:setSprite("confused_right")
+            cutscene:text("* What was it that Ralsei said?[wait:5] Something about a \"Titan\"?", "annoyed_down", "susie")
+            cutscene:hideNametag()
+            Game.world.music:fade(0, 1)
+            cutscene:wait(0.5)
+            susie:resetSprite()
+            cutscene:showNametag("Susie")
+            Assets.playSound("wing")
+            susie:setSprite("away")
+            cutscene:text("* Ehh,[wait:5] what does it matter?", "closed_grin", "susie")
+            susie:setSprite("away_hand")
+            cutscene:text("* I now know that whole prophecy's total bunk anyways.", "annoyed", "susie")
+            susie:setSprite("walk_back_arm")
+            susie:setFacing("left")
+            cutscene:text("* Which means Kris and I don't need to worry about saving the world!", "closed_grin", "susie")
+            cutscene:hideNametag()
+
+            cutscene:wait(1)
+            cutscene:showNametag("Hero")
+            cutscene:text("* Uhhhhh yeah,[wait:5] about that...", "shocked", "hero")
+            susie:setSprite("walk_unhappy")
+            susie:setFacing("right")
+            cutscene:showNametag("Susie")
+            cutscene:text("* Huh?", "neutral_side", "susie")
+            cutscene:showNametag("Hero")
+            cutscene:text("* While,[wait:5] yes,[wait:5] the prophecy DID turn out to be false...", "neutral_closed_b", "hero")
+            cutscene:text("* ... the fate of the world is still at stake,[wait:5] unfortunately.", "pout", "hero")
+            Assets.playSound("wing")
+            susie:shake()
+            susie:setSprite("shock_right")
+            cutscene:showNametag("Susie")
+            cutscene:text("* WHAT?!", "surprise_frown", "susie")
+            cutscene:slideTo(hero, hero.x + 10, hero.y, 0.2, "out-cubic")
+            susie:shake()
+            susie:setSprite("point_right_unhappy")
+            cutscene:text("* How the hell would YOU know anything about that!?", "angry", "susie")
+            cutscene:showNametag("Hero")
+            cutscene:text("* (Oh boy...)", "pout", "hero")
+            susie:setSprite("walk_unhappy")
+            susie:setFacing("right")
+            cutscene:text("* You might wanna sit down. This is gonna take a bit to explain...", "pout", "hero")
+            cutscene:hideNametag()
+            cutscene:wait(cutscene:fadeOut(1))
+            cutscene:wait(2)
+
+            local lore_board = Sprite("world/cutscenes/cliffside/lore_board")
+            lore_board.x, lore_board.y = 190, 120
+            Game.world:addChild(lore_board)
+            lore_board:setScale(2)
+            lore_board.layer = 0.6
+
+            hero.x, hero.y = 366, 290
+            susie.x, susie.y = 260, 290
+            hero:setFacing("up")
+            susie:setFacing("up")
+
+			cutscene:text("[noskip][speed:0.5]* (One excessively long lore summary later...)")
+            cutscene:wait(cutscene:fadeIn(1))
+            cutscene:wait(1)
+            susie:setFacing("right")
+            susie:setSprite("surprised_right")
+            cutscene:showNametag("Susie")
+            cutscene:text("* Oh damn.", "shock", "susie")
+            hero:setFacing("left")
+            cutscene:showNametag("Hero")
+            cutscene:text("* Yeah...", "neutral_closed", "hero")
+            cutscene:showNametag("Susie")
+            susie:setSprite("confused_right")
+            cutscene:text("* That, uh... certainly explains a lot.", "shock_nervous", "susie")
+            susie:setSprite("exasperated_right")
+
+            get_bus:fade(1, 1)
+            Assets.playSound("whip_hard")
+            susie:shake()
+            cutscene:showNametag("Susie")
+            cutscene:text("* Why didn't Ralsei ever tell me ANY of this?!", "teeth_b", "susie")
+            susie:resetSprite()
+            cutscene:text("* Like,[wait:5] the Roaring sounds more badass than what's going on here.", "teeth_smile", "susie")
+            cutscene:text("* I'd get to fight TITANS and stuff!", "closed_grin", "susie")
+            susie:setFacing("up")
+            cutscene:text("* But reality collapsing in on itself??", "neutral_side", "susie")
+            susie:setFacing("right")
+            cutscene:text("* That's just lame,[wait:5] dude.", "annoyed", "susie")
+            cutscene:showNametag("Hero")
+            cutscene:text("* Well,[wait:5] I suppose that settles it then.", "smug_b", "hero")
+            cutscene:text("* We'll find your friends, seal the fountains that the Knight made...", "smug", "hero")
+            cutscene:text("* ... and just like that, reality will be saved.", "smug", "hero")
+            cutscene:text("* Well, unless the Knight opens up MORE fountains but uh...", "shocked", "hero")
+            cutscene:text("* I'm sure we can handle it.", "happy", "hero")
+            cutscene:showNametag("Susie")
+            cutscene:text("* Uhh,[wait:5] where even IS the Dark Fountain of this place anyways?", "nervous_side", "susie")
+            cutscene:showNametag("Hero")
+            cutscene:text("* That...[wait:5] is something I don't know.", "annoyed", "hero")
+            susie:setSprite("exasperated_right")
+            cutscene:showNametag("Susie")
+            cutscene:text("* Oh great,[wait:5] don't tell me we're stuck here!", "teeth", "susie")
+            susie:resetSprite()
+            cutscene:showNametag("Hero")
+            cutscene:text("* Hey,[wait:2] I'm sure there's a way out of here.", "neutral_closed_b", "hero")
+            susie:setFacing("left")
+            cutscene:text("* We just gotta keep going forward.", "neutral_closed", "hero")
+            susie:setFacing("right")
+            cutscene:showNametag("Susie")
+            cutscene:text("* Yeah,[wait:5] guess I don't really have much of a choice now.", "annoyed_down", "susie")
+            cutscene:text("* Well uhh,[wait:5] lead the way, Hero.", "sincere_smile", "susie")
+            cutscene:hideNametag()
+
+            get_bus:stop()
+            get_bus:remove()
+
+			Game.world.music:pause()
+            local party_jingle = Music("deltarune/charjoined")
+            party_jingle:play()
+            party_jingle:setLooping(false)
+            cutscene:text("[noskip]* Susie joined the party.")
+            party_jingle:remove()
+
+            cutscene:wait(0.5)
+            hero:setFacing("up")
+            cutscene:wait(1)
+            cutscene:showNametag("Hero")
+            cutscene:text("* Oh yeah.[wait:5]\n* I should get rid of this thing for now.", "neutral_opened", "hero")
+            cutscene:hideNametag()
+
+            Assets.playSound("impact")
+            lore_board:shake()
+            hero:setSprite("walk/up_4")
+            cutscene:wait(0.5)
+            hero:setSprite("walk")
+            hero:setFacing("up")
+            susie:setFacing("up")
+            cutscene:wait(1)
+            susie:shake()
+            susie:setSprite("shock_behind")
+
+            local explosion = Explosion(lore_board.x + (lore_board.width), lore_board.y + (lore_board.height))
+            explosion:setOrigin(0.5, 0.5)
+            explosion:setScale(8, 4)
+            explosion:setLayer(Game.world.player.layer - 0.1)
+            Game.world:addChild(explosion)
+            cutscene:wait(0.5)
+            lore_board:remove()
+
+            cutscene:wait(1)
+            susie:setSprite("walk")
+            susie:setFacing("up")
+            cutscene:wait(1)
+            hero:setFacing("left")
+            susie:setFacing("right")
+
+            cutscene:showNametag("Hero")
+            cutscene:text("* Aight,[wait:5] let's get movin'.", "smug", "hero")
+            cutscene:hideNametag()
+
+            susie:convertToFollower()
+            Game:setFlag("cliffside_susie", true)
+            Game:addPartyMember("susie")
+            Game:unlockPartyMember("susie")
+            cutscene:attachCamera()
+            cutscene:wait(cutscene:attachFollowers())
+            cutscene:interpolateFollowers()
+
+            Game.world.music:play("demonic_little_grey_cliffs", 1, 1)
+            Game:setFlag(crystal.flag, true)
+        
+            DP:completeAchievement("find_susie")
         else
             cutscene:text("* You decide to not free them for now...")
         end
@@ -1487,6 +1463,26 @@ local cliffside = {
         Game.world.player:setFacing("down")
     end,
 
+    reverse_cliff_3 = function(cutscene,event)
+        Game.world.player:setState("WALK")
+        Game.world.player.physics.speed_y = 0
+        Game.world.player:setState("SLIDE")
+        local player = Game.world.player
+        Game.world.timer:tween(3, player, {y = player.y-1500}, "in-cubic")
+        cutscene:wait(3)
+        Game.world.player:setSprite("walk/down_1")
+        Game.world.player.physics.speed_y = -8
+        Game.world.player.physics.friction = 0.2
+        Game.world.player:shake(10)
+        Game.world:shake(1, 30)
+        Assets.playSound("dtrans_flip")
+        cutscene:wait(0.5)
+        Game.world.timer:tween(1, player, {y = 245}, "in-cubic")
+        cutscene:wait(1)
+        Game.world.player:setState("WALK")
+        Game.world.player:resetSprite()
+    end,
+
 
     reverse_cliff_0 = function (cutscene, event)
         if Game.world.player.jumping then return end
@@ -1598,7 +1594,7 @@ local cliffside = {
                 cutscene:text("* (The note is scratched up and hard to read,[wait:5] but you could just barely make it out.)")
                 cutscene:text("* (Warp Bin...[wait:10] enter code...[wait:10] transport to destination...)")
                 cutscene:text("* (There also seems to be a list of codes as well,[wait:5] but all the codes are scratched out.)")
-                cutscene:text("* (Save for \"THETOWER\"...)")
+                cutscene:text("* (Save for \"INFINITY\"...)")
                 cutscene:showNametag("Hero")
                 cutscene:text("* Alright,[wait:5] I think I know how to use this.", "happy", "hero")
                 cutscene:showNametag("Susie")
@@ -1612,58 +1608,59 @@ local cliffside = {
                 cutscene:text("* Nevermind.", "suspicious", "hero")
                 cutscene:hideNametag()
             end
-    -- HUGE NOTE: THIS IS THE UGLIEST OF ALL BUTT UGLY HACKS
-    -- DO NOT DO WHAT I'M DOING, THIS SHOULD BE REPLACED WITH A SPECIAL EVENT INSTEAD OF DOING EVERYTHING IN THIS CUTSCENE
-    -- It is almost 1 AM for me so I can't be bothered to do it myself
-    --                                                                     - BrendaK7200
-    cutscene:text("* It's the warp bin.")
-    cutscene:text("* Would you like to warp?[wait:10]\n* You only need the code.")
 
-    if cutscene:choicer({"Sure", "Nope"}) == 2 then
-        return
-    end
+            -- HUGE NOTE: THIS IS THE UGLIEST OF ALL BUTT UGLY HACKS
+            -- DO NOT DO WHAT I'M DOING, THIS SHOULD BE REPLACED WITH A SPECIAL EVENT INSTEAD OF DOING EVERYTHING IN THIS CUTSCENE
+            -- It is almost 1 AM for me so I can't be bothered to do it myself
+            --                                                                     - NorthernlightBella
+            cutscene:text("* It's the warp bin.")
+            cutscene:text("* Would you like to warp?[wait:10]\n* You only need the code.")
 
-    local action_raw = cutscene:getUserText(8, "warpbin")
-    if action_raw == "THETOWER" then
-        cutscene:wait(0.2)
-        Game.world.music:stop()
-        -- Hell naw is this the only way to stop all sounds?
-        for key,_ in pairs(Assets.sound_instances) do
-            Assets.stopSound(key, true)
-        end
-        cutscene:fadeOut(0)
-        cutscene:playSound("impact")
+            if cutscene:choicer({"Sure", "Nope"}) == 2 then
+                return
+            end
 
-        cutscene:wait(1)
-        cutscene:loadMap("main_outdoors/tower_outside")
-        cutscene:fadeIn(0.25)
-    else
-        if not Game:getFlag("warpbin_tutorial_wrongcount") then
-            Game:setFlag("warpbin_tutorial_wrongcount", 1)
-        else
-            Game:addFlag("warpbin_tutorial_wrongcount", 1)
-        end
-        cutscene:text("* (That code didn't seem to work...)")
-        if Game:getFlag("warpbin_tutorial_wrongcount") == 2 then
-            cutscene:showNametag("Susie")
-            cutscene:text("* ...", "shy", "susie")
-        elseif Game:getFlag("warpbin_tutorial_wrongcount") == 3 then
-            cutscene:showNametag("Susie")
-            cutscene:text("* You sure you actually read that note, dude?", "suspicious", "susie")
-            cutscene:showNametag("Hero")
-            cutscene:text("* Yeah of course I did.", "pout", "hero")
-            cutscene:text("* I'm just uh...", "shocked", "hero")
-            cutscene:text("* Having troubles inputing the code,[wait:5] that's all!", "happy", "hero")
-            cutscene:showNametag("Susie")
-            cutscene:text("* ...[wait:5] Right...", "suspicious", "susie")
-        elseif Game:getFlag("warpbin_tutorial_wrongcount") == 4 then
-            cutscene:showNametag("Hero")
-            cutscene:text("* ("..Game.save_name..",[wait:5] could you actually put in the right code?)", "suspicious", "hero")
-        elseif Game:getFlag("warpbin_tutorial_wrongcount") >= 5 then
-            cutscene:text("* (You recalled that the only visible code was \"THETOWER\"...)")
-        end
-        cutscene:hideNametag()
-    end
+            local action_raw = cutscene:getUserText(8, "warpbin")
+            if action_raw == "INFINITY" then
+                cutscene:wait(0.2)
+                Game.world.music:stop()
+                -- Hell naw is this the only way to stop all sounds?
+                for key,_ in pairs(Assets.sound_instances) do
+                    Assets.stopSound(key, true)
+                end
+                cutscene:fadeOut(0)
+                cutscene:playSound("impact")
+
+                cutscene:wait(1)
+                cutscene:loadMap("main_outdoors/tower_outskirts_start")
+                cutscene:fadeIn(0.25)
+            else
+                if not Game:getFlag("warpbin_tutorial_wrongcount") then
+                    Game:setFlag("warpbin_tutorial_wrongcount", 1)
+                else
+                    Game:addFlag("warpbin_tutorial_wrongcount", 1)
+                end
+                cutscene:text("* (That code didn't seem to work...)")
+                if Game:getFlag("warpbin_tutorial_wrongcount") == 2 then
+                    cutscene:showNametag("Susie")
+                    cutscene:text("* ...", "shy", "susie")
+                elseif Game:getFlag("warpbin_tutorial_wrongcount") == 3 then
+                    cutscene:showNametag("Susie")
+                    cutscene:text("* You sure you actually read that note, dude?", "suspicious", "susie")
+                    cutscene:showNametag("Hero")
+                    cutscene:text("* Yeah of course I did.", "pout", "hero")
+                    cutscene:text("* I'm just uh...", "shocked", "hero")
+                    cutscene:text("* Having troubles inputing the code,[wait:5] that's all!", "happy", "hero")
+                    cutscene:showNametag("Susie")
+                    cutscene:text("* ...[wait:5] Right...", "suspicious", "susie")
+                elseif Game:getFlag("warpbin_tutorial_wrongcount") == 4 then
+                    cutscene:showNametag("Hero")
+                    cutscene:text("* ("..Game.save_name..",[wait:5] could you actually put in the right code?)", "suspicious", "hero")
+                elseif Game:getFlag("warpbin_tutorial_wrongcount") >= 5 then
+                    cutscene:text("* (You recalled that the only visible code was \"INFINITY\"...)")
+                end
+                cutscene:hideNametag()
+            end
         else
             cutscene:text("* Error: 2 or more lightners required to activate a broken bin.")
         end
@@ -1689,6 +1686,31 @@ local cliffside = {
             end
         end)
         video:remove()
+    end,
+
+    right_2b_check = function(cutscene, event)
+        if not Game:getFlag("badge_tutorial") then
+            cutscene:fadeOut(0.001)
+            Assets.playSound("bell", 0.5, 0.2)
+            cutscene:wait(0.5)
+            Assets.playSound("bell", 0.5, 2)
+            local cat = Game.world:spawnNPC("cat", 360, 190)
+            cutscene:fadeIn(0.001)
+            cutscene:wait(0.5)
+            cutscene:showNametag("Cat")
+            cutscene:text("* [speed:0.2]...[wait:5] Interisting...", "neutral", "cat")
+            cutscene:hideNametag()
+
+
+            cutscene:fadeOut(0.001)
+            Assets.playSound("bell", 0.5, 0.2)
+            cutscene:wait(0.5)
+            Assets.playSound("bell", 0.5, 2)
+            cat:remove()
+            cutscene:fadeIn(0.001)
+
+            Game:setFlag("suspicion_level", Game:getFlag("suspicion_level", 0) + 1)
+        end
     end,
 
     --old susie cutscene
@@ -1873,6 +1895,7 @@ local cliffside = {
 
     worse_vents = function (cutscene, event)
         cutscene:detachFollowers()
+
         local walktime,waittime = 0.2, 0.2
         local data = event.data.properties
         local party = Utils.merge({Game.world.player}, Game.world.followers)
@@ -1881,6 +1904,7 @@ local cliffside = {
         local tx,ty = cutscene.world.map:getMarker(data.target and data.target.id or data.marker)
         local center_x = event.x + (event.width/2)
         local center_y = event.y + (event.height/2)
+
         Game.world.timer:script(function (wait)
             for i, chara in pairs(party) do
                 local waiter = (cutscene:walkTo(chara, center_x, center_y, walktime))
@@ -1898,6 +1922,7 @@ local cliffside = {
                 end
             end
         end)
+
         cutscene:wait(function ()
             for i,v in ipairs(waiters) do
                 if not v() then
@@ -1916,8 +1941,107 @@ local cliffside = {
             end
             return #waiters == #party
         end)
+
         cutscene:interpolateFollowers()
         cutscene:attachFollowers()
     end,
+
+    blocksintroright = function (cutscene, event)
+        cutscene:fadeOut(0.25, {color = COLORS.black})
+        cutscene:wait(0.5)
+        cutscene:loadMap("grey_cliffside/puzzle_intro_better", "entry1")
+        cutscene:wait(0.1)
+        if Game:getFlag("Blocks_done", 0) <= 1 then
+            cutscene:getEvent("pushblock").x = 800
+            cutscene:getEvent("pushblock").y = 240
+        end
+
+        cutscene:fadeIn()
+        if Game:getFlag("Blocks_done", 0) == 0 then
+            cutscene:detachFollowers()
+            local hero = cutscene:getCharacter("hero")
+            local susie = cutscene:getCharacter("susie")
+
+            cutscene:walkTo(hero, 720, 200, 2, "left")
+            cutscene:walkTo(susie, 720, 240, 2, "left")
+            
+        	cutscene:setSpeaker(susie)
+			cutscene:text("[noskip]* So,[wait:3] as I was saying, Hero-[wait:8]","small_smile", {auto = true})
+            cutscene:wait(0.5)
+            hero.flip_x = true
+            hero:setSprite("shock")
+			susie:setSprite("shock_down_flip")
+			susie.sprite:setFrame(2)
+            susie:shake()
+            hero:shake()
+            Assets.playSound("closet_impact", 0.7)
+            Game.world.map:getTileLayer("hideme").visible = false
+            cutscene:shakeCamera(4)
+            
+            cutscene:wait(1)
+            cutscene:text("* ...", "shock_down")
+			susie.sprite:setFrame(1)
+            cutscene:text("* W-[wait:5]what... was that?", "shock_nervous")
+            
+            cutscene:wait(1)
+            susie:setSprite("shock_left")
+            susie:slideTo(760, 240, 0.2)
+            Assets.playSound("sussurprise")
+            Assets.playSound("closet_impact", 0.85, 0.9)
+            Game.world.map:getTileLayer("hidemetoo").visible = false
+            cutscene:shakeCamera(8)
+
+            cutscene:wait(1)
+            Assets.playSound("explosion", 0.6, 0.8)
+            cutscene:wait(2/30)
+            Assets.playSound("closet_impact", 1, 0.8)
+            Game.world.map:getTileLayer("hidemethree").visible = false
+            cutscene:shakeCamera(12)
+
+            cutscene:wait(2.5)
+            hero.flip_x = false
+            susie:setSprite("walk_unhappy")
+            susie:setFacing("left")
+            hero:resetSprite()
+            cutscene:walkTo(susie, 690, 240, 0.8, "left")
+            cutscene:text("* Oh,[wait:5] well that's just GREAT!!", "angry_b_alt")
+            cutscene:text("* How are we supposed to get out of here now!?", "angry_unsure")
+
+            cutscene:interpolateFollowers()
+            cutscene:attachFollowersImmediate()
+
+            Game:setFlag("Blocks_done", 1)
+        else
+            Game.world.map:getTileLayer("hideme").visible = false
+            Game.world.map:getTileLayer("hidemetoo").visible = false
+            Game.world.map:getTileLayer("hidemethree").visible = false
+        end
+    end,
+
+    blocksintrofinished = function (cutscene, event)
+        local susie = cutscene:getCharacter("susie")
+        cutscene:setSpeaker(susie)
+        cutscene:text("* Hell yeah you can solve puzzles too.", "smile")
+        Game:setFlag("Blocks_done", 2)
+    end,
+
+    blocksintroleft = function (cutscene, event)
+        cutscene:fadeOut(0.25, {color = COLORS.black})
+        cutscene:wait(0.5)
+        cutscene:loadMap("grey_cliffside/puzzle_intro_better", "entry2")
+
+        Game.world.map:getTileLayer("hideme").visible = false
+        Game.world.map:getTileLayer("hidemetoo").visible = false
+        Game.world.map:getTileLayer("hidemethree").visible = false
+
+        cutscene:fadeIn()
+    end,
+
+    openwall = function (cutscene, event)
+        if Game:getFlag("Puzzle_done", 0) == 1 then
+        Game.world.map:getHitbox("killme").collidable = false
+        end
+    end,
 }
+
 return cliffside

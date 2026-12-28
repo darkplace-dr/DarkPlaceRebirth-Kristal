@@ -44,6 +44,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         susie = true,
+        len = true,
     }
 
     -- Character reactions
@@ -53,8 +54,10 @@ function item:init()
         noelle = "...? It smiled at me?",
 		dess = "chaos chaos ect ect",
         jamm = "Hey, I'm not a farmer!",
+        calypso = "This be laughing at me...",
         ceroba = "Is it... Alive?",
         noel = "Chaotic, Crazed, and... Cool...",
+        len = "\"I can do anything!\"",
     }
 end
 

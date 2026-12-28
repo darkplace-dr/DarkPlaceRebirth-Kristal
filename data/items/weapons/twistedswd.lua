@@ -17,11 +17,13 @@ function item:init()
     self.shop = ""
     -- Menu description
     self.description = "A strange blade"
+	-- Fusion description
+	self.fusion_description = "Trance"
 
     -- Default shop price (sell price is halved)
     self.price = 1
     -- Whether the item can be sold
-    self.can_sell = true
+    self.can_sell = false
 
     -- Consumable target mode (ally, party, enemy, enemies, or none)
     self.target = "none"
@@ -43,6 +45,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         kris = true,
+        len = true,
     }
 
     -- Character reactions
@@ -51,8 +54,10 @@ function item:init()
         ralsei = "It's like a spiral.",
         noelle = "It's... kind of scary...",
         jamm = "How do I even use this?",
-		dess = "love the clickbait on this", -- ping me when this becomes outdated in chapter 3 & 4 or whatever -- it didn't
-        ceroba = "That's supposed to be a SWORD?"
+        calypso = "More twisted than Darkbeard's desires...",
+		dess = "love the clickbait on this", -- ping me when this becomes outdated in chapter 3 & 4 or whatever -- it didn't -- still didn't in chapter 5
+        ceroba = "That's supposed to be a SWORD?",
+        len = "Weird shape, but nothing i hadn't used before.",
     }
 end
 

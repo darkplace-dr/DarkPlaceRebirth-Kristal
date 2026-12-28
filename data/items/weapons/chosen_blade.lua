@@ -3,8 +3,6 @@ local item, super = Class(Item, "chosen_blade")
 function item:init()
     super.init(self)
 
-    self.last_stand = true
-
     -- Display name
     self.name = "Chosen Blade"
 
@@ -47,22 +45,26 @@ function item:init()
     self.can_equip = {
         kris = true,
         hero = true,
-        suzy = true,
+        len = true,
     }
 
     -- Character reactions
     self.reactions = {
         susie = "Me? Some sorta chosen one? Nah.",
-        suzy = "Chosen One? Heck Yeah!",
         ralsei = "Um, I don't think this is mine.",
         noelle = "It feels... magical?",
         hero = "Back where it belongs.",
         dess = "little ol' me a hero? surely you're jestin",
         brenda = "Swords aren't really my style.",
         jamm = "What do I look like, the main character?",
+        calypso = "Ye got the wrong lass.",
         ceroba = "Chosen? I think you got the wrong person.",
         noel = "Overhyped, Underused, yet VERY Interesting...",
+        len = "Im the main character now!",
     }
+
+    -- Makes the wielder be able to take one fatal blow in battle and not fall (one per battle)
+    self.last_stand = true
 end
 
 --function item:convertToLightEquip(chara)

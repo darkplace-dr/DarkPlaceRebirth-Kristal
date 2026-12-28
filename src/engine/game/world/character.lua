@@ -1,4 +1,5 @@
---- All types of character in the overworld inherit from the `Character` class. \
+--- All types of character in the overworld inherit from the `Character` class.
+---
 --- This class is not to be confused with the psuedo-event [`NPC`](lua://NPC.init) that is used for characters placed in the overworld.
 ---@class Character : Object
 ---@overload fun(actor: string|Actor, x?: number, y?: number) : Character
@@ -45,10 +46,13 @@ end
 
 function Character:getDebugInfo()
     local info = super.getDebugInfo(self)
-    table.insert(info, "Actor: " .. self.actor.name)
+
+    table.insert(info, "Actor: " .. self.actor.id)
+
     if self.party then
         table.insert(info, "Party Member: " .. self.party)
     end
+
     table.insert(info, "Noclip: " .. (self.noclip and "True" or "False"))
     return info
 end
@@ -216,12 +220,12 @@ function Character:doMoveAmount(type, amount, other_amount)
 
         if (not self.noclip) and (not NOCLIP) then
             Object.startCache()
-            local collided, target = self.world:checkCollision(self.collider, self.enemy_collision)
+            local collided, target = self.world:checkCollision(self:getCollider(), self.enemy_collision)
             if collided and not (other_amount > 0) then
                 for j = 1, 2 do
                     Object.uncache(self)
                     self[other] = self[other] - j
-                    collided, target = self.world:checkCollision(self.collider, self.enemy_collision)
+                    collided, target = self.world:checkCollision(self:getCollider(), self.enemy_collision)
                     if not collided then break end
                 end
             end
@@ -230,7 +234,7 @@ function Character:doMoveAmount(type, amount, other_amount)
                 for j = 1, 2 do
                     Object.uncache(self)
                     self[other] = self[other] + j
-                    collided, target = self.world:checkCollision(self.collider, self.enemy_collision)
+                    collided, target = self.world:checkCollision(self:getCollider(), self.enemy_collision)
                     if not collided then break end
                 end
             end
@@ -422,7 +426,8 @@ end
 function Character:alert(duration, options)
     options = options or {}
     if options["play_sound"] == nil or options["play_sound"] then
-        Assets.stopAndPlaySound("alert")
+        local sound_to_use = options["sound"] or "alert"
+        Assets.stopAndPlaySound(sound_to_use)
     end
     local sprite_to_use = options["sprite"] or "effects/alert"
     self.alert_timer = duration and duration * 30 or 20
@@ -505,6 +510,7 @@ function Character:jumpTo(x, y, speed, time, jump_sprite, land_sprite)
     self.jumping = true
 end
 
+---@protected
 function Character:processJump()
     if (not self.jump_init) then
         self.jump_fake_gravity = (self.jump_speed / ((self.jump_time * 30) * 0.5))
@@ -512,42 +518,48 @@ function Character:processJump()
 
         self.jump_false_end_x = self.jump_dest_x
         self.jump_false_end_y = self.jump_dest_y
+
         if (self.jump_use_sprites) then
-            self.sprite:set(self.land_sprite)
+            if self.land_sprite == nil then
+                self.sprite:set(self.jump_sprite)
+                self.jump_progress = 2
+            else
+                self.sprite:set(self.land_sprite)
 
-            -- TODO: theres a bunch of offsets here.
+                -- TODO: theres a bunch of offsets here.
 
-            --[[
-            if (landsprite == spr_kris_dw_landed) -- If it's the Kris kneeling one,
-                {
-                    self.x = self.x - 4
-                    self.y = self.y + 2
-                    self.jump_false_end_x  = self.jump_false_end_x  - 8
-                    self.jump_start_x = self.jump_start_x - 8
-                    self.jump_start_y = self.jump_start_y - 8
-                }
-                if (landsprite == spr_susie_dw_landed)
-                {
-                    self.x = self.x - 8
-                    self.jump_false_end_x = self.jump_false_end_x - 8
-                    self.jump_start_x = self.jump_start_x + 12
-                    self.jump_start_y = self.jump_start_y - 12
-                }
-                if (landsprite == spr_teacup_ralsei_land)
-                {
-                    self.y = self.y + 4
-                    self.jump_start_y = self.jump_start_y + 8
-                    self.jump_start_x = self.jump_start_x -  12
-                    self.jump_false_end_x = self.jump_false_end_x - 6
-                    self.jump_false_end_y = self.jump_false_end_y + 4
-                }
-                if (jumpsprite == spr_ralsei_jump)
-                {
-                    shadowoffx = shadowoffx - 10
-                    shadowoffy = shadowoffy - 4
-                }
-            }]]
-            self.jump_progress = 1
+                --[[
+                if (landsprite == spr_kris_dw_landed) -- If it's the Kris kneeling one,
+                    {
+                        self.x = self.x - 4
+                        self.y = self.y + 2
+                        self.jump_false_end_x  = self.jump_false_end_x  - 8
+                        self.jump_start_x = self.jump_start_x - 8
+                        self.jump_start_y = self.jump_start_y - 8
+                    }
+                    if (landsprite == spr_susie_dw_landed)
+                    {
+                        self.x = self.x - 8
+                        self.jump_false_end_x = self.jump_false_end_x - 8
+                        self.jump_start_x = self.jump_start_x + 12
+                        self.jump_start_y = self.jump_start_y - 12
+                    }
+                    if (landsprite == spr_teacup_ralsei_land)
+                    {
+                        self.y = self.y + 4
+                        self.jump_start_y = self.jump_start_y + 8
+                        self.jump_start_x = self.jump_start_x -  12
+                        self.jump_false_end_x = self.jump_false_end_x - 6
+                        self.jump_false_end_y = self.jump_false_end_y + 4
+                    }
+                    if (jumpsprite == spr_ralsei_jump)
+                    {
+                        shadowoffx = shadowoffx - 10
+                        shadowoffy = shadowoffy - 4
+                    }
+                }]]
+                self.jump_progress = 1
+            end
         else
             self.jump_progress = 2
         end
@@ -577,7 +589,9 @@ function Character:processJump()
         end
     end
     if (self.jump_progress == 3) then
-        if (self.jump_use_sprites) then
+        if self.land_sprite == nil then
+            self.jump_sprite_timer = 10 / 30
+        elseif (self.jump_use_sprites) then
             self.sprite:set(self.land_sprite)
             self.jump_sprite_timer = self.jump_sprite_timer + DT
         else
@@ -613,6 +627,10 @@ function Character:recruitMessage(type, color)
     return message
 end
 
+--- Replaces this character object with a new [`Follower`](lua://Follower.init).
+---@param index integer The follower's index in the follower list.
+---@param save boolean Whether the follower should persist across rooms. (Defaults to `false`)
+---@return Follower
 function Character:convertToFollower(index, save)
     local follower = Follower(self.actor, self.x, self.y)
     follower.layer = self.layer
@@ -625,6 +643,8 @@ function Character:convertToFollower(index, save)
     return follower
 end
 
+--- Replaces this character object with a new [`Player`](lua://Player.init).
+---@return Player
 function Character:convertToPlayer()
     self.world:spawnPlayer(self.x, self.y, self.actor, self.party)
     local player = self.world.player
@@ -634,6 +654,8 @@ function Character:convertToPlayer()
     return player
 end
 
+--- Replaces this character object with a new [`NPC`](lua://NPC.init).
+---@return NPC
 function Character:convertToNPC(properties)
     local npc = NPC(self.actor, self.x, self.y, properties)
     npc.layer = self.layer
@@ -644,6 +666,8 @@ function Character:convertToNPC(properties)
     return npc
 end
 
+--- Replaces this character object with a new [`Character`](lua://Character.init).
+---@return Character
 function Character:convertToCharacter()
     local character = Character(self.actor, self.x, self.y)
     character.layer = self.layer
@@ -654,6 +678,9 @@ function Character:convertToCharacter()
     return character
 end
 
+--- Replaces this character object with a new [`ChaserEnemy`](lua://ChaserEnemy.init).
+---@param properties table? A table of properties to pass to the new enemy.
+---@return ChaserEnemy
 function Character:convertToEnemy(properties)
     local enemy = ChaserEnemy(self.actor, self.x, self.y, properties)
     enemy.layer = self.layer
@@ -664,33 +691,69 @@ function Character:convertToEnemy(properties)
     return enemy
 end
 
-function Character:update()
-    self.actor:onWorldUpdate(self)
-
+--- Responsible for updating the equipment this character is currently using.
+---@protected
+function Character:updateEquipment()
     local party_member = self:getPartyMember()
-    if party_member then
-        if party_member:getWeapon() then
-            party_member:getWeapon():onWorldUpdate(self)
-        end
-        for i = 1, 2 do
-            if party_member:getArmor(i) then
-                party_member:getArmor(i):onWorldUpdate(self)
-            end
-        end
+
+    if not party_member then
+        return
     end
 
+    if party_member:getWeapon() then
+        party_member:getWeapon():onWorldUpdate(self)
+    end
+
+    for i = 1, 2 do
+        if party_member:getArmor(i) then
+            party_member:getArmor(i):onWorldUpdate(self)
+        end
+    end
+end
+
+--- Responsible for updating the walking speed of the ActorSprite.
+---@protected
+function Character:updateWalkSpeed()
+    if self.moved <= 0 then
+        return
+    end
+
+    self.sprite.walk_speed = math.max(4, self.moved)
+end
+
+--- Responsible for updating the walking state of the ActorSprite.
+---@protected
+function Character:updateWalking()
     if self.moved > 0 then
         self.sprite.walking = true
-        self.sprite.walk_speed = math.max(4, self.moved)
-        self.moved = 0
     else
         self.sprite.walking = false
     end
+end
 
-    if self.jumping then
-        self:processJump()
+--- Responsible for updating the moved timer.
+---@protected
+function Character:updateMoved()
+    if self.moved <= 0 then
+        return
     end
 
+    self.moved = 0
+end
+
+--- Responsible for updating the jumping state.
+---@protected
+function Character:updateJumping()
+    if not self.jumping then
+        return
+    end
+
+    self:processJump()
+end
+
+--- Responsible for updating the spinning state.
+---@protected
+function Character:updateSpin()
     if (self.spin_speed ~= 0) then
         self.spin_timer = self.spin_timer + (1 / self.spin_speed) * DTMULT
         local facing = self:getFacing()
@@ -708,6 +771,7 @@ function Character:update()
 
             self.spin_timer = 0
         end
+
         if (self.spin_timer <= -1) then
             if (facing == "down") then
                 self:setFacing("right")
@@ -724,18 +788,46 @@ function Character:update()
     else
         self.spin_timer = 0
     end
+end
+
+--- Responsible for updating the alert bubble above this character, if it exists.
+---@protected
+function Character:updateAlert()
+    if self.alert_timer <= 0 then
+        return
+    end
+
+    self.alert_timer = MathUtils.approach(self.alert_timer, 0, DTMULT)
 
     if self.alert_timer > 0 then
-        self.alert_timer = MathUtils.approach(self.alert_timer, 0, DTMULT)
-        if self.alert_timer == 0 then
-            self.alert_icon:remove()
-            self.alert_icon = nil
-            if self.alert_callback then
-                self.alert_callback()
-                self.alert_callback = nil
-            end
-        end
+        return
     end
+
+    self.alert_icon:remove()
+    self.alert_icon = nil
+
+    if self.alert_callback then
+        self.alert_callback()
+        self.alert_callback = nil
+    end
+end
+
+--- Responsible for updating the actor this character uses.
+---@protected
+function Character:updateActor()
+    self.actor:onWorldUpdate(self)
+end
+
+function Character:update()
+    self:updateActor()
+
+    self:updateEquipment()
+    self:updateWalkSpeed()
+    self:updateWalking()
+    self:updateMoved()
+    self:updateJumping()
+    self:updateSpin()
+    self:updateAlert()
 
     super.update(self)
 end

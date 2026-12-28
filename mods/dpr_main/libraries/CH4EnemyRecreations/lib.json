@@ -1,0 +1,39 @@
+{
+    "id": "CH4EnemyRecreations",
+    "version": "1.0.0",
+    "engineVersion": "0.11.0-dev",
+
+    "authors": [
+        "JaruEthaus",          // Manager of the library. 
+                               // Also recreated some things for Guei and the Titan Spawn, as well as a handful of enemy attacks.
+
+        "NelleMonelle",        // Recreated nearly all of the ActorSprites for the enemies, a majority of their ACTs, and made their enemy & encounter files.
+
+        "Diamond Deltahedron", // Helped recreate a few enemy attacks, namely Guei's.
+
+        "HmmNoPls",            // Ported the "scr_lerpvar" function from Deltarune, among a few other lerping functions.
+                               // Also recreated Winglade and helped with recreating the attacks for Organikk and Wicabel.
+
+        "TAIRAA",              // Helped port the attacks for Organikk, Balthizard, and Bibliox.
+
+        "YeetusSnoopy",        // A couple things from their Titan Spawn library, which were used as a basis for the Titan Spawn enemy recreation here.
+		
+        "AcousticJamm",        // Created a dynamic tired text system for Guei.
+
+        "NyakoFox",            // being awesome and swag
+    ],
+
+    "config": {
+        // Wicabel's Tuning action fixes config
+        "wicabel_tuning_fixes": {
+            // Gets the pitch for attack sound. Otherwise plays at pitch 1
+            "attack_sound_pitch": true,
+            // Allows weapons to override attack animation for Wicabel's Tuning action
+            "attack_sprite_override": true,
+            // Fixes a flaw where attack animation would play at slower speed
+            "attack_sprite_speed": true,
+            // Fixes a flaw where missing with second battler would show the wrong attack animation
+            "attack_sprite_miss": true
+        }
+    }
+}

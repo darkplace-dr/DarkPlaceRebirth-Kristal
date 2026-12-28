@@ -43,6 +43,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         susie = true,
+        len = true,
     }
 
     -- Character reactions
@@ -51,12 +52,39 @@ function item:init()
         ralsei = "Don't scoop me!",
         noelle = "That red... is that blood?",
         jamm = "Feels... vampiric.",
-        ceroba = "Don't even try it." -- she's NOT getting scooped up
+        calypso = "Aye, this feels wrong...",
+        ceroba = "Don't even try it.", -- she's NOT getting scooped up
+        len = "This is *uf* heavy...",
     }
+
+    self.len_axe_progress_flag = "len_axe_handling"
+end
+
+function item:getReaction(user_id, reactor_id, miniparty)
+    if reactor_id == "len" then
+        local len_axe_progress = Game:getFlag(self.len_axe_progress_flag, 0)
+        if len_axe_progress > 12 then
+            return "Axe of the century."
+        elseif len_axe_progress > 7 then
+            return "Not... so heavy anymore?"
+        elseif len_axe_progress > 3 then
+            return "Still a bit heavy..."
+        end
+    end
+    return super.getReaction(self, user_id, reactor_id, miniparty)
 end
 
 function item:onAttackHit(battler, enemy, damage)
     local heal_amount = math.ceil(battler.chara:getStat("health") * 0.1)
+
+    if battler.chara.id == "len" then
+        local len_axe_progress = Game:getFlag(self.len_axe_progress_flag, 0)
+        local new_heal_amount = heal_amount * (len_axe_progress / 60)
+        if new_heal_amount > heal_amount then
+            new_heal_amount = heal_amount
+        end
+        Game:addFlag(len_axe_progress, 1)
+    end
 
     battler:heal(heal_amount)
 end

@@ -48,6 +48,7 @@ function item:init()
     self.can_equip = {
         brenda = true,
         jamm = true,
+        len = true,
     }
 
     -- Character reactions
@@ -57,8 +58,15 @@ function item:init()
 		dess = "id rather get someone else to do it for me",
         noelle = "Print??? Return??? What is this saying???",
 		jamm = "Oh, yeah. This is easy to read.",
+        calypso = {
+            calypso = "This be... Barnary?",
+            jamm = "Binary.",
+            brenda = "Binary.",  -- if you want to change this, Brenda, feel free
+            len = "Binary.",
+        },
         ceroba = "Chujin would understand that. Not me.",
         noel = "This weapon is DEV CHARACTER SPECIFIC",
+        len = "What? This is just a script!",
     }
 end
 

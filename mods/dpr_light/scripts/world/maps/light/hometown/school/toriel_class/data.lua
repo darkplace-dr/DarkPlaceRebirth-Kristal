@@ -1,7 +1,7 @@
 return {
   version = "1.10",
   luaversion = "5.1",
-  tiledversion = "1.10.2",
+  tiledversion = "1.11.2",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -9,12 +9,14 @@ return {
   height = 12,
   tilewidth = 40,
   tileheight = 40,
-  nextlayerid = 8,
-  nextobjectid = 36,
+  nextlayerid = 10,
+  nextobjectid = 37,
   properties = {
     ["border"] = "leaves",
+    ["inside"] = true,
     ["light"] = true,
-    ["music"] = "deltarune/mus_school"
+    ["music"] = "deltarune/mus_school",
+    ["school"] = true
   },
   tilesets = {
     {
@@ -217,7 +219,7 @@ return {
       type = "objectgroup",
       draworder = "topdown",
       id = 4,
-      name = "objects",
+      name = "objects_party",
       class = "",
       visible = true,
       opacity = 1,
@@ -515,10 +517,10 @@ return {
       }
     },
     {
-      type = "imagelayer",
-      image = "../../../../../../../assets/sprites/world/maps/hometown/school/toriel_class_sunset.png",
-      id = 6,
-      name = "sunset",
+      type = "objectgroup",
+      draworder = "topdown",
+      id = 8,
+      name = "objects_overlay",
       class = "",
       visible = true,
       opacity = 1,
@@ -526,11 +528,54 @@ return {
       offsety = 0,
       parallaxx = 1,
       parallaxy = 1,
+      properties = {},
+      objects = {
+        {
+          id = 36,
+          name = "hometowndaynight",
+          type = "",
+          shape = "point",
+          x = 30,
+          y = 0,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          visible = true,
+          properties = {}
+        }
+      }
+    },
+    {
+      type = "imagelayer",
+      image = "../../../../../../../assets/sprites/world/maps/hometown/school/toriel_class_sunset.png",
+      id = 6,
+      name = "sunset",
+      class = "",
+      visible = false,
+      opacity = 1,
+      offsetx = 0,
+      offsety = 0,
+      parallaxx = 1,
+      parallaxy = 1,
       repeatx = false,
       repeaty = false,
-      properties = {
-        ["cond"] = "Game:getFlag(\"hometown_time\", \"day\") == \"sunset\""
-      }
+      properties = {}
+    },
+    {
+      type = "imagelayer",
+      image = "../../../../../../../assets/sprites/world/maps/hometown/school/toriel_class_sunset_overcast.png",
+      id = 9,
+      name = "sunset_overcast",
+      class = "",
+      visible = false,
+      opacity = 1,
+      offsetx = 0,
+      offsety = 0,
+      parallaxx = 1,
+      parallaxy = 1,
+      repeatx = false,
+      repeaty = false,
+      properties = {}
     },
     {
       type = "objectgroup",

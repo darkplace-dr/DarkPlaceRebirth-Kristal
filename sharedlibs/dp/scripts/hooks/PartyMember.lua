@@ -10,35 +10,7 @@ function PartyMember:init()
     -- Combos
     self.combos = {}
 
-    self.love = 1
-    self.exp = 0
-    self.max_exp = 99999
     self.kills = 0
-
-    -- Party member specific EXP requirements
-    -- The size of this table is the max LV
-    self.exp_needed = {
-        [ 1] = 0,
-        [ 2] = 10,
-        [ 3] = 30,
-        [ 4] = 70,
-        [ 5] = 120,
-        [ 6] = 200,
-        [ 7] = 300,
-        [ 8] = 500,
-        [ 9] = 800,
-        [10] = 1200,
-        [11] = 1700,
-        [12] = 2500,
-        [13] = 3500,
-        [14] = 5000,
-        [15] = 7000,
-        [16] = 10000,
-        [17] = 15000,
-        [18] = 25000,
-        [19] = 50000,
-        [20] = 99999
-    }
 
     self.future_heals = {}
 
@@ -59,9 +31,13 @@ function PartyMember:init()
 
     -- Extended title for party selection menu for the dev diner.
     self.title_extended = nil
-    
+
     -- Party member's elements
     self.element = {}
+end
+
+function PartyMember:getFountainLevelStats(level)
+    return self.stats
 end
 
 function PartyMember:getStarmanTheme() return "default" end
@@ -84,6 +60,16 @@ function PartyMember:onTurnStart(battler)
     end
     if turnHealing > 0 and Game.battle.turn_count > 1 then
         battler:heal(turnHealing)
+    end
+
+    if self.blackheart_charge then
+        local user = self.id
+        local user_index = Game.battle:getPartyIndex(user)
+        local action_data = {
+            data = Registry.createSpell("blackheart_charge"),
+            tp = 0,
+        }
+        Game.battle:pushForcedAction(battler, "SPELL", Game.battle:getActiveEnemies(), {tp = 0, data = Registry.createSpell("blackheart")})
     end
 end
 
@@ -262,18 +248,16 @@ function PartyMember:drawEquipStat(menu) end
 function PartyMember:onSave(data)
     data.opinions = self.opinions
 
-    data.exp = self.exp
-    data.love = self.love
-       
+    data.kills = self.kills
+
     data.combos = self:saveCombos()
 end
 
 function PartyMember:onLoad(data)
     self.opinions = data.opinions or self.opinions
 
-    self.exp = data.exp or self.exp
-    self.love = data.love or self.love
-       
+    self.kills = data.kills or self.kills
+
     self:loadCombos(data.combos or {})
 end
 
@@ -381,9 +365,15 @@ function PartyMember:hasSkills()
 end
 
 function PartyMember:getSkills()
-    local color = {1, 1, 1, 1}
-    for _,spell in ipairs(self:getSpells()) do
-        if spell:hasTag("spare_tired") and spell:isUsable(spell) and spell:getTPCost(spell) <= Game:getTension() then
+    local color_act = {1, 1, 1, 1}
+    local color_spell = {1, 1, 1, 1}
+    if Game.battle.encounter.unleash_threshold and Game.tension >= Game.battle.encounter.unleash_threshold then
+		color_act = function()
+            return ColorUtils.mergeColor(COLORS.yellow, COLORS.white, 0.5 + math.sin(Game.battle.pacify_glow_timer / 4) * 0.5)
+        end
+	end
+    for _, spell in ipairs(self:getSpells()) do
+        if spell:hasTag("spare_tired") and spell:isUsable(self) and spell:getTPCost(self) <= Game:getTension() then
             local has_tired = false
             for _,enemy in ipairs(Game.battle:getActiveEnemies()) do
                 if enemy.tired then
@@ -392,10 +382,10 @@ function PartyMember:getSkills()
                 end
             end
             if has_tired then
-                color = {0, 178/255, 1, 1}
+                color_spell = {0, 178/255, 1, 1}
 				if Game:getConfig("pacifyGlow") then
-					color = function ()
-                        return Utils.mergeColor({0, 0.7, 1, 1}, COLORS.white, 0.5 + math.sin(Game.battle.pacify_glow_timer / 4) * 0.5)
+					color_spell = function()
+                        return ColorUtils.mergeColor({0, 0.7, 1, 1}, COLORS.white, 0.5 + math.sin(Game.battle.pacify_glow_timer / 4) * 0.5)
                     end
                 end
             end
@@ -403,109 +393,10 @@ function PartyMember:getSkills()
     end
 	local skills = {}
 	if self:hasAct() then
-		table.insert(skills, {"ACT", "Do all\nsorts of\nthings", nil, function() Game.battle:setState("ENEMYSELECT", "ACT") end})
+		table.insert(skills, {"ACT", "Do all\nsorts of\nthings", color_act, function() Game.battle:setState("ENEMYSELECT", "ACT") end})
 	end
 	if self:hasSpells() then
-		table.insert(skills, {"Magic", "Cast\nSpells", color, function()
-            Game.battle:clearMenuItems()
-
-            -- First, register X-Actions as menu items.
-
-            if Game.battle.encounter.default_xactions and self:hasXAct() then
-                local spell = {
-                    ["name"] = Game.battle.enemies[1]:getXAction(self.battler),
-                    ["target"] = "xact",
-                    ["id"] = 0,
-                    ["default"] = true,
-                    ["party"] = {},
-                    ["tp"] = 0
-                }
-
-                Game.battle:addMenuItem({
-                    ["name"] = self:getXActName() or "X-Action",
-                    ["tp"] = 0,
-                    ["color"] = {self:getXActColor()},
-                    ["data"] = spell,
-                    ["callback"] = function(menu_item)
-                        Game.battle.selected_xaction = spell
-                        Game.battle:setState("ENEMYSELECT", "XACT")
-                    end
-                })
-            end
-
-            for id, action in ipairs(Game.battle.xactions) do
-                if action.party == self.id then
-                    local spell = {
-                        ["name"] = action.name,
-                        ["target"] = "xact",
-                        ["id"] = id,
-                        ["default"] = false,
-                        ["party"] = {},
-                        ["tp"] = action.tp or 0
-                    }
-
-                    Game.battle:addMenuItem({
-                        ["name"] = action.name,
-                        ["tp"] = action.tp or 0,
-                        ["description"] = action.description,
-                        ["color"] = action.color or {1, 1, 1, 1},
-                        ["data"] = spell,
-                        ["callback"] = function(menu_item)
-                            Game.battle.selected_xaction = spell
-                            Game.battle:setState("ENEMYSELECT", "XACT")
-                        end
-                    })
-                end
-            end
-
-            -- Now, register SPELLs as menu items.
-            for _,spell in ipairs(self:getSpells()) do
-                local color = spell.color or {1, 1, 1, 1}
-                if spell:hasTag("spare_tired") then
-                    local has_tired = false
-                    for _,enemy in ipairs(Game.battle:getActiveEnemies()) do
-                        if enemy.tired then
-                            has_tired = true
-                            break
-                        end
-                    end
-                    if has_tired then
-                        color = {0, 178/255, 1, 1}
-						if Game:getConfig("pacifyGlow") then
-							color = function ()
-								return Utils.mergeColor({0, 0.7, 1, 1}, COLORS.white, 0.5 + math.sin(Game.battle.pacify_glow_timer / 4) * 0.5)
-							end
-						end
-                    end
-                end
-                Game.battle:addMenuItem({
-                    ["name"] = spell:getName(),
-                    ["tp"] = spell:getTPCost(self),
-                    ["unusable"] = not spell:isUsable(self),
-                    ["description"] = spell:getBattleDescription(),
-                    ["party"] = spell.party,
-                    ["color"] = color,
-                    ["data"] = spell,
-                    ["callback"] = function(menu_item)
-                        Game.battle.selected_spell = menu_item
-
-                        if not spell:getTarget() or spell:getTarget() == "none" then
-                            Game.battle:pushAction("SPELL", nil, menu_item)
-                        elseif spell:getTarget() == "ally" then
-                            Game.battle:setState("PARTYSELECT", "SPELL")
-                        elseif spell:getTarget() == "enemy" then
-                            Game.battle:setState("ENEMYSELECT", "SPELL")
-                        elseif spell:getTarget() == "party" then
-                            Game.battle:pushAction("SPELL", Game.battle.party, menu_item)
-                        elseif spell:getTarget() == "enemies" then
-                            Game.battle:pushAction("SPELL", Game.battle:getActiveEnemies(), menu_item)
-                        end
-                    end
-                })
-            end
-
-            Game.battle:setState("MENUSELECT", "SPELL")
-        end})
+		table.insert(skills, {"Magic", "Cast\nSpells", color_spell, function() Game.battle:enterSpellMenu(Game.battle:getPartyBattler(self.id)) end})
 	end
 	if #self.combos > 0 then
 		table.insert(skills, {"Combos", "Multi\nParty\nAction", nil, function()
@@ -564,7 +455,7 @@ function PartyMember:getLightSkills()
                 color = {0, 178/255, 1, 1}
 				if Game:getConfig("pacifyGlow") then
 					color = function ()
-                        return Utils.mergeColor({0, 0.7, 1, 1}, COLORS.white, 0.5 + math.sin(Game.battle.pacify_glow_timer / 4) * 0.5)
+                        return ColorUtils.mergeColor({0, 0.7, 1, 1}, COLORS.white, 0.5 + math.sin(Game.battle.pacify_glow_timer / 4) * 0.5)
                     end
                 end
             end
@@ -639,7 +530,7 @@ function PartyMember:getLightSkills()
 						color = { 0, 178 / 255, 1, 1 }
 						if Game:getConfig("pacifyGlow") then
 							color = function ()
-								return Utils.mergeColor({0, 0.7, 1, 1}, COLORS.white, 0.5 + math.sin(Game.battle.pacify_glow_timer / 4) * 0.5)
+								return ColorUtils.mergeColor({0, 0.7, 1, 1}, COLORS.white, 0.5 + math.sin(Game.battle.pacify_glow_timer / 4) * 0.5)
 							end
 						end
 					end
@@ -681,7 +572,7 @@ function PartyMember:getStat(name, default, light)
     local stat = super.getStat(self, name, default, light)
     if name == "attack" then
         local success, amount = self:checkArmor("master_medallion")
-        stat = stat * (2^amount)
+        stat = stat * (2 ^ amount)
     end
     return stat
 end
@@ -690,39 +581,12 @@ function PartyMember:getLevel()
     return self.level
 end
 
-function PartyMember:getLOVE()
-    return self.love
+function PartyMember:onFountainLevelUp(level)
+    -- for special cases like Dess
 end
 
-function PartyMember:addExp(amount)
-    self.exp = Utils.clamp(self.exp + amount, 0, self.max_exp)
-
-    local leveled_up = false
-    while self.exp >= self:getNextLvRequiredEXP() and self.love < #self.exp_needed do
-        leveled_up = true
-        self.love = self.love + 1
-        self:onLevelUpLVLib(self.love)
-    end
-
-    return leveled_up
-end
-
-function PartyMember:onLevelUpLVLib(level)
-    self:increaseStat("health", 10)
-    self:increaseStat("attack", 2)
-    self:increaseStat("defense", 2)
-end
-
-function PartyMember:getExp()
-    return self.exp
-end
-
-function PartyMember:getNextLvRequiredEXP()
-    return self.exp_needed[self.love + 1] or 0
-end
-
-function PartyMember:getNextLv()
-    return Utils.clamp(self:getNextLvRequiredEXP() - self.exp, 0, self.max_exp)
+function PartyMember:getKills()
+    return self.kills
 end
 
 function PartyMember:getCommandOptions()
@@ -738,12 +602,12 @@ function PartyMember:applyHealBonus(amount, item)
     if item.block_heal_bonus then
         return amount
     end
-    
+
     -- Doesn't apply bonuses if the original heal amount is 0 or less, unless the config overrides this behaviour.
     if amount <= 0 and not Kristal.getLibConfig("pie", "alwaysApplyHealBonus", true) then
         return amount
     end
-    
+
     local equipment = self:getEquipment()
     local final_amount = amount
     local multiplier = 1
@@ -842,12 +706,22 @@ function PartyMember:getTitleExtended()
     return self.title_extended or self:getTitle()
 end
 
-function PartyMember:CharacterMenuDraw()
-
-end
+function PartyMember:CharacterMenuDraw() end
 
 function PartyMember:getElements()
     return self.element
+end
+
+function PartyMember:canLastStand()
+    if self:getWeapon() and self:getWeapon():hasLastStand() then
+        return true
+    end
+    for i = 1, 2 do
+        if self:getArmor(i) and self:getArmor(i):hasLastStand() then
+            return true
+        end
+    end
+    return false
 end
 
 return PartyMember

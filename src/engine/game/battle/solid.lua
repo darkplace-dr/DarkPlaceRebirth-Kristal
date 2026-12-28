@@ -1,4 +1,5 @@
---- An object that can be spawned in waves using [`Solid(filled, x, y, width, height)`](lua://Solid.init). \
+--- An object that can be spawned in waves using [`Solid(filled, x, y, width, height)`](lua://Solid.init).
+---
 --- This object pushes the soul as it moves and has the capability to squish it, dealing damage.
 ---
 ---@class Solid : Object
@@ -14,7 +15,7 @@
 local Solid, super = Class(Object)
 
 ---@param filled?   boolean    Whether the solid should be drawn filled in (Defaults to `false`)
----@param x?        number      
+---@param x?        number
 ---@param y?        number
 ---@param width?    number
 ---@param height?   number
@@ -84,8 +85,8 @@ function Solid:doMoveAmount(amount, x_mult, y_mult)
         self.y = self.y + (moved * y_mult)
         Object.uncache(self)
 
-        for _, soul in ipairs(self.stage:getObjects(Soul)) do
-            if self:collidesWith(soul) then
+        for _, soul in ipairs(Game.stage:getObjects(Soul)) do
+            if self:meetsObject(soul) then
                 soul_collided = true
 
                 self.collidable = false
@@ -103,29 +104,17 @@ function Solid:doMoveAmount(amount, x_mult, y_mult)
     return soul_collided
 end
 
---- *(Override)* Called whenever this solid squishes the soul. \
---- By default, this function is responsible for dealing damage to the soul if the solid deals squish damage, and then destroying the soul
+--- *(Override)* Called whenever this solid squishes the soul.
+---
+--- By default, this function is responsible for dealing damage to the soul if the solid deals squish damage.
 ---@param soul Soul
 function Solid:onSquished(soul)
-    --[[if soul.inv_timer == 0 and self.squish_damage and self.squish_damage ~= 0 then
-        local battler = Utils.pick(Game.battle:getActiveParty())
-        if battler then
-            battler:hurt(self.squish_damage)
-        end
+    if not Game:hasInvulnerability() and self.squish_damage and self.squish_damage ~= 0 then
+        Game.battle:hurt(self.squish_damage, false, "ANY")
 
-        soul.inv_timer = (4/3)
-    end]]
-
-    if self.squish_damage and self.squish_damage ~= 0 then
-        local battler = TableUtils.pick(Game.battle:getActiveParty())
-        if battler then
-            battler:hurt(self.squish_damage)
-        end
+        local inv_frames = Game:applyInvulnBonuses(Game:getDefaultInvulnFrames())
+        Game:setInvulnFrames(inv_frames)
     end
-
-    soul:explode()
-
-    Game.battle:endWaves()
 end
 
 function Solid:draw()

@@ -43,6 +43,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         jamm = true,
+        len = true,
     }
 
     -- Character reactions
@@ -52,11 +53,19 @@ function item:init()
         noelle = "O-oh, you just... Ow, my eye!",
 		dess = "stardew sucks ass",
         jamm = "Ol' reliable.",
+        calypso = {
+            calypso = "...Yer toys confuse me, Lu.",
+            jamm = "It's not a toy!",
+        },
         noel = "Crumbling, Pathetic, Embarrassing...",
         ceroba = {
             ceroba = "I thought only kids use these?",
-            jamm = "Nah. They're really good weapons."
-        }
+            jamm = "Nah. They're really good weapons.",
+            len = "See? he gets it.",
+        },
+        len = {
+            len = "Uh, yeah please!",
+        },
     }
 end
 

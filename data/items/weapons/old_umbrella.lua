@@ -46,16 +46,19 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         noel = true,
+        len = true,
     }
 
     -- Character reactions
     self.reactions = {
         noel = "What the FUCK?! Where did you get ANOTHER ONE?!",
         jamm = "I can take the rain.",
+        calypso = "There be a storm comin'...",
         ceroba = {
             ceroba = "This is anything but a weapon.",
             noel = "(Uh huh.)"
-        }
+        },
+        len = "Are we fighting the rain drops?",
     }
 end
 

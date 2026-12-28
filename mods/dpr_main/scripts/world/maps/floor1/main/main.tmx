@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="23" height="27" tilewidth="40" tileheight="40" infinite="0" nextlayerid="12" nextobjectid="98">
+<map version="1.11" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="23" height="27" tilewidth="40" tileheight="40" infinite="0" nextlayerid="45" nextobjectid="104">
  <editorsettings>
   <export target="data.lua" format="lua"/>
  </editorsettings>
@@ -10,7 +10,7 @@
  </properties>
  <tileset firstgid="1" source="../../../tilesets/main_area.tsx"/>
  <tileset firstgid="209" source="../../../tilesets/other-objects.tsx"/>
- <tileset firstgid="213" source="../../../tilesets/bright forest.tsx"/>
+ <tileset firstgid="214" source="../../../tilesets/bright forest.tsx"/>
  <objectgroup color="#ffaaff" id="8" name="objects_bg"/>
  <layer id="1" name="Tile Layer 1" width="23" height="27">
   <data encoding="csv">
@@ -120,8 +120,8 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,218,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,240,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,219,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,241,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -242,6 +242,13 @@
    </properties>
    <point/>
   </object>
+  <object id="98" name="npc" x="550" y="540">
+   <properties>
+    <property name="actor" value="len"/>
+    <property name="cutscene" value="hub.len"/>
+   </properties>
+   <point/>
+  </object>
   <object id="63" name="npc" x="465" y="150">
    <properties>
     <property name="actor" value="sans"/>
@@ -309,6 +316,13 @@
     <property name="once" type="bool" value="false"/>
    </properties>
   </object>
+  <object id="99" name="npc" x="236" y="332">
+   <properties>
+    <property name="actor" value="kicksguy"/>
+    <property name="text" value="* Hey man! Checks out my sick's kicks! They're coolio!"/>
+   </properties>
+   <point/>
+  </object>
  </objectgroup>
  <objectgroup color="#7f00ff" id="4" name="markers">
   <object id="35" name="south" x="460" y="1040">
@@ -342,6 +356,15 @@
    <point/>
   </object>
   <object id="85" name="shop" x="40" y="240">
+   <point/>
+  </object>
+  <object id="101" name="item1" x="180" y="490">
+   <point/>
+  </object>
+  <object id="102" name="item2" x="260" y="490">
+   <point/>
+  </object>
+  <object id="103" name="result" x="220" y="460">
    <point/>
   </object>
  </objectgroup>

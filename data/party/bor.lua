@@ -28,15 +28,13 @@ function character:init()
     self.has_xact = true
     -- X-Action name (displayed in this character's spell menu)
     self.xact_name = "B-Action"
-    
+
     -- Spells
     self:addSpell("ice_beam")
     self:addSpell("dual_heal")
     self:addSpell("peace")
     self:addSpell("sleep_mist")
 
-    self.love = 20
-    self.exp = 99999
     self.kills = 120
 
     self.lw_stats = {

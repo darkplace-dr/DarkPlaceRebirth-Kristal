@@ -23,7 +23,7 @@ return {
   },
   properties = {},
   wangsets = {},
-  tilecount = 8,
+  tilecount = 9,
   tiles = {
     {
       id = 0,
@@ -72,6 +72,12 @@ return {
       image = "../../../assets/sprites/world/apartment_doors/ken.png",
       width = 120,
       height = 160
+    },
+    {
+      id = 18,
+      image = "../../../assets/sprites/world/apartment_doors/zenore.png",
+      width = 165,
+      height = 162
     }
   }
 }

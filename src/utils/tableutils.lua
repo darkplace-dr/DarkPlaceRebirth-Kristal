@@ -190,7 +190,8 @@ function TableUtils.dump(o)
 end
 
 ---
---- Returns every numerically indexed value of a table. \
+--- Returns every numerically indexed value of a table.
+---
 --- This fixes the issue with `unpack()` not returning `nil` values.
 ---
 ---@generic T
@@ -342,7 +343,8 @@ function TableUtils.contains(tbl, val)
 end
 
 ---
---- Rotates the values of a 2-dimensional array. \
+--- Rotates the values of a 2-dimensional array.
+---
 --- As an example, the following table:
 --- ```lua
 --- {
@@ -386,7 +388,8 @@ function TableUtils.rotate(tbl, ccw)
 end
 
 ---
---- Flips the values of a 2-dimensional array, such that its columns become its rows, and vice versa. \
+--- Flips the values of a 2-dimensional array, such that its columns become its rows, and vice versa.
+---
 --- As an example, the following table:
 --- ```lua
 --- {
@@ -613,7 +616,8 @@ function TableUtils.getKeys(t)
 end
 
 ---
---- Returns whether a table starts with the specified values. \
+--- Returns whether a table starts with the specified values.
+---
 --- The function will also return a second value, created by copying the initial value and removing the prefix.
 ---
 ---@param value table      # The table to check the beginning of.
@@ -640,13 +644,14 @@ function TableUtils.startsWith(value, prefix)
 end
 
 ---
---- Returns whether a table ends with the specified values. \
+--- Returns whether a table ends with the specified values.
+---
 --- The function will also return a second value, created by copying the initial value and removing the suffix.
---- 
---- @param value table      # The table to check the end of.
---- @param suffix table     # The values that should be checked.
---- @return boolean success # Whether the value ended with the specified suffix.
---- @return table rest   # A new value created by removing the suffix substring or values from the initial value. If the result was unsuccessful, this value will simply be the initial unedited value.
+---
+---@param value table      # The table to check the end of.
+---@param suffix table     # The values that should be checked.
+---@return boolean success # Whether the value ended with the specified suffix.
+---@return table rest   # A new value created by removing the suffix substring or values from the initial value. If the result was unsuccessful, this value will simply be the initial unedited value.
 ---
 function TableUtils.endsWith(value, suffix)
     -- If the value is a table, check if the last few values match the suffix

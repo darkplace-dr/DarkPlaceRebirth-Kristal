@@ -43,11 +43,14 @@ function item:init()
     self.bonus_icon = nil
 
     -- Equippable characters (default true for armors, false for weapons)
-    self.can_equip = {}
+    self.can_equip = {
+        noel = false,
+    }
 
     -- Character reactions
     self.reactions = {
-
+        noel = "I have no soul.",
+        len = "Even tho i know i wouln't survive... i'll take it.",
     }
 end
 

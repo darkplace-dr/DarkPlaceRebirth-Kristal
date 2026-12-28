@@ -46,7 +46,8 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         noel = false,
-        ceroba = false
+        ceroba = false,
+        calypso = false,
     }
 
     -- Character reactions (key = party member id)
@@ -54,16 +55,18 @@ function item:init()
         susie = "W-HUH?! WHAT THE HELL?!",
         ralsei = "I've already had my fair share of this, haha.",
         noelle = "(WHERE THE FUCK DID YOU GET COCAINE)",
-        kris = "yummy",
+        kris = "yummy", -- kris talks???????
         brenda = "So... This IS legal here, right?",
         bor = "What? You want more o' that?",
         dess = "AYYYYY LETST GET FUCJKKED BABY!!!! WOSAAAAAAAAHSDFHGSDJFHK",
         berdly = "I-W-What?! I'm sorry, my friend. But even a GAMER has STANDARS.",
 		jamm = "A friend with herb is a true friend.",
         ["jamm+marcy"] = "I'll... I'll take this, Marcy.",
+        calypso = "...No.",
 		mario = "Mario's got to piss.",
         noel = "No.",
-        ceroba = "Who the fuck do you think I am!?"
+        ceroba = "Who the fuck do you think I am!?",
+        len = "(Just a little won't hurt, right?)",
     }
 end
 

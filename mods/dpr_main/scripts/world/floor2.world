@@ -104,6 +104,69 @@
             "width": 1680,
             "x": -2600,
             "y": 840
+        },
+        {
+            "fileName": "maps/floor2/jam/main.tmx",
+            "height": 600,
+            "width": 1720,
+            "x": -5440,
+            "y": 840
+        },
+        {
+            "fileName": "maps/floor2/main_1/main_1.tmx",
+            "height": 560,
+            "width": 880,
+            "x": -3600,
+            "y": -40
+        },
+        {
+            "fileName": "maps/floor2/apartments/len/pre_enter.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -5240,
+            "y": -920
+        },
+        {
+            "fileName": "maps/floor2/apartments/len/main/main.tmx",
+            "height": 800,
+            "width": 1120,
+            "x": -5240,
+            "y": -2080
+        },
+        {
+            "fileName": "maps/floor2/left.tmx",
+            "height": 560,
+            "width": 640,
+            "x": -5120,
+            "y": -40
+        },
+        {
+            "fileName": "maps/floor2/jam/2026/room_6.tmx",
+            "height": 480,
+            "width": 640,
+            "x": -5120,
+            "y": 360
+        },
+        {
+            "fileName": "maps/floor2/jam/room3.tmx",
+            "height": 800,
+            "width": 1200,
+            "x": -4960,
+            "y": 2080
+        },
+        {
+            "fileName": "maps/floor2/jam/cat_cafe/cat_cafe.tmx",
+            "height": 800,
+            "width": 1000,
+            "x": -4760,
+            "y": 2960
+        },
+        {
+            "fileName": "maps/floor2/jam/darkjamroom1chara1.tmx",
+            "height": 520,
+            "width": 760,
+            "x": -4520,
+            "y": 1480
         }
     ],
     "onlyShowAdjacentMaps": false,

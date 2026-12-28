@@ -16,7 +16,16 @@ World.mb_blacklist = {
     },
 }
 
+function World:init(map)
+    super.init(self, map)
+
+    self.tension_bar = self:createTensionBar()
+end
+
 function World:canMb(map)
+    if Game.temp_reload then
+        return false
+    end
     if (Kristal.DebugSystem:isMenuOpen() or Game:getFlag("s", false) or (self:hasCutscene() or Game.battle)) then
         return false
     end
@@ -64,22 +73,108 @@ function World:loadMap(...)
     super.loadMap(self, ...)
 end
 
+function World:transitionMusic(next, fade_out)
+    local music = ""
+    local volume = 1
+    local pitch = 1
+    if type(next) == "table" then
+        music = next[1]
+        volume = next[2]
+        pitch = next[3]
+    else
+        music = next
+    end
+    --
+    if music and music ~= "" then
+        if self.music.current ~= music then
+            if self.music:isPlaying() and fade_out then
+                self.music:fade(0, 10 / 30, function() self.music:stop() end)
+            elseif not fade_out then
+				if not Assets.getMusicPath(music) then
+					if not music then
+						Kristal.Console:warn("Music not found: \"" .. music .. "\"")
+						return
+					end
+					self.music:playFile(music, volume, pitch)
+				else
+					self.music:play(music, volume, pitch)
+				end
+            end
+        else
+            if not self.music:isPlaying() then
+                if not fade_out then
+					if not Assets.getMusicPath(music) then
+						if not music then
+							Kristal.Console:warn("Music not found: \"" .. music .. "\"")
+							return
+						end
+						self.music:playFile(music, volume, pitch)
+					else
+						self.music:play(music, volume, pitch)
+					end
+                end
+            else
+                self.music:fade(volume)
+            end
+        end
+    else
+        if self.music:isPlaying() then
+            if fade_out then
+                self.music:fade(0, 10 / 30, function() self.music:stop() end)
+            else
+                self.music:stop()
+            end
+        end
+    end
+end
+
+function World:createTensionBar()
+    local bar
+    if Game:isLight() and MagicalGlassLib then
+        bar = LightTensionBar(-25, 88, true)
+    else
+        bar = TensionBar(-25, 88, true)
+    end
+    bar:setParallax(0, 0)
+    bar.layer = WORLD_LAYERS["ui"]
+    return self:addChild(bar)
+end
+
+function World:hasReducedTension()
+    return self.map:hasReducedTension()
+end
+
+function World:update()
+    if not self.tension_bar or self.tension_bar:isRemoved() then
+        self.tension_bar = self:createTensionBar()
+    end
+    if not Game.world.menu then -- allow to show the bar in the menu(s?)
+        if self:inBattle() and Game:getFlag("tension_storage", false) and Game:getFlag("overworld_grazing", false) then
+            if not self.tension_bar.shown then
+                self.tension_bar:show()
+            end
+        else
+            if self.tension_bar.shown then
+                self.tension_bar:hide()
+            end
+        end
+    end
+
+    super.update(self)
+end
+
 function World:breakSoulShield()
     Assets.playSound("mirrorbreak")
-    self.soul:addChild(SoulExpandEffect())
-    local shard_x_table = {-2, 0, 2, 8, 10, 12}
-    local shard_y_table = {0, 3, 6}
-    for i = 1, 6 do
-        local x_pos = shard_x_table[((i - 1) % #shard_x_table) + 1]
-        local y_pos = shard_y_table[((i - 1) % #shard_y_table) + 1]
-        local shard = Sprite("player/heart_shard", self.soul.x + x_pos, self.soul.y + y_pos)
-        shard.physics.direction = math.rad(MathUtils.random(360))
-        shard.physics.speed = 7
-        shard.physics.gravity = 0.2
-        shard.layer = self.soul.layer
-        shard:play(5/30)
+    local expand_effect = Sprite(self.soul.sprite:getTexture(), 0, 0)
+    expand_effect:setOrigin(self.soul.sprite.origin_x, self.soul.sprite.origin_y)
+    expand_effect.graphics.grow = 0.1
+    expand_effect.graphics.fade = 0.05
+    expand_effect.graphics.fade_callback = function() expand_effect:remove() end
+    self.soul:addChild(expand_effect)
+    for i = 1, 5 do
+        local shard = HeartEffectShard(self.soul.x, self.soul.y)
+        shard.layer = self.soul.layer - 1
         self:addChild(shard)
-        shard:fadeOutAndRemove(1)
     end
 end
 

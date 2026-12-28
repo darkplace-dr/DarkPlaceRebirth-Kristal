@@ -44,6 +44,7 @@ function item:init()
     -- Equippable characters (default true for armors, false for weapons)
     self.can_equip = {
         ralsei = true,
+        len = true,
     }
 
     -- Character reactions
@@ -54,7 +55,12 @@ function item:init()
 		dess = ":)",
         ceroba = "(Kanako would love it...)",
         noel = "blatant lie",
-        jamm = "I never was a good cheerleader...",
+        jamm = {
+            jamm = "I never was a good cheerleader...",
+            calypso = "That's where yer wrong, Lu."
+        },
+        calypso = "Yer scarf lies...",
+        len = "I can do it!",
     }
 end
 
