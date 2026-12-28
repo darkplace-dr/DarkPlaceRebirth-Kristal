@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.11" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="16" height="66" tilewidth="40" tileheight="40" infinite="0" nextlayerid="13" nextobjectid="36">
+ <editorsettings>
+  <export target="data.lua" format="lua"/>
+ </editorsettings>
+ <properties>
+  <property name="border" value="none"/>
+  <property name="music" value="deltarune/titan_pre"/>
+ </properties>
+ <tileset firstgid="1" source="../../tilesets/pretitan_library.tsx"/>
+ <layer id="1" name="tiles" width="16" height="66">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup color="#0000ff" id="4" name="collisions">
+  <object id="9" x="0" y="1800" width="200" height="840"/>
+  <object id="10" x="440" y="1800" width="200" height="840"/>
+  <object id="18" x="195" y="1799">
+   <polygon points="5,1 -160,-40.35 -190,-80.763 -190,-121.018 -164,-159.853 -128,-186.432 -82.5455,-204.769 5.29545,-234.367 5,-799 -195,-799 -195,1"/>
+  </object>
+  <object id="20" x="252" y="1605">
+   <polygon points="0,0 139.5,1 249.833,25.3333 300.667,53.1667 302.25,79.25 184,113 -63.5,113 -160,79.6667 -160.667,51 -100.167,23.6667"/>
+  </object>
+  <object id="21" x="445" y="1799">
+   <polygon points="-5,1 160,-40.35 190,-80.763 190,-121.018 164,-159.853 128,-186.432 82.5455,-204.769 -5.29545,-234.367 -5,-799 195,-799 195,1"/>
+  </object>
+ </objectgroup>
+ <objectgroup id="2" name="objects_tiles">
+  <object id="2" gid="2" x="200" y="2600" width="240" height="200"/>
+  <object id="3" gid="2" x="200" y="2400" width="240" height="200"/>
+  <object id="4" gid="2" x="200" y="2200" width="240" height="200"/>
+  <object id="5" gid="2" x="200" y="2000" width="240" height="200"/>
+  <object id="6" gid="2" x="200" y="2800" width="240" height="200"/>
+  <object id="7" gid="3" x="0" y="1800" width="640" height="1800"/>
+ </objectgroup>
+ <objectgroup id="7" name="objects_tiles2">
+  <object id="16" gid="4" x="90" y="1720" width="468" height="66"/>
+  <object id="14" name="fountaintall" x="320" y="1270">
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="12" name="objects_roomglow">
+  <object id="34" name="roomglow" x="0" y="1800">
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup id="10" name="objects_fountain"/>
+ <objectgroup color="#ff00ff" id="6" name="objects_party">
+  <object id="13" name="transition" x="200" y="2640" width="240" height="40">
+   <properties>
+    <property name="map" value="church_prepretitan"/>
+    <property name="marker" value="entry_up"/>
+   </properties>
+  </object>
+  <object id="11" name="script" x="200" y="1950" width="240" height="40">
+   <properties>
+    <property name="cutscene" value="failed_roaring.main"/>
+    <property name="once" type="bool" value="false"/>
+   </properties>
+  </object>
+  <object id="35" name="script" x="200" y="1800" width="240" height="40">
+   <properties>
+    <property name="cutscene" value="failed_roaring.leave"/>
+    <property name="once" type="bool" value="false"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="3" name="objects_gradient" visible="0" opacity="0.5">
+  <object id="8" gid="1" x="640" y="2640" width="900" height="640" rotation="-90"/>
+ </objectgroup>
+ <objectgroup color="#aa00ff" id="5" name="markers">
+  <object id="12" name="entry" x="320" y="2600">
+   <point/>
+  </object>
+  <object id="15" name="spawn" x="320" y="2480">
+   <point/>
+  </object>
+ </objectgroup>
+</map>

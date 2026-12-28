@@ -37,6 +37,7 @@ function Prophecy:init(data)
     self.break_silent = properties["break_silent"]
 	self.break_second_silent = properties["break_second_silent"]
 	self.break_sparkles = properties["break_sparkles"]
+	self.break_shards_y_target = properties["break_shards_y_target"]
 
 	self.no_back = properties["no_back"] or false
 
@@ -131,7 +132,7 @@ function Prophecy:getSortPosition()
 end
 
 function Prophecy:breakProphecy(type, sprite, sparkles, silent, second_silent)
-	local destroytype = type or self.break_type
+	local destroytype = type or self.break_type or 0
 	local silent = self.break_silent or silent or false
 	local second_silent = self.break_second_silent or second_silent or false
 	local sparkles = self.break_sparkles or sparkles or true
@@ -165,7 +166,7 @@ function Prophecy:breakProphecy(type, sprite, sparkles, silent, second_silent)
 			for i = 1,30 do
 				local groundshard = ProphecyGroundShard((self.x - 199) + ((i * 398) / 30) + MathUtils.random(-30, 30), self.y + MathUtils.random(120))
 				groundshard.layer = self.layer
-				groundshard.ytarg = self.y + SCREEN_HEIGHT/2
+				groundshard.ytarg = self.break_shards_y_target or self.y + SCREEN_HEIGHT/2
 				if destroytype == 3 then
 					groundshard.ytarg = groundshard.ytarg + 10000
 					self.world.timer:after(280/30, function()
@@ -176,7 +177,7 @@ function Prophecy:breakProphecy(type, sprite, sparkles, silent, second_silent)
 			end
 		end
 		if destroytype < 2 then
-			timer:after(120/30, function()
+			self.world.timer:after(120/30, function()
 				broken_container:remove()
 			end)
 			self:remove()
@@ -187,10 +188,10 @@ function Prophecy:breakProphecy(type, sprite, sparkles, silent, second_silent)
 			Assets.playSound("break1", 1, 0.95)
 		end
 		if not second_silent then
-			timer:after(delaytime+2/30, function() Assets.playSound("glassbreak", 0.4, 0.6) end)
-			timer:after(delaytime/30, function() Assets.playSound("sparkle_glock", 0.5, 0.8) end)
-			timer:after(delaytime/30, function() Assets.playSound("sparkle_glock", 0.5, 0.71) end)
-			timer:after(delaytime/30, function() Assets.playSound("punchmed", 0.95, 0.7) end)
+			self.world.timer:after((delaytime+2)/30, function() Assets.playSound("glassbreak", 0.4, 0.6) end)
+			self.world.timer:after(delaytime/30, function() Assets.playSound("sparkle_glock", 0.5, 0.8) end)
+			self.world.timer:after(delaytime/30, function() Assets.playSound("sparkle_glock", 0.5, 0.71) end)
+			self.world.timer:after(delaytime/30, function() Assets.playSound("punchmed", 0.95, 0.7) end)
 		end
 	end
 
@@ -204,7 +205,7 @@ function Prophecy:breakProphecy(type, sprite, sparkles, silent, second_silent)
 			s.physics.speed = 2
 			s.physics.friction = 0.5
 			s.physics.direction = math.rad(MathUtils.random(360))
-			timer:after(delaytime/30, function()
+			self.world.timer:after(delaytime/30, function()
 				s.physics.gravity = 0.5 + MathUtils.random(0.1)
 				s.physics.friction = 0
 				s.physics.speed = 2
@@ -215,10 +216,10 @@ function Prophecy:breakProphecy(type, sprite, sparkles, silent, second_silent)
 			s.physics.speed = 2
 			s.physics.friction = 0.5
 			s.physics.direction = math.rad(MathUtils.random(360))
-			timer:after(delaytime/30, function()
+			self.world.timer:after(delaytime/30, function()
 				s.physics.speed = 4
 				s.physics.friction = 0.4
-				timer:lerpVar(s, "alpha", s.alpha, 0, 20)
+				self.world.timer:lerpVar(s, "alpha", s.alpha, 0, 20)
 			end)
 		end
 		if destroytype == 2 then
@@ -235,7 +236,7 @@ function Prophecy:breakProphecy(type, sprite, sparkles, silent, second_silent)
 			end
 			s.physics.speed, s.physics.direction = s:getSpeedDir()
 			s.physics.gravity_direction = math.rad(270)
-			timer:after(delaytime/30, function()
+			self.world.timer:after(delaytime/30, function()
 				s.physics.gravity = 0.25 + MathUtils.random(0.1)
 				s.physics.friction = 0
 				s.physics.speed = 2 + (((#sprites - i) / #sprites) * 15)
@@ -250,7 +251,7 @@ function Prophecy:breakProphecy(type, sprite, sparkles, silent, second_silent)
 			s.physics.friction = 0.5
 			s.physics.direction = math.rad(270)
 			local delay = (delaytime * MathUtils.random(5)) + 1
-			timer:after(delay/30, function()
+			self.world.timer:after(delay/30, function()
 				s.physics.gravity = 0.5 + MathUtils.random(0.1)
 				s.physics.friction = 0
 				s.physics.speed = 2

@@ -1,7 +1,7 @@
 ---@class ProphecyScrollFX: FXBase
 local ProphecyShaderFX, super = Class(ShaderFX)
 
-function ProphecyShaderFX:init(opacity, color, priority)
+function ProphecyShaderFX:init(opacity, color, draw_after, priority)
     super.init(self, "prophecy", {}, nil, priority)
 
     self.texture_1 = Assets.getTexture("backgrounds/IMAGE_DEPTH_EXTEND_MONO_SEAMLESS_POW2")
@@ -11,11 +11,14 @@ function ProphecyShaderFX:init(opacity, color, priority)
 	self.opacity = opacity or 1
 	self.col = color or {0.2588, 0.8157, 1}
     self.transformed = false
+	self.draw_after = draw_after or false
 end
 
 function ProphecyShaderFX:draw(texture)
-    local last_shader = love.graphics.getShader()
-    love.graphics.setShader(self.shader)
+	if self.draw_after then
+		Draw.drawCanvas(texture)
+	end
+    Draw.pushShader(self.shader)
     self.shader:send("time", Kristal.getTime() * 15)
     self.shader:send("opacity", self.opacity)
 	if self.parent.parallax_x or self.parent.parallax_y then
@@ -27,7 +30,7 @@ function ProphecyShaderFX:draw(texture)
 	end		
     self.shader:sendColor("col", self.col)
     Draw.drawCanvas(texture)
-    love.graphics.setShader(last_shader)
+	Draw.popShader()
 end
 
 return ProphecyShaderFX

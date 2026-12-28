@@ -86,7 +86,11 @@ function RoomGlow:update()
 					sfx.scale = self.actind*2
 					sfx.alpha = self.actind
 				else
-					chara:addFX(ChurchShadowFX(), "shadow")
+					if Game.world.map.id == "church_pretitan" then
+						chara:addFX(MaskedChurchShadowFX(), "shadow")
+					else
+						chara:addFX(ChurchShadowFX(), "shadow")
+					end
 				end
 			end
         end

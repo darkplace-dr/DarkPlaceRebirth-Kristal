@@ -65,6 +65,7 @@ function actor:init(style)
         ["climb/climbl_windr"] = {-3, -12},
         ["climb/climbr_windl"] = {-3, -12},
         ["climb/climbr_windr"] = {-3, -12},
+		["up_shock"] = {-2, 3}
     }, false)
 end
 
