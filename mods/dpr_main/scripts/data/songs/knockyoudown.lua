@@ -92,6 +92,7 @@ local _startdelay = roundToBeat(-2 * (240 / _bpm), _bpm)
 return {
     bpm = 195;
     title = "Knock You Down!!";
+	score_flag_name = "KnockYouDown";
 	track_length = 137.846;
     notespacing = 60;
 	notespeed = 120;
