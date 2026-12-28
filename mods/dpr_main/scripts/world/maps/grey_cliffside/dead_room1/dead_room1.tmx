@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="20" height="24" tilewidth="40" tileheight="40" infinite="0" nextlayerid="13" nextobjectid="105">
+<map version="1.10" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="20" height="24" tilewidth="40" tileheight="40" infinite="0" nextlayerid="14" nextobjectid="107">
  <editorsettings>
   <export target="data.lua" format="lua"/>
  </editorsettings>
@@ -154,16 +154,15 @@
   <object id="53" gid="86" x="40" y="374" width="180" height="168"/>
   <object id="54" gid="85" x="680" y="560" width="70" height="136"/>
   <object id="55" gid="86" x="120" y="760" width="180" height="168"/>
-  <object id="65" name="script" x="-40" y="720" width="40" height="216">
+  <object id="65" name="script" x="-40" y="720" width="40" height="240">
    <properties>
     <property name="cutscene" value="cliffside.blocksintroright"/>
     <property name="once" type="bool" value="false"/>
    </properties>
   </object>
-  <object id="89" name="script" x="0" y="720" width="40" height="216">
+  <object id="89" name="script" x="0" y="720" width="40" height="240">
    <properties>
     <property name="cutscene" value="cliffside.force_susie"/>
-    <property name="flagcheck" value="!cliffside_susie"/>
     <property name="once" type="bool" value="false"/>
    </properties>
   </object>
@@ -200,6 +199,15 @@
    <point/>
   </object>
   <object id="41" name="entry_2" x="40" y="820">
+   <point/>
+  </object>
+ </objectgroup>
+ <objectgroup color="#00ff00" id="13" name="controllers">
+  <object id="105" name="cantleave_controller" type="toggle" x="0" y="680">
+   <properties>
+    <property name="flag" value="!cliffside_susie"/>
+    <property name="target" type="object" value="89"/>
+   </properties>
    <point/>
   </object>
  </objectgroup>
