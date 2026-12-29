@@ -5,6 +5,7 @@ function map:init(world, data)
 	
 	self.afterimage_timer = 0
 	self.after_fountain_parts = {}
+	self.world.can_open_menu = false
 end
 
 function map:onEnter()

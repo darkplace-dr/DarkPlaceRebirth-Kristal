@@ -764,7 +764,7 @@ return {
           visible = true,
           properties = {
             ["alwaysvisible"] = true,
-            ["break_shards_y_target"] = 980,
+            ["break_shards_y_target"] = 960,
             ["offx"] = 0,
             ["offy"] = 0,
             ["spr_offx"] = 49,
@@ -833,7 +833,7 @@ return {
           visible = true,
           properties = {
             ["alwaysvisible"] = true,
-            ["break_shards_y_target"] = 480,
+            ["break_shards_y_target"] = 460,
             ["offx"] = 0,
             ["offy"] = 0,
             ["spr_offx"] = 49,

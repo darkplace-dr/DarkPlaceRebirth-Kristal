@@ -55,11 +55,43 @@ return {
 		party_walking = false
 		cutscene:text("* (As Susie starts retelling her story,[wait:5] you close your eyes and focus on the past...)")
 
-		cutscene:text("EVERYONE GET IN THE FLASHBACK WE'RE LEAVING THIS CLIFFSIDE NOW WHAT THE IMPOSSIBLE THIS ISN'T THE FLASHBACK NOOOO NOOOO CUTSCENE SKIPPIIIIIIIIIIING")
 		cutscene:wait(1)
-
-		--cutscene:wait(cutscene:fadeIn(4))
-
+		
+	    local old_party = {}
+	    for _,v in ipairs(Game.party) do
+	    	table.insert(old_party, v.id)
+	    end
+		Game:setFlag("flashbackOldParty", old_party)
+	    Game:setPartyMembers("kris", "susie", "ralsei")
+		Game:setFlag("flashbackCutsceneProgress", 1)
+        cutscene:loadMap("church_prepretitan", "spawn_flashback")
+		for _, trans in ipairs(Game.world.map:getEvents("transition")) do
+			trans.collider.collidable = false
+		end
+		local kris = cutscene:getCharacter("kris")
+		cutscene:fadeIn(2)
+		cutscene:wait(cutscene:walkTo(kris, "flashback_kris_end"))
+		for _, trans in ipairs(Game.world.map:getEvents("transition")) do
+			trans.collider.collidable = true
+		end
+		cutscene:wait(0.5)
+		kris:setFacing("down")
+	end,
+	
+	after_flashback = function(cutscene)
+		cutscene:fadeOut(0)
+		if Game:getFlag("flashbackOldParty", nil) then
+			Game:setPartyMembers(TableUtils.unpack(Game:getFlag("flashbackOldParty", nil)))
+			Game:setFlag("flashbackOldParty", nil)
+		else
+			Game:setPartyMembers("hero", "susie")
+		end
+        cutscene:loadMap("grey_cliffside/knight_encounter", "entry_r")
+		Game.world.can_open_menu = true
+		cutscene:detachFollowers()
+		local hero = cutscene:getCharacter("hero")
+		local susie = cutscene:getCharacter("susie")
+		
 		local kris_past = Sprite("party/kris/dark/sword_run", 320, 155)
 		kris_past:setParallax(0)
 		kris_past:setScale(2)
@@ -163,21 +195,22 @@ return {
 		susie:setSprite("shock_up")
 		cutscene:look(hero, "right")
 		cutscene:fadeIn(0)
-		local _, w = cutscene:alert(susie)
+		local w, _ = cutscene:alert(susie)
 		cutscene:wait(w)
 		cutscene:text("* Hero![wait:5] Hide!", "intense_angry", susie)
 		cutscene:text("* What...?", "shocked", hero)
 
 		cutscene:look(hero, "up")
 		cutscene:wait(0.2)
-		_, w = cutscene:alert(hero)
+		w, _ = cutscene:alert(hero)
 		cutscene:wait(w)
 
 		susie:resetSprite()
 		cutscene:waitMultiple(
-			cutscene:walkTo(susie, 216, 1100),
-			cutscene:walkTo(hero, 280, 1100),
-			cutscene:panTo(60, Game.world.camera.y)
+			cutscene:walkTo(susie, 176, 1100),
+			cutscene:walkTo(hero, 240, 1100)
 		)
+		cutscene:wait(cutscene:panTo(20, Game.world.camera.y))
+		Game:setFlag("flashbackCutsceneProgress", 2)
 	end
 }
