@@ -19,13 +19,13 @@ return {
     {
       name = "church_library_2",
       firstgid = 1,
-      filename = "../tilesets/church_library_2.tsx"
+      filename = "../../tilesets/church_library_2.tsx"
     },
     {
       name = "pretitan_library",
       firstgid = 261,
-      filename = "../tilesets/pretitan_library.tsx",
-      exportfilename = "../tilesets/pretitan_library.lua"
+      filename = "../../tilesets/pretitan_library.tsx",
+      exportfilename = "../../tilesets/pretitan_library.lua"
     }
   },
   layers = {

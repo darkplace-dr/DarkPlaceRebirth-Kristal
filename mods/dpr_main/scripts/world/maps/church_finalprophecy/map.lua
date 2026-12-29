@@ -1,5 +1,10 @@
 local map, super = Class(Map)
 
+function map:init(world, data)
+	super.init(self, world, data)
+	self.world.can_open_menu = false
+end
+
 function map:onEnter()
 	if not Game:getFlag("flashback_prophecy_final") then
 		self.hsv_fx = HSVShiftFX(true, 3000)

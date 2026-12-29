@@ -185,7 +185,7 @@ return {
 	    Game.world:shake(10)
 	    kris:shake(10)
 
-	    Game.world:addChild(DamageNumber("damage", Game.party[1].health-1, kris.x + 4, kris.y - 20, COLORS.red))
+	    Game.world:addChild(DamageNumber("damage", 200, kris.x + 4, kris.y - 20, COLORS.red))
 
 	    cutscene:wait(1)
 
@@ -427,5 +427,7 @@ return {
 		susie:resetSprite()
 
 		cutscene:wait(2)
+		cutscene:wait(cutscene:fadeOut(2))
+		cutscene:gotoCutscene("knight_encounters.after_flashback")
 	end
 }
