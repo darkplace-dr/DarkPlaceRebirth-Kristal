@@ -28,6 +28,13 @@ return {
         unlocked_party_checks = { "ceroba", "jamm" }
     },
     {
+        name = "Ceroba & Queen",
+        actors = { "ceroba", "queen" },
+        actor_options = { queen = { sprite = "laugh" } },
+        cutscene = "breaks.ceroba_queen",
+        unlocked_party_checks = { "ceroba" }
+    },
+    {
         name = "1225",
         actors = { "dess" },
         actor_options = { dess = { sprite = "teehee" } },

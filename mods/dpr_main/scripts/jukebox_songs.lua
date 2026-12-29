@@ -216,6 +216,15 @@ return {
     album = "dr_ch1"
   },
   {
+    name = "Queen",
+    file = "deltarune/queen",
+    composer = "Toby Fox",
+    released = "2021",
+    origin = "Deltarune",
+    album = "dr_ch2",
+    bpm = 120
+  },
+  {
     name = "Berdly",
     file = "deltarune/berdly_theme",
     composer = "Toby Fox",
