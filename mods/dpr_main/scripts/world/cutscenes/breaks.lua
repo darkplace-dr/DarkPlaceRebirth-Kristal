@@ -26,12 +26,12 @@ return {
         cutscene:text("* Huh?", "surprised", "ceroba")
         cutscene:text("* I feel comfortable with it.[wait:5] I feel like it fits me just right.", "smirk", "jamm")
 
-        local susie = Game.world:spawnNPC("susie", 980, 320)
+        local susie = Game.world:spawnNPC("susie", 1000, 320)
         cutscene:wait(cutscene:walkToSpeed(susie, 810, susie.y, 6))
         susie:setSprite("walk_back_arm/left")
         cutscene:text("* Heh,[wait:5] just like my ax fits ME.", "smile", "susie")
 
-        local hero = Game.world:spawnNPC("hero", 980, 440)
+        local hero = Game.world:spawnNPC("hero", 1000, 440)
         cutscene:wait(cutscene:walkToSpeed(hero, 810, hero.y, 6))
         cutscene:text("* And like my sword fits ME!", "happy", "hero")
 
@@ -40,14 +40,78 @@ return {
         cutscene:look(jamm, "right")
 
         cutscene:resetSprite(susie)
-        cutscene:walkToSpeed(susie, 980, susie.y, 6)
-        cutscene:wait(cutscene:walkToSpeed(hero, 980, hero.y, 6))
+        cutscene:walkToSpeed(susie, 1000, susie.y, 6)
+        cutscene:wait(cutscene:walkToSpeed(hero, 1000, hero.y, 6))
 
         cutscene:text("* Also,[wait:5] don't tell the others,[wait:5] but...", "neutral", "jamm")
         cutscene:look(jamm, "left")
         cutscene:text("* I'm kinda ass at melee combat.", "nervous", "jamm")
 
         cutscene:gotoCutscene("breaks.after", { ceroba, jamm, susie, hero })
+    end,
+    ceroba_queen = function(cutscene, ceroba, queen)
+        queen:setAnimation("laugh")
+        cutscene:text("* So...[wait:5] What's so funny?", "unamused", "ceroba")
+
+        Assets.playSound("whip_crack_only")
+        queen:resetSprite()
+        queen:setFacing("left")
+        cutscene:wait(1)
+
+        local queen_theme = nil
+        if Game:getFlag("curJukeBoxSong") ~= "deltarune/queen" then
+            Game.world.music:pause()
+            queen_theme = Music("deltarune/queen", 1)
+        end
+
+        cutscene:text("* Oh Dear Don't You Get It", "big_smile", "queen")
+        cutscene:text("* A Little Birdie Told Me (Not Burghley)", "smile", "queen")
+        cutscene:text("* That You Have A Hard Time Understanding Technology", "smile_side_l", "queen")
+        cutscene:text("* And It Just So Happens That I Am", "neutral", "queen")
+        cutscene:text("* The Perfect Representation Of That Term", "tongue", "queen")
+        cutscene:text("* Wait.[wait:5].[wait:5].[wait:5] Are you.[wait:5].[wait:5].", "surprised", "ceroba")
+        cutscene:text("* A.[wait:5].[wait:5].[wait:5] robot?[wait:5]?", "nervous", "ceroba")
+        cutscene:text("* Your Guess Would Be:[wait:5] Correct", "true", "queen")
+        cutscene:text("* My Serial Number Is Q5U4EX7YY2E9N", "surprise", "queen")
+        cutscene:text("* But Darling Just For You I Give The Privilege", "sorry", "queen")
+        cutscene:text("* To Call Me[wait:5] \"Queen\"", "tongue", "queen")
+
+        local susie = Game.world:spawnNPC("susie", 1000, 320)
+        cutscene:wait(cutscene:walkToSpeed(susie, 810, susie.y, 6))
+        cutscene:text("* Everybody calls her that.", "annoyed", "susie")
+        cutscene:text("* Shush Sussy Adults Are Talking", "smirk", "queen")
+        cutscene:text("* Whatever.", "nervous_side", "susie")
+        cutscene:wait(cutscene:walkToSpeed(susie, 1000, susie.y, 6))
+        susie:remove()
+
+        cutscene:text("* Okay Where Were We", "smile_side_r", "queen")
+        cutscene:text("* You said I could call you.[wait:5].[wait:5].[wait:5] \"Queen\".", "unamused", "ceroba")
+        cutscene:text("* Ah Of Course", "big_smile", "queen")
+        cutscene:text("* Say Do You Have A Name", "analyze", "queen")
+        cutscene:text("* I Need It To Check Your Search History", "neutral", "queen")
+        cutscene:text("* To Adjust And Be What You Like The Most", "smirk", "queen")
+        cutscene:text("* Ceroba.[wait:5] Ceroba Ketsukane.", "closed_eyes", "ceroba")
+        cutscene:text("* Alright Give Me A Second", "nice", "queen")
+
+        Assets.playSound("queen/hoot_2")
+        cutscene:text("* ", "surprise_side", "queen")
+        cutscene:text("* I Couldn't Find Anything At All", "pout", "queen")
+        cutscene:text("* Do You Even Use The Internet", "what", "queen")
+        cutscene:text("* The.[wait:5].[wait:5].[wait:5] What-[wait:5]ternet?", "surprised", "ceroba")
+
+        Assets.playSound("queen/hoot")
+        cutscene:text("* ", "@@", "queen")
+        cutscene:text("* I Have Very Very Much To Show To You", "smile_side_l", "queen")
+        cutscene:text("* Come Check Up On Me Once The Internet Connection Is Back", "sorry", "queen")
+        cutscene:text("* You Will Be Welcome In My Room Anytime Roba", "smile_side_l", "queen")
+        cutscene:text("* (It's Ceroba.[wait:5].[wait:5].[wait:5])", "unamused", "ceroba")
+
+        if Game:getFlag("curJukeBoxSong") ~= "deltarune/queen" then
+            queen_theme:stop()
+            Game.world.music:resume()
+        end
+
+        cutscene:gotoCutscene("breaks.after", { ceroba, queen })
     end,
     onetwotwofive = function(cutscene, dess)
         cutscene:text("* Hey look at my impersonations.", "teehee", "dess")

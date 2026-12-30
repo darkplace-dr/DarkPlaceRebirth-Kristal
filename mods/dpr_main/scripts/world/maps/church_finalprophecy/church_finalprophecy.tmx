@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="184" height="30" tilewidth="40" tileheight="40" infinite="0" nextlayerid="16" nextobjectid="71">
+<map version="1.11" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="184" height="30" tilewidth="40" tileheight="40" infinite="0" nextlayerid="16" nextobjectid="71">
  <editorsettings>
   <export target="data.lua" format="lua"/>
  </editorsettings>
  <properties>
-  <property name="border" value="none"/>
+  <property name="border" value="church_c"/>
   <property name="music" value="deltarune/creepychase"/>
  </properties>
  <tileset firstgid="1" source="../../tilesets/church_library_2.tsx"/>
@@ -248,7 +248,7 @@
   <object id="53" name="prophecy" x="600" y="850">
    <properties>
     <property name="alwaysvisible" type="bool" value="true"/>
-    <property name="break_shards_y_target" type="float" value="980"/>
+    <property name="break_shards_y_target" type="float" value="960"/>
     <property name="offx" type="float" value="0"/>
     <property name="offy" type="float" value="0"/>
     <property name="spr_offx" type="float" value="49"/>
@@ -289,7 +289,7 @@ IS LOST FOR THE TALE</property>
   <object id="56" name="prophecy" x="3400" y="339">
    <properties>
     <property name="alwaysvisible" type="bool" value="true"/>
-    <property name="break_shards_y_target" type="float" value="480"/>
+    <property name="break_shards_y_target" type="float" value="460"/>
     <property name="offx" type="float" value="0"/>
     <property name="offy" type="float" value="0"/>
     <property name="spr_offx" type="float" value="49"/>

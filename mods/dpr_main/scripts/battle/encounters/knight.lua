@@ -7,9 +7,9 @@ function Knight:init()
 
     self.background = false
 
-    self.music = "knight"
+    self.music = "knightboss_a"
 
-    self:addEnemy("knight", 480, 180)
+    self:addEnemy("knight", 440, 150)
 end
 
 function Knight:getPartyPosition(index)
@@ -33,7 +33,7 @@ function Knight:update()
     super.update(self)
 
     for i, v in ipairs(Game.battle.party) do
-        v.sprite.y = math.sin(Game.world.map.siner/30) * 4
+        v.sprite.y = math.sin((Game.world.map.siner - (2.5 * DTMULT))/30) * 4
     end
 end
 
