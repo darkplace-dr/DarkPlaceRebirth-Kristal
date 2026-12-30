@@ -15,7 +15,8 @@ World.mb_blacklist = {
         "fwood",
         "church_prepretitan",
         "church_pretitan",
-        "church_finalprophecy"
+        "church_finalprophecy",
+        "church_darkswords"
     },
 }
 
