@@ -195,22 +195,24 @@ return {
 		susie:setSprite("shock_up")
 		cutscene:look(hero, "right")
 		cutscene:fadeIn(0)
-		local w, _ = cutscene:alert(susie)
-		cutscene:wait(w)
+		cutscene:wait(cutscene:alert(susie))
 		cutscene:text("* Hero![wait:5] Hide!", "intense_angry", susie)
 		cutscene:text("* What...?", "shocked", hero)
 
 		cutscene:look(hero, "up")
 		cutscene:wait(0.2)
-		w, _ = cutscene:alert(hero)
-		cutscene:wait(w)
+		cutscene:wait(cutscene:alert(hero))
 
 		susie:resetSprite()
-		cutscene:waitMultiple(
-			cutscene:walkTo(susie, 176, 1100),
-			cutscene:walkTo(hero, 240, 1100)
-		)
-		cutscene:wait(cutscene:panTo(20, Game.world.camera.y))
+		cutscene:walkTo(susie, 196, 1100, 1, "up")
+		cutscene:walkTo(hero, 256, 1100, 1, "up")
+		cutscene:panTo(60, Game.world.camera.y, 1)
+		cutscene:wait(1.5)
+		cutscene:panTo(Game.world.camera.x, Game.world.camera.y - 400, 3)
+		cutscene:wait(1.5)
+		Game.world.music:play("deltarune/knight_appears", 0, 1)
+		Game.world.music:fade(1, 1)
+		cutscene:wait(3)
 		Game:setFlag("flashbackCutsceneProgress", 2)
 	end
 }

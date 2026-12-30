@@ -1,7 +1,7 @@
 return {
   version = "1.11",
   luaversion = "5.1",
-  tiledversion = "1.12.1",
+  tiledversion = "1.11.2",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -12,7 +12,7 @@ return {
   nextlayerid = 13,
   nextobjectid = 36,
   properties = {
-    ["border"] = "none",
+    ["border"] = "church_c",
     ["music"] = "deltarune/titan_pre"
   },
   tilesets = {
@@ -134,7 +134,6 @@ return {
           width = 200,
           height = 840,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -148,7 +147,6 @@ return {
           width = 200,
           height = 840,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -162,7 +160,6 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
-          opacity = 1,
           visible = true,
           polygon = {
             { x = 5, y = 1 },
@@ -189,7 +186,6 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
-          opacity = 1,
           visible = true,
           polygon = {
             { x = 0, y = 0 },
@@ -215,7 +211,6 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
-          opacity = 1,
           visible = true,
           polygon = {
             { x = -5, y = 1 },
@@ -258,7 +253,6 @@ return {
           width = 240,
           height = 200,
           rotation = 0,
-          opacity = 1,
           gid = 2,
           visible = true,
           properties = {}
@@ -273,7 +267,6 @@ return {
           width = 240,
           height = 200,
           rotation = 0,
-          opacity = 1,
           gid = 2,
           visible = true,
           properties = {}
@@ -288,7 +281,6 @@ return {
           width = 240,
           height = 200,
           rotation = 0,
-          opacity = 1,
           gid = 2,
           visible = true,
           properties = {}
@@ -303,7 +295,6 @@ return {
           width = 240,
           height = 200,
           rotation = 0,
-          opacity = 1,
           gid = 2,
           visible = true,
           properties = {}
@@ -318,7 +309,6 @@ return {
           width = 240,
           height = 200,
           rotation = 0,
-          opacity = 1,
           gid = 2,
           visible = true,
           properties = {}
@@ -333,7 +323,6 @@ return {
           width = 640,
           height = 1800,
           rotation = 0,
-          opacity = 1,
           gid = 3,
           visible = true,
           properties = {}
@@ -364,7 +353,6 @@ return {
           width = 468,
           height = 66,
           rotation = 0,
-          opacity = 1,
           gid = 4,
           visible = true,
           properties = {}
@@ -379,7 +367,6 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -409,7 +396,6 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -454,7 +440,6 @@ return {
           width = 240,
           height = 40,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {
             ["map"] = "church_prepretitan",
@@ -471,7 +456,6 @@ return {
           width = 240,
           height = 40,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {
             ["cutscene"] = "failed_roaring.main",
@@ -488,7 +472,6 @@ return {
           width = 240,
           height = 40,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {
             ["cutscene"] = "failed_roaring.leave",
@@ -521,7 +504,6 @@ return {
           width = 900,
           height = 640,
           rotation = -90,
-          opacity = 1,
           gid = 1,
           visible = true,
           properties = {}
@@ -552,7 +534,6 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -566,7 +547,6 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         }

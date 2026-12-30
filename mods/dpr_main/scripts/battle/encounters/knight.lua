@@ -9,7 +9,7 @@ function Knight:init()
 
     self.music = "knightboss_a"
 
-    self:addEnemy("knight", 480, 180)
+    self:addEnemy("knight", 440, 150)
 end
 
 function Knight:getPartyPosition(index)

@@ -1,7 +1,7 @@
 return {
   version = "1.11",
   luaversion = "5.1",
-  tiledversion = "1.12.1",
+  tiledversion = "1.11.2",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -12,7 +12,7 @@ return {
   nextlayerid = 9,
   nextobjectid = 17,
   properties = {
-    ["border"] = "none",
+    ["border"] = "church_c",
     ["music"] = ""
   },
   tilesets = {
@@ -194,7 +194,6 @@ return {
           width = 60,
           height = 40,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -208,7 +207,6 @@ return {
           width = 60,
           height = 40,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -222,7 +220,6 @@ return {
           width = 40,
           height = 560,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -236,7 +233,6 @@ return {
           width = 200,
           height = 40,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -250,7 +246,6 @@ return {
           width = 40,
           height = 560,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -280,7 +275,6 @@ return {
           width = 80,
           height = 120,
           rotation = 0,
-          opacity = 1,
           gid = 268,
           visible = true,
           properties = {}
@@ -311,7 +305,6 @@ return {
           width = 37,
           height = 960,
           rotation = 0,
-          opacity = 1,
           gid = 261,
           visible = true,
           properties = {}
@@ -326,7 +319,6 @@ return {
           width = -37,
           height = 960,
           rotation = 0,
-          opacity = 1,
           gid = 261,
           visible = true,
           properties = {}
@@ -341,7 +333,6 @@ return {
           width = 80,
           height = 40,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {
             ["map"] = "church_prepretitan",
@@ -374,7 +365,6 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -404,7 +394,6 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {
             ["alpha"] = 0.3,

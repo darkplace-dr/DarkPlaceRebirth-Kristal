@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="16" height="66" tilewidth="40" tileheight="40" infinite="0" nextlayerid="13" nextobjectid="36">
+<map version="1.11" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="16" height="66" tilewidth="40" tileheight="40" infinite="0" nextlayerid="13" nextobjectid="36">
  <editorsettings>
   <export target="data.lua" format="lua"/>
  </editorsettings>
  <properties>
-  <property name="border" value="none"/>
+  <property name="border" value="church_c"/>
   <property name="music" value="deltarune/titan_pre"/>
  </properties>
  <tileset firstgid="1" source="../../tilesets/pretitan_library.tsx"/>
