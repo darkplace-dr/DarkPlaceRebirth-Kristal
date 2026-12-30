@@ -28,7 +28,12 @@ Game:registerEvent("c", function(data)
     Game:registerEvent("cloud", function(data)
         return cloud(data.x, data.y, {data.width, data.height, data.polygon})
     end)
-
+    Game:registerEvent("darkness", function(data)
+        return darkness(data.x, data.y, {data.width, data.height, data.polygon})
+    end)
+        Game:registerEvent("dback", function(data)
+        return darkness_back(data.x, data.y, {data.width, data.height, data.polygon})
+    end)
 end
 
 return lib

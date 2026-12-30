@@ -421,16 +421,31 @@ local devroom = {
 local choice = cutscene:choicer({"I want\na gift", "", "chara do the thing please"})
         
         if choice == 1 then
+            if Game:getFlag("dirtquest",0) == 0 then
             chara:setAnimation("ohdamnreally")
             cutscene:text("* Oh uh")
             chara:setAnimation("embarrassed")
             cutscene:text("* Yknow, I can't just... give stuff out?")
             chara:setAnimation("smile")
-            cutscene:text("* This is placeholder dialogue until I finish the heese (Plural of horse) battle lmao")
+            Game:setFlag("dirtquest",1)
+            cutscene:text("* Okok so. Can you like. Uh. Get me something from [wait:3][voice:charahigh][color:yellow]Dirtworld[color:reset][voice:chara][wait:3]?")
+            cutscene:text("* It's kind of important...")
+            Game:getQuest("chara_exchangement"):unlock()
             chara:setAnimation("idle")
+            elseif Game:getFlag("dirtquest",0) == 1 or Game:getFlag("dirtquest",0) == 2 then
+                chara:setAnimation("bored")
+                cutscene:text("* ...I already gave you the quest and stuff. Do it.")
+                cutscene:text("* It's [wait:1][voice:charahigh][color:yellow]Dirtworld[color:reset][voice:chara][wait:1] in the elevator btw")
+                chara:setAnimation("idle")
+            else
+                if Game:getFlag("ateapple",false) == true then
+                cutscene:text("* what the hell that was like my special apple")
+                cutscene:text("* I mean it IS just a normal apple. Idfk go to a tree or something and grab one.")
+                end
+            end
         end
         if choice == 2 then
-            if love.math.random(1,5) == 5 then
+            if love.math.random(1,3) == 3 then
             chara:setAnimation("pixel")
             cutscene:text("[noskip]* H[wait:3]ey [wait:1]did [color:red]y[wait:1]o[wait:2]u[wait:3][color:white] kn[wait:6]ow [wait:1]th[wait:4]at[wait:1], my [wait:2]sp[wait:4]ri[wait:1]t[wait:6]e[wait:1], [wait:3][color:yellow]act[color:white][wait:8]ua[wait:1]l[wait:2]ly [wait:4]ha[wait:8]s 1[wait:1]8[wait:8] uni[wait:2]qu[wait:4]e c[wait:3]o[wait:3]l[wait:3]o[wait:3]u[wait:3]r[wait:3]s[wait:3] no[wait:9]r[wait:1]ma[wait:2]ll[wait:4]y[wait:9]?")
         else
@@ -440,7 +455,7 @@ local choice = cutscene:choicer({"I want\na gift", "", "chara do the thing pleas
         chara:setAnimation("idle")
     end
         if choice == 3 then
-            if love.math.random(1,2) == 1 then
+            if love.math.random(1,2) == 2 then
             chara:setAnimation("bored")
             cutscene:text("* What. What thing.")
             cutscene:text("* Um. Do you mean the funny narration thing?")

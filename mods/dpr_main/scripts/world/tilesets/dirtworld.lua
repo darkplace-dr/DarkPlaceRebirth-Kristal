@@ -11,7 +11,7 @@ return {
   columns = 9,
   image = "../../../assets/sprites/tilesets/dirtworld.png",
   imagewidth = 360,
-  imageheight = 240,
+  imageheight = 280,
   objectalignment = "unspecified",
   tilerendersize = "tile",
   fillmode = "stretch",
@@ -26,6 +26,6 @@ return {
   },
   properties = {},
   wangsets = {},
-  tilecount = 54,
+  tilecount = 63,
   tiles = {}
 }
