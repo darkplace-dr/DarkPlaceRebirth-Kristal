@@ -189,7 +189,7 @@ return {
 		local marker_x, marker_y = cutscene:getMarker("hide_knight")
 		susie:setPosition(marker_x, susie.y)
 		hero:setPosition(marker_x-50, hero.y)
-		Game.world.camera.target = susie
+		--[[Game.world.camera.target = susie
 		cutscene:attachCameraImmediate()
 		cutscene:detachCamera()
 		susie:setSprite("shock_up")
@@ -204,15 +204,49 @@ return {
 		cutscene:wait(cutscene:alert(hero))
 
 		susie:resetSprite()
-		cutscene:walkTo(susie, 196, 1100, 1, "up")
-		cutscene:walkTo(hero, 256, 1100, 1, "up")
-		cutscene:panTo(60, Game.world.camera.y, 1)
-		cutscene:wait(1.5)
-		cutscene:panTo(Game.world.camera.x, Game.world.camera.y - 400, 3)
-		cutscene:wait(1.5)
 		Game.world.music:play("deltarune/knight_appears", 0, 1)
 		Game.world.music:fade(1, 1)
-		cutscene:wait(3)
+		cutscene:waitMultiple(
+			cutscene:walkTo(susie, 196, 1100, 0.5, "up"),
+			cutscene:walkTo(hero, 256, 1100, 0.5, "up"),
+			cutscene:panTo(Game.world.camera.x, Game.world.camera.y - 400, 3)
+		)
+		cutscene:wait(3)]]
+
+		-- Temporary dialogue until the whole knight encounter thing is finished
+		cutscene:look(hero, "right")
+		cutscene:look(susie, "right")
+
+		susie:setAnimation("look_down_arm_shake")
+
+		cutscene:wait(cutscene:fadeIn(1))
+		cutscene:wait(1)
+
+		cutscene:text("* You must have gone through a lot, huh?", "nervous", hero)
+		cutscene:text("[facec:susie_bangs/smile_c]* Gone through hell, yeah.", nil, susie)
+		cutscene:text("[facec:susie_bangs/teeth]* If I find Kris, I swear\nI...", nil, susie)
+		susie:setSprite("anger_yell")
+		cutscene:text("[facec:susie_bangs/shock]* I...", nil, susie)
+
+		cutscene:wait(cutscene:setAnimation(susie, {"anger_yell", 1/6, false, frames={"1-6"}}))
+		cutscene:wait(1)
+		cutscene:wait(cutscene:setAnimation(susie, {"anger_yell", 1/4, false, frames={"6-2"}}))
+		cutscene:wait(1.5)
+
+		susie:resetSprite()
+
+		cutscene:text("* Ah whatever.", "annoyed_down", susie)
+		cutscene:look(susie, "left")
+		cutscene:text("* First, we need to get out of here.", "annoyed_down_smile", susie)
+
+		cutscene:interpolateFollowers()
+		cutscene:attachFollowersImmediate()
+		cutscene:attachCamera()
+
+		cutscene:wait(cutscene:walkTo(hero, hero.x-150, hero.y))
+
+		cutscene:text("* Let's go.", "annoyed_smile", susie)
+
 		Game:setFlag("flashbackCutsceneProgress", 2)
 	end
 }
