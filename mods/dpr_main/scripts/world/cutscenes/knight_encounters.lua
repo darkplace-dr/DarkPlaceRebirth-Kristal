@@ -51,9 +51,16 @@ return {
 		cutscene:text("* So when me,[wait:3] Kris and Ralsei reached the top of the Dark World...", "smile", susie)
 
 		Game.world.music:fade(0, 2)
-		cutscene:wait(cutscene:fadeOut(2))
-		party_walking = false
+		local fading = cutscene:fadeOut(2)
+		cutscene:during(function()
+			if fading() then
+				party_walking = false
+				return false
+			end
+		end)
+		cutscene:wait(0.3)
 		cutscene:text("* (As Susie starts retelling her story,[wait:5] you close your eyes and focus on the past...)")
+		cutscene:wait(fading)
 
 		cutscene:wait(1)
 		
@@ -91,6 +98,8 @@ return {
 		cutscene:detachFollowers()
 		local hero = cutscene:getCharacter("hero")
 		local susie = cutscene:getCharacter("susie")
+
+		cutscene:wait(1.5)
 		
 		local kris_past = Sprite("party/kris/dark/sword_run", 320, 155)
 		kris_past:setParallax(0)
