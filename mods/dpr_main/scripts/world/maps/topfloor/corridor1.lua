@@ -1,7 +1,7 @@
 return {
   version = "1.11",
   luaversion = "5.1",
-  tiledversion = "1.12.1",
+  tiledversion = "1.11.2",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -54,7 +54,6 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -148,7 +147,6 @@ return {
           width = 1520,
           height = 80,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -162,7 +160,6 @@ return {
           width = 80,
           height = 80,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -176,7 +173,6 @@ return {
           width = 40,
           height = 160,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -190,7 +186,6 @@ return {
           width = 1760,
           height = 40,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -221,7 +216,6 @@ return {
           width = 100,
           height = 120,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -236,7 +230,6 @@ return {
           width = 100,
           height = 120,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -251,7 +244,6 @@ return {
           width = 100,
           height = 120,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -266,7 +258,6 @@ return {
           width = 100,
           height = 120,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -281,7 +272,6 @@ return {
           width = 100,
           height = 120,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -296,7 +286,6 @@ return {
           width = 100,
           height = 120,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -311,7 +300,6 @@ return {
           width = 100,
           height = 120,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -326,7 +314,6 @@ return {
           width = 100,
           height = 120,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -341,7 +328,6 @@ return {
           width = 100,
           height = 120,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -356,7 +342,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 41,
           visible = true,
           properties = {}
@@ -371,7 +356,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 41,
           visible = true,
           properties = {}
@@ -386,7 +370,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 41,
           visible = true,
           properties = {}
@@ -401,7 +384,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 41,
           visible = true,
           properties = {}
@@ -416,7 +398,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 41,
           visible = true,
           properties = {}
@@ -431,7 +412,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 41,
           visible = true,
           properties = {}
@@ -446,7 +426,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 41,
           visible = true,
           properties = {}
@@ -461,7 +440,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 41,
           visible = true,
           properties = {}
@@ -476,7 +454,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 41,
           visible = true,
           properties = {}
@@ -508,7 +485,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 42,
           visible = true,
           properties = {}
@@ -523,7 +499,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 42,
           visible = true,
           properties = {}
@@ -538,7 +513,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 42,
           visible = true,
           properties = {}
@@ -553,7 +527,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 42,
           visible = true,
           properties = {}
@@ -568,7 +541,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 42,
           visible = true,
           properties = {}
@@ -583,7 +555,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 42,
           visible = true,
           properties = {}
@@ -598,7 +569,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 42,
           visible = true,
           properties = {}
@@ -613,7 +583,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 42,
           visible = true,
           properties = {}
@@ -628,7 +597,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 42,
           visible = true,
           properties = {}
@@ -643,7 +611,6 @@ return {
           width = 100,
           height = 40,
           rotation = 0,
-          opacity = 1,
           gid = 42,
           visible = true,
           properties = {}
@@ -658,7 +625,6 @@ return {
           width = 100,
           height = 60,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -673,7 +639,6 @@ return {
           width = 100,
           height = 60,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -688,7 +653,6 @@ return {
           width = 100,
           height = 60,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -703,7 +667,6 @@ return {
           width = 100,
           height = 60,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -718,7 +681,6 @@ return {
           width = 100,
           height = 60,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -733,7 +695,6 @@ return {
           width = 100,
           height = 60,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -748,7 +709,6 @@ return {
           width = 100,
           height = 60,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -763,7 +723,6 @@ return {
           width = 100,
           height = 60,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -778,7 +737,6 @@ return {
           width = 100,
           height = 60,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -793,7 +751,6 @@ return {
           width = 100,
           height = 60,
           rotation = 0,
-          opacity = 1,
           gid = 38,
           visible = true,
           properties = {}
@@ -824,7 +781,6 @@ return {
           width = 40,
           height = 160,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {
             ["map"] = "topfloor/ambush",
@@ -841,9 +797,11 @@ return {
           width = 160,
           height = 40,
           rotation = 0,
-          opacity = 1,
           visible = true,
-          properties = {}
+          properties = {
+            ["map"] = "topfloor/shortcut",
+            ["marker"] = "north"
+          }
         },
         {
           id = 9,
@@ -855,7 +813,6 @@ return {
           width = 60,
           height = 20,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -869,7 +826,6 @@ return {
           width = 60,
           height = 20,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -883,7 +839,6 @@ return {
           width = 60,
           height = 20,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -897,7 +852,6 @@ return {
           width = 60,
           height = 20,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -911,7 +865,6 @@ return {
           width = 60,
           height = 20,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -925,7 +878,6 @@ return {
           width = 60,
           height = 20,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -939,7 +891,6 @@ return {
           width = 60,
           height = 20,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -953,7 +904,6 @@ return {
           width = 60,
           height = 20,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -967,7 +917,6 @@ return {
           width = 60,
           height = 20,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -981,7 +930,6 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {
             ["actor"] = "voidspawn",
@@ -1004,7 +952,6 @@ return {
           width = 140,
           height = 160,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -1018,7 +965,6 @@ return {
           width = 140,
           height = 160,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -1032,7 +978,6 @@ return {
           width = 140,
           height = 160,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -1046,7 +991,6 @@ return {
           width = 140,
           height = 160,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -1060,7 +1004,6 @@ return {
           width = 140,
           height = 160,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -1074,7 +1017,6 @@ return {
           width = 140,
           height = 160,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -1088,7 +1030,6 @@ return {
           width = 140,
           height = 160,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -1102,7 +1043,6 @@ return {
           width = 140,
           height = 160,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -1116,7 +1056,6 @@ return {
           width = 140,
           height = 160,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -1130,7 +1069,6 @@ return {
           width = 140,
           height = 160,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -1144,25 +1082,8 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
-        },
-        {
-          id = 79,
-          name = "dogconegroup",
-          type = "",
-          shape = "rectangle",
-          x = 1520,
-          y = 440,
-          width = 160,
-          height = 40,
-          rotation = 0,
-          opacity = 1,
-          visible = true,
-          properties = {
-            ["default_state"] = true
-          }
         }
       }
     },
@@ -1190,7 +1111,6 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -1204,13 +1124,12 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         },
         {
           id = 78,
-          name = "north",
+          name = "south",
           type = "",
           shape = "point",
           x = 1600,
@@ -1218,7 +1137,6 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
-          opacity = 1,
           visible = true,
           properties = {}
         }
