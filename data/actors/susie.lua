@@ -112,6 +112,8 @@ function actor:init(style)
         ["pirouette"] = {"pirouette", 4/30, true},
 
         ["kick_up"] = {"kick_up", 1/12, false},
+
+        ["anger_yell"] = {"anger_yell", 1/6, false},
 		
 		-- Rhythm Game
         ["rhythm_game/idle"]             = {"rhythm_game/idle", 0, false},
@@ -411,6 +413,8 @@ function actor:init(style)
         ["pirouette"] = {-3, -1},
 
         ["kick_up"] = {-4, 2},
+
+        ["anger_yell"] = {-3, -3},
 		
 		-- Rhythm Game
         ["rhythm_game/idle"]             = {0, 2.5},
