@@ -12,7 +12,10 @@ World.mb_blacklist = {
         "conversion_rooms",
         "nothing",
         "grey_cliffside/dead_room1_start",
-        "fwood"
+        "fwood",
+        "church_prepretitan",
+        "church_pretitan",
+        "church_finalprophecy"
     },
 }
 
