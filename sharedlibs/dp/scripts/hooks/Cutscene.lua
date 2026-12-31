@@ -9,7 +9,7 @@ function Cutscene:waitMultiple(...)
     local waitholder = {...}
     self.wait_func = function()
         for i,wait in ipairs(waitholder) do
-            if not wait() then
+            if not wait(self) then
                 return false
             end
         end

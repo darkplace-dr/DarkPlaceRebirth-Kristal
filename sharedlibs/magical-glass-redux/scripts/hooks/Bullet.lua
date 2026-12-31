@@ -13,20 +13,20 @@ function Bullet:init(x, y, texture)
     self.karma = nil
     -- Whether to remove this bullet when it collides with the arena
     self.remove_on_arena_collision = false
-    
+
     -- Green soul
     self.green_deflect_collider = nil
 end
 
 function Bullet:update()
     super.update(self)
-    
+
     if self.remove_on_arena_collision then
         Object.uncache(self)
         Object.startCache()
-        local collided, target = Game.battle:checkSolidCollision(self)
+        local collided, target = Game.battle:solidMeetsObject(self)
         Object.endCache()
-        
+
         if collided then
             self:remove()
         end
@@ -41,9 +41,9 @@ function Bullet:setType(type)
     self.type = type
 
     if self:getType() == "blue" then
-        self:setColor(20/255, 169/255, 255/255)
+        self:setColor(20 / 255, 169 / 255, 1)
     elseif self:getType() == "orange" then
-        self:setColor(255/255, 160/255, 64/255)
+        self:setColor(1, 160 / 255, 64 / 255)
     elseif self:getType() == "green" then
         self:setColor(0, 1, 0)
     else
@@ -56,7 +56,7 @@ function Bullet:onCollide(soul)
         self:onHeal(soul)
         self.destroy_on_hit = true
     end
-    if self:getType() == "blue" and soul:isMoving() or self:getType() == "orange" and not soul:isMoving() or not TableUtils.contains({"blue", "orange"}, self:getType()) then
+    if self:getType() == "blue" and soul:isMoving() or self:getType() == "orange" and not soul:isMoving() or not TableUtils.contains({ "blue", "orange" }, self:getType()) then
         if not Game:hasInvulnerability() then
             self:onDamage(soul)
             if self.destroy_on_hit then
@@ -133,7 +133,7 @@ function Bullet:onGreenDeflect(crit)
     else
         Assets.playSound("bell")
     end
-    
+
     -- remove bullet
     self:remove()
 end

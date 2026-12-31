@@ -23,6 +23,9 @@ function actor:init()
     self.portrait_offset_top = { 0, -4 }
     self.portrait_play_speed = 1 / 6
 
+    self.default_portrait_size = { 1, 1 }
+    self.reaction_portrait_size = { 0.5, 0.5 }
+
     self.can_blush = false
 
     self.talk_sprites = {
@@ -81,9 +84,6 @@ function actor:init()
 
         ["unguard"] = { -17, -11 },
     }
-
-    self.default_portrait_size = { 1, 1 }
-    self.reaction_portrait_size = { 0.5, 0.5 }
 
     self.taunt_sprites = { "cool", "the_roba" }
 

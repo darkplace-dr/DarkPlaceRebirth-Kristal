@@ -5,8 +5,8 @@ function actor:init()
 
     self.name = "Ceroba"
 
-    self.width = 25
-    self.height = 52
+    self.width = 27
+    self.height = 53
 
     self.hitbox = { 3, 40, 18, 14 }
 
@@ -22,6 +22,9 @@ function actor:init()
     self.portrait_offset = { -19, -9 }
     self.portrait_offset_top = { 0, -4 }
     self.portrait_play_speed = 1 / 6
+
+    self.default_portrait_size = { 1, 1 }
+    self.reaction_portrait_size = { 0.5, 0.5 }
 
     self.can_blush = false
 
@@ -68,25 +71,25 @@ function actor:init()
 
     self.offsets = {
         -- Movement offsets
-        ["talk/down"] = { -1, -1 },
-        ["talk/right"] = { -2, -2 },
-        ["talk/left"] = { 2, -2 },
-        ["talk/up"] = { -1, -1 },
+        ["talk/down"] = { 0, 0 },
+        ["talk/right"] = { -1, -1 },
+        ["talk/left"] = { 3, -1 },
+        ["talk/up"] = { 0, 0 },
 
-        ["walk/down"] = { -1, -1 },
-        ["walk/right"] = { -2, -3 },
-        ["walk/left"] = { 2, -3 },
-        ["walk/up"] = { -1, -1 },
+        ["walk/down"] = { 0, 0 },
+        ["walk/right"] = { -1, -2 },
+        ["walk/left"] = { 3, -2 },
+        ["walk/up"] = { 0, 0 },
 
-        ["run/down"] = { -1, 1 },
-        ["run/right"] = { -14, -7 },
-        ["run/left"] = { -9, -7 },
-        ["run/up"] = { -1, 2 },
+        ["run/down"] = { 0, 2 },
+        ["run/right"] = { -13, -6 },
+        ["run/left"] = { -8, -6 },
+        ["run/up"] = { 0, 3 },
 
-        ["slide"] = { -1, 1 },
+        ["slide"] = { 0, 2 },
 
         -- Battle offsets
-        ["battle/idle"] = { -12, 1 },
+        ["battle/idle"] = { -5, -2 },
 
         ["battle/attack"] = { -6, -4 },
         ["battle/attackready"] = { -6, -7 },
@@ -101,41 +104,38 @@ function actor:init()
         ["battle/defend"] = { 2, 4 },
 
         ["battle/defeat"] = { -4, 6 },
-        ["battle/hurt"] = { -12, 1 },
+        ["battle/hurt"] = { -5, -2 },
 
         ["battle/intro"] = { -10, 0 },
-        ["battle/victory"] = { -8, 0 },
+        ["battle/victory"] = { -6, -3 },
 
         -- Cutscene offsets
-        ["ball"] = { -2, 10 },
+        ["ball"] = { -1, 11 },
 
-        ["cool"] = { -1, -1 },
-        ["cool_alt"] = { 0, 0 },
+        ["cool"] = { 0, 0 },
+        ["cool_alt"] = { 1, 1 },
 
-        ["dance"] = { -5, -1 },
+        ["dance"] = { -4, 0 },
 
-        ["fall"] = { -10, 6 },
-        ["fall_alt"] = { -10, 6 },
+        ["fall"] = { -9, 7 },
+        ["fall_alt"] = { -9, 7 },
 
-        ["right_down"] = { -1, -2 },
-        ["right_down_more"] = { 1, -2 },
+        ["right_down"] = { 0, -1 },
+        ["right_down_more"] = { 2, -1 },
 
-        ["pose"] = { -1, 1 },
+        ["pose"] = { 0, 2 },
 
-        ["shock_left"] = { 0, -9 },
-        ["shock_left_alt"] = { 0, -9 },
-        ["shock_right"] = { -25, -9 },
-        ["shock_right_alt"] = { -25, -9 },
+        ["shock_left"] = { 0, -8 },
+        ["shock_left_alt"] = { 0, -8 },
+        ["shock_right"] = { -24, -8 },
+        ["shock_right_alt"] = { -24, -8 },
 
-        ["surprised"] = { -10, 6 },
-        ["surprised_angry"] = { -10, 6 },
-        ["surprised_closed"] = { -10, 6 },
+        ["surprised"] = { -9, 7 },
+        ["surprised_angry"] = { -9, 7 },
+        ["surprised_closed"] = { -9, 7 },
 
-        ["the_roba"] = { -1, -1 },
+        ["the_roba"] = { 0, 0 },
     }
-
-    self.default_portrait_size = { 1, 1 }
-    self.reaction_portrait_size = { 0.5, 0.5 }
 
     self.taunt_sprites = { "cool", "the_roba" }
 

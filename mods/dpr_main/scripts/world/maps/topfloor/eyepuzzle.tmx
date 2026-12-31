@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.11" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="16" height="12" tilewidth="40" tileheight="40" infinite="0" nextlayerid="5" nextobjectid="8">
+ <tileset firstgid="1" source="../../tilesets/topfloor.tsx"/>
+ <layer id="1" name="Tile Layer 1" width="16" height="12">
+  <data encoding="csv">
+26,1,20,2,20,2,20,2,20,2,20,2,20,2,20,2,
+26,7,26,26,26,26,26,26,26,26,26,26,26,26,26,26,
+26,7,26,26,26,26,26,26,26,26,26,26,26,26,26,26,
+26,7,26,26,26,26,26,26,26,26,26,26,26,26,26,26,
+26,7,26,26,26,26,26,26,26,26,26,26,26,26,26,26,
+26,13,14,14,14,14,14,14,14,14,14,14,14,14,14,14,
+26,19,20,20,20,20,20,20,20,20,20,20,20,20,20,20,
+26,25,26,26,26,26,26,26,26,26,26,26,26,26,26,26,
+26,25,26,26,26,26,26,26,26,26,26,26,26,26,26,26,
+26,31,32,32,32,32,32,32,32,32,32,32,32,32,32,32,
+26,25,26,26,26,26,26,26,26,26,26,26,26,26,26,26,
+26,25,26,26,26,26,26,26,26,26,26,26,26,26,26,26
+</data>
+ </layer>
+ <objectgroup id="2" name="collision">
+  <object id="1" x="0" y="240" width="40" height="160"/>
+  <object id="2" x="40" y="400" width="600" height="40"/>
+  <object id="3" x="40" y="200" width="600" height="40"/>
+ </objectgroup>
+ <objectgroup id="3" name="objects">
+  <object id="4" name="transition" x="640" y="240" width="40" height="160"/>
+  <object id="7" name="chest" x="60" y="300" width="40" height="40">
+   <properties>
+    <property name="item" value="blackribbon"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="4" name="markers">
+  <object id="5" name="entry" x="600" y="320">
+   <point/>
+  </object>
+  <object id="6" name="spawn" x="560" y="320">
+   <point/>
+  </object>
+ </objectgroup>
+</map>

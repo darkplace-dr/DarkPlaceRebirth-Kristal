@@ -1,7 +1,7 @@
 return {
-  version = "1.11",
+  version = "1.10",
   luaversion = "5.1",
-  tiledversion = "1.11.2",
+  tiledversion = "1.12.1",
   class = "",
   orientation = "orthogonal",
   renderorder = "right-down",
@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 7,
-  nextobjectid = 12,
+  nextobjectid = 16,
   properties = {
     ["music"] = "demonic_little_grey_cliffs"
   },
@@ -48,6 +48,7 @@ return {
           width = 40,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -61,6 +62,7 @@ return {
           width = 40,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -193,22 +195,24 @@ return {
           shape = "rectangle",
           x = 0,
           y = 1040,
-          width = 320,
+          width = 1520,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
         {
           id = 9,
-          name = "",
+          name = "put this back once the knight chase is finished I guess?",
           type = "",
           shape = "rectangle",
           x = 320,
-          y = 1080,
+          y = 840,
           width = 40,
           height = 160,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -219,9 +223,10 @@ return {
           shape = "rectangle",
           x = 0,
           y = 1240,
-          width = 320,
+          width = 1520,
           height = 40,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
@@ -250,8 +255,9 @@ return {
           x = 1520,
           y = 1080,
           width = 40,
-          height = 120,
+          height = 158.667,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["map"] = "grey_cliffside/first_chr_encounter",
@@ -268,6 +274,42 @@ return {
           width = 60.5,
           height = 13,
           rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["solid"] = true,
+            ["text1"] = "* (It's an inconveniently shaped rock.)",
+            ["text2"] = "* (It might be useful to hide behind at an inconvenient time.)"
+          }
+        },
+        {
+          id = 12,
+          name = "transition",
+          type = "",
+          shape = "rectangle",
+          x = -40,
+          y = 1080,
+          width = 40,
+          height = 158.667,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {
+            ["map"] = "grey_cliffside/worse_vents_2",
+            ["marker"] = "entry1"
+          }
+        },
+        {
+          id = 13,
+          name = "interactable",
+          type = "",
+          shape = "rectangle",
+          x = 90,
+          y = 998.5,
+          width = 60.5,
+          height = 13,
+          rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {
             ["solid"] = true,
@@ -302,6 +344,7 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         },
@@ -315,6 +358,35 @@ return {
           width = 0,
           height = 0,
           rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 14,
+          name = "entry_l",
+          type = "",
+          shape = "point",
+          x = 40,
+          y = 1139,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 15,
+          name = "spawn",
+          type = "",
+          shape = "point",
+          x = 240,
+          y = 1160,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          opacity = 1,
           visible = true,
           properties = {}
         }
