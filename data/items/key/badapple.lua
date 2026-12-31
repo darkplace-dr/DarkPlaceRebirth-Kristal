@@ -48,7 +48,15 @@ function item:init()
 end
 
 function item:onWorldUse()
+    if Game:getFlag("Apple", false) == true then
+        if Game:getFlag("dirtquest", 0) < 5 then
+        Game:setFlag("ateapple", true)
+        end
+        Game:getQuest("chara_exchangement"):setProgress(2)
     Game.world:startCutscene("shared_cutscenes", "bad_apple")
+    else
+    Game.world:showText("* ...Now doesn't seem like a good time.")
+    end
 end
 
 return item

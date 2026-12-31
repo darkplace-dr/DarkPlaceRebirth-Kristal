@@ -25,9 +25,8 @@ function Dummy:init()
 
     -- List of possible wave ids, randomly picked each turn
     self.waves = {
-        "basic",
-        "aiming",
-        "movingarena"
+        "horse/horseaim",
+        "horse/horseapple",
     }
 
     -- Dialogue randomly displayed in the enemy's speech bubble
@@ -83,6 +82,11 @@ function Dummy:onAct(battler, name)
         elseif battler.chara.id == "susie" then
             -- S-Action: start a cutscene (see scripts/battle/cutscenes/dummy.lua)
             return "* Susie was hungry.\n* The horse wonders...\nHow hungry?."
+        elseif battler.chara.id == "jamm" then
+            return "* Jamm made some jam.\n* The horse doesn't want jam\nIt wants apples."
+        elseif battler.chara.id == "dess" then
+            self:addMercy(2)
+            return "* Dess cooked up some apples.\n* The horse likes apples\nIt wants more."
         else
             -- Text for any other character (like Noelle)
             return "* "..battler.chara:getName().." bit an apple.\n* The horse doesn't like that."

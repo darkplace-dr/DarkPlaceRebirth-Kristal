@@ -2,17 +2,18 @@ local HorseApple3, super = Class(Bullet)
 
 function HorseApple3:init(x, y, dir, speed)
     -- Last argument = sprite path
-    super.init(self, x, y, "battle/bullets/horse/apple5")
+    super.init(self, x, y, "battle/bullets/horse/apple3")
 
     -- Move the bullet in dir radians (0 = right, pi = left, clockwise rotation)
     self.physics.direction = dir
     self.physics.speed = speed
-    self.physics.friction = 1.5 / 15
-    self.scale = self:getScale()
+    self.physics.gravity = 0.3
+    self.scale = 1
     self.destroy_on_hit = false
-    self.reserve = reverse
+    self.reserve = false
     self.speede = speed
     self.bspeed = bspeed
+    self.explode = false
 
     
 end
@@ -23,8 +24,24 @@ function HorseApple3:update()
         if self.physics.speed <= 1 then
             self.physics.friction = 0
             self.physics.speed = self.physics.speed - 0.2
-        end  
+            if self.physics.speed <=-self.speede+self.speede/5 then
+                self.scale = self:getScale()
+                self:setScale(self.scale + (0.2 * DTMULT))
+            end
+        end
+    else
+        local xspd, yspd = self:getSpeedXY()
+        if yspd >= 3 then
+        self.scale = self:getScale()
+        self:setScale(self.scale + (0.2 * DTMULT))
+    end   
 end
+if self.scale >= 3 then
+        self.wave:spawnBullet("horse/horseapple4", self.x, self.y, math.rad(-45+(MathUtils.random(-7,7))), MathUtils.random(5,7))
+
+        self.wave:spawnBullet("horse/horseapple7", self.x, self.y, math.rad((-45*3)+(MathUtils.random(-7,7))), MathUtils.random(5,7))
+        self:remove()
+    end
     super.update(self)
 end
 

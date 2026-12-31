@@ -11,10 +11,6 @@ function SquareTest:init(x, y, shape, data)
     self.y = self.y - 40
     self.fposx = 55 --These control the actual position of the mask
     self.fposy = 55
-    self.falsex = Game.world.player.x --These are for lerping the masks
-    self.falsey = Game.world.player.y
-    self.falsexx = self.falsex --Same as above, but for outer circles
-    self.falseyy = self.falsey
     self.posx = 0 --These are just here to be initialised
     self.posy = 0
     self.size = 20 --This is the size of every hole
@@ -25,19 +21,6 @@ function SquareTest:init(x, y, shape, data)
     self.lerp = 0.9 --This is for how fast it lerps to your position
     self.lerpouter = 0.5 --How much the outer circles' lerp is.
     self.outline = properties["outline"] or 5 --These are the size of the 'outline' it has.
-self.canvas = love.graphics.newCanvas(SCREEN_WIDTH*3, SCREEN_HEIGHT*3)
-local fx = self:addFX(MaskFX(function()
-    love.graphics.circle("fill", self.falsex+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320), self.falsey+(math.sin(self.siner * 1.7) * 12 - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline+self.extrabigsize)+(math.sin(self.siner * 2.3 + self.extrabigsizeoffset) * 10 + self.extrasize))
-    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320), self.falseyy+(math.sin(self.siner * 1.7) * 12 + self.posy - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
-    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320), self.falseyy+(math.sin(self.siner * 1.7) * 12 - self.posy - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
-    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320)+(self.posx/1.1), self.falseyy+(math.sin(self.siner * 1.7) * 12 + (self.posy/1.1) - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
-    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320)-(self.posx/1.1), self.falseyy+(math.sin(self.siner * 1.7) * 12 - (self.posy/1.1) - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
-    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320)+self.posx, self.falseyy+(math.sin(self.siner * 1.7) * 12 - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
-    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320)-self.posx, self.falseyy+(math.sin(self.siner * 1.7) * 12 - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
-    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320)+(self.posx/1.1), self.falseyy+(math.sin(self.siner * 1.7) * 12 - (self.posy/1.1) - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
-    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320)-(self.posx/1.1), self.falseyy+(math.sin(self.siner * 1.7) * 12 + (self.posy/1.1) - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
-end))
-fx.inverted = true
 
 
     -- Any custom properties are stored in `data.properties`, but we don't use any.
@@ -50,6 +33,29 @@ fx.inverted = true
     -- We placed a single point in Tiled, which we want to be the bottom center of the pinwheel
     self.siner = 0
     self.opacity = 1
+end
+
+function SquareTest:postLoad()
+    self.player = Game.world.map:getEvent(self.data.properties.player) or true
+    self.falsex = Game.world.player.x --These are for lerping the masks
+    self.falsey = Game.world.player.y
+    self.falsexx = self.falsex --Same as above, but for outer circles
+    self.falseyy = self.falsey
+    if self.player == true then
+    self.canvas = love.graphics.newCanvas(SCREEN_WIDTH*3, SCREEN_HEIGHT*3)
+local fx = self:addFX(MaskFX(function()
+    love.graphics.circle("fill", self.falsex+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320), self.falsey+(math.sin(self.siner * 1.7) * 12 - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline+self.extrabigsize)+(math.sin(self.siner * 2.3 + self.extrabigsizeoffset) * 10 + self.extrasize))
+    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320), self.falseyy+(math.sin(self.siner * 1.7) * 12 + self.posy - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
+    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320), self.falseyy+(math.sin(self.siner * 1.7) * 12 - self.posy - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
+    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320)+(self.posx/1.1), self.falseyy+(math.sin(self.siner * 1.7) * 12 + (self.posy/1.1) - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
+    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320)-(self.posx/1.1), self.falseyy+(math.sin(self.siner * 1.7) * 12 - (self.posy/1.1) - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
+    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320)+self.posx, self.falseyy+(math.sin(self.siner * 1.7) * 12 - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
+    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320)-self.posx, self.falseyy+(math.sin(self.siner * 1.7) * 12 - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
+    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320)+(self.posx/1.1), self.falseyy+(math.sin(self.siner * 1.7) * 12 - (self.posy/1.1) - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
+    love.graphics.circle("fill", self.falsexx+(math.sin(self.siner * 1) * 15) -(Game.world.camera.x - 320)-(self.posx/1.1), self.falseyy+(math.sin(self.siner * 1.7) * 12 + (self.posy/1.1) - self.holeheight)-(Game.world.camera.y - 240)-15, (self.size-self.outline)+(math.sin(self.siner * 2.3) * 10 + self.extrasize))
+end))
+fx.inverted = true
+end
 end
 
 -- Update gets called every frame

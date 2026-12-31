@@ -54,6 +54,7 @@ function actor:init()
         ["ohdamnreally"] = {"ohdamnreally", 0, false},
         ["embarrassed"] = {"yeahsorry", 0, false},
         ["pixel"] = {"pixelconsistancywhereweregoingwedontneedpixelconsistancy", 0, false},
+        ["no"] = {"nooo", 0, false},
 }
 
     -- Table of sprite offsets (indexed by sprite name)

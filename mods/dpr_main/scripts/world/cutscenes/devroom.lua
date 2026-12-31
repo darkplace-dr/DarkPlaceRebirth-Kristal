@@ -418,21 +418,122 @@ local devroom = {
         cutscene:text("* Greetings.")
         cutscene:text("* I, am Chara.[wait:3]\n* From Undertale.")
 
-        local choice = cutscene:choicer({"Can I\nhave apple", "", "chara do the thing please"})
+local choice = cutscene:choicer({"I want\na gift", "", "chara do the thing please"})
         
         if choice == 1 then
+            Game:setFlag("Apple",true)
+            if Game:getFlag("dirtquest",0) == 5 then
+                chara:setAnimation("embarrassed")
+                if Game:getFlag("ateapple",false) == true then
+                cutscene:text("* WTF no I saw what you did with my last apple")
+                else
+                    cutscene:text("* Uhh no I already gave you my junk")
+                    if Game:getFlag("devtree",false) == false then
+                        cutscene:text("* Ohh uh by the way if you want another apple go get it from that tree")
+                        Game:setFlag("devtree",true)
+                        local tree = NPC("devtree", 246, 545)
+                tree.layer = npc.layer
+                Game.world:addChild(tree)
+                cutscene:panTo(200, 500, 2)
+                cutscene:wait(2)
+                local othertree = NPC("devtree", 780, npc.y)
+                othertree.layer = npc.layer
+                othertree.cutscene = "devroom.tree"
+                Game.world:addChild(othertree)
+                cutscene:text("* Yeah, THAT tree.")
+                cutscene:attachCamera(2)
+                cutscene:wait(2)
+                tree:remove()
+                    end
+                end
+                chara:setAnimation("idle")
+            end
+            if Game:getFlag("dirtquest",0) == 3 then
+                if Game:getFlag("ateapple",false) == false then
+                    chara:setAnimation("smile")
+                     if Game.inventory:hasItem("good_apple") then
+                    Game.inventory:removeItem("good_apple")
+                     end
+                      if Game.inventory:hasItem("evil_apple") then
+                    Game.inventory:removeItem("evil_apple")
+                      end
+                    cutscene:text("* tank yoo")
+                    cutscene:text("* yknow what I'll even\n* [voice:charahigh]You got [color:yellow]100 G[color:reset]-[wait:3] [voice:chara]wait[wait:2] no-[voice:charahigh] [color:yellow]100 D$[color:reset].")
+                    Game.money = Game.money + 100
+                    cutscene:text("* [voice:chara]Oh, AND!")
+                    cutscene:text("* Here get my Cool Knife\n[voice:charahigh]You got [color:yellow]Chara's knife[color:reset][voice:chara].")
+                    Game.inventory:addItem("charaknife")
+                    Game:setFlag("dirtquest",5)
+                    Game:getQuest("chara_exchangement"):setProgress(2)
+                    chara:setAnimation("idle")
+                end
+            end
+            if Game:getFlag("dirtquest",0) == 0 then
             chara:setAnimation("ohdamnreally")
             cutscene:text("* Oh uh")
             chara:setAnimation("embarrassed")
-            cutscene:text("* Damn lmao, this is awkward,, uhh...")
+            cutscene:text("* Yknow, I can't just... give stuff out?")
             chara:setAnimation("smile")
-            cutscene:text("* This is placeholder dialogue until I finish the heese (Plural of horse) battle lmao")
+            Game:setFlag("dirtquest",1)
+            cutscene:text("* Okok so. Can you like. Uh. Get me something from [wait:3][voice:charahigh][color:yellow]Dirtworld[color:reset][voice:chara][wait:3]?")
+            cutscene:text("* It's kind of important...")
+            Game:getQuest("chara_exchangement"):unlock()
             chara:setAnimation("idle")
+            elseif Game:getFlag("dirtquest",0) == 1 or Game:getFlag("dirtquest",0) == 2 then
+                chara:setAnimation("bored")
+                cutscene:text("* ...I already gave you the quest and stuff. Do it.")
+                cutscene:text("* It's [wait:1][voice:charahigh][color:yellow]Dirtworld[color:reset][voice:chara][wait:1] in the elevator btw")
+                chara:setAnimation("idle")
+            else
+            if Game:getFlag("devtree",false) == true then
+                if Game:getFlag("dirtquest",0) < 5 then
+                        if Game.inventory:hasItem("good_apple") or Game.inventory:hasItem("evil_apple") then
+                            chara:setAnimation("embarrassed")
+                     if Game.inventory:hasItem("good_apple") then
+                    Game.inventory:removeItem("good_apple")
+                     end
+                      if Game.inventory:hasItem("evil_apple") then
+                    Game.inventory:removeItem("evil_apple")
+                      end
+                            cutscene:text("* Woahh thanks. This apple is objectively worse but thanks.")
+                            cutscene:text("* Finnneeee you get my knife\n[voice:charahigh]You got [color:yellow]Chara's knife[color:reset][voice:chara].[wait:10] [speed:10]Unfortunately.")
+                            Game.inventory:addItem("charaknife")
+                            Game:setFlag("dirtquest",5)
+                            chara:setAnimation("idle")
+                        else
+                            if Game:getFlag("dirtquest",0) < 5 then
+                            cutscene:text("* hey the tree's right there go get it")
+                            end
+                        end
+                    end
+            else
+                if Game:getFlag("ateapple",false) == true then
+                Game:setFlag("dirtquest",4)
+                Game:setFlag("devtree",true)
+                cutscene:text("* what the hell that was like my special apple")
+                cutscene:text("* I mean it IS just a normal apple. Idfk go to a tree or something and grab one.")
+                local tree = NPC("devtree", 246, 545)
+                tree.layer = npc.layer
+                Game.world:addChild(tree)
+                cutscene:panTo(200, 500, 2)
+                cutscene:wait(2)
+                local othertree = NPC("devtree", 780, npc.y)
+                othertree.layer = npc.layer
+                othertree.cutscene = "devroom.tree"
+                Game.world:addChild(othertree)
+                cutscene:text("* That tree should work I think")
+                cutscene:attachCamera(2)
+                cutscene:wait(2)
+                tree:remove()
+                end
+            end
+            end
         end
         if choice == 2 then
-            if love.math.random(1,5) == 5 then
+            if love.math.random(1,3) == 3 then
             chara:setAnimation("pixel")
             cutscene:text("[noskip]* H[wait:3]ey [wait:1]did [color:red]y[wait:1]o[wait:2]u[wait:3][color:white] kn[wait:6]ow [wait:1]th[wait:4]at[wait:1], my [wait:2]sp[wait:4]ri[wait:1]t[wait:6]e[wait:1], [wait:3][color:yellow]act[color:white][wait:8]ua[wait:1]l[wait:2]ly [wait:4]ha[wait:8]s 1[wait:1]8[wait:8] uni[wait:2]qu[wait:4]e c[wait:3]o[wait:3]l[wait:3]o[wait:3]u[wait:3]r[wait:3]s[wait:3] no[wait:9]r[wait:1]ma[wait:2]ll[wait:4]y[wait:9]?")
+            cutscene:text("* ...That's wrong btw. Outdated information alert!!!")
         else
             chara:setAnimation("what")
             cutscene:text("* please say something ill go crazy if you wont")
@@ -440,7 +541,7 @@ local devroom = {
         chara:setAnimation("idle")
     end
         if choice == 3 then
-            if love.math.random(1,2) == 1 then
+            if love.math.random(1,2) == 2 then
             chara:setAnimation("bored")
             cutscene:text("* What. What thing.")
             cutscene:text("* Um. Do you mean the funny narration thing?")
@@ -476,6 +577,29 @@ local devroom = {
             end
             chara:setAnimation("idle")
         end
+    end,
+    tree = function(cutscene, npc)
+        
+        cutscene:text("* There appears to be a tree here.")
+        if Game.inventory:hasItem("good_apple") or Game.inventory:hasItem("evil_apple") then
+            cutscene:text("* But, you already have an apple.")
+        else
+        cutscene:text("* Pluck an apple from it?")
+
+local choice = cutscene:choicer({"Red\nApple", "Green\nApple", "No"})
+        
+        if choice == 1 then
+            cutscene:text("* You plucked a red apple from it.")
+            Game.inventory:addItem("good_apple")
+        end
+        if choice == 2 then
+            cutscene:text("* You plucked a green apple from it.")
+            Game.inventory:addItem("evil_apple")
+        end
+        if choice == 3 then
+            cutscene:text("* You chose not to pluck an apple from it.")
+        end
+    end
     end,
 }
 return devroom

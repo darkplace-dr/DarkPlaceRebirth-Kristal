@@ -17,14 +17,18 @@ end
 function HorseRun:update()
     -- For more complicated bullet behaviours, code here gets called every update
     self.siner = self.siner + DT
-    self.timerthing = self.timerthing + 1
-    if self.timerthing <= 40 then
+    self.timerthing = self.timerthing + 1*DT
+    if self.timerthing <= 35 then
         self.physics.direction = MathUtils.approachAngle(self.physics.direction, MathUtils.angle(self.x,self.y,Game.battle.soul.x,Game.battle.soul.y), 0.09)
     else
         self.physics.direction = self.physics.direction
     end
-self.physics.speed = math.sin(self.siner*1.2)+7*DT*25
+self.physics.speed = (math.sin(self.siner*1.2)+7*DT)*6
     super.update(self)
+end
+
+function HorseRun:onGraze()
+    self.timerthing = self.timerthing + 5*DT
 end
 
 return HorseRun
