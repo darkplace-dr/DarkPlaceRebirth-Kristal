@@ -421,6 +421,7 @@ local devroom = {
 local choice = cutscene:choicer({"I want\na gift", "", "chara do the thing please"})
         
         if choice == 1 then
+            Game:setFlag("Apple",true)
             if Game:getFlag("dirtquest",0) == 5 then
                 chara:setAnimation("embarrassed")
                 if Game:getFlag("ateapple",false) == true then
