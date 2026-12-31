@@ -493,6 +493,10 @@ return {
         cutscene:wait(1)
         cutscene:setSpeaker(boss)
         Game.inventory:removeItem("evil_apple")
+        if Game.world.map.id == "floor2/dev/main_1" then
+            local chara = cutscene:getCharacter("chara")
+            chara:setAnimation("facepalm")
+        end
         cutscene:text("* Ooo yummy an apple.")
         Assets.playSound("horseeat")
         boss:setAnimation({"horse", 0.2, false})
@@ -510,6 +514,12 @@ return {
         cutscene:text("* I'm not changing the music back.")
         Game.world.timer:tween(1, boss, {x = player.x+500}, "out-cubic")
         cutscene:wait(1)
+        if Game.world.map.id == "floor2/dev/main_1" then
+            local chara = cutscene:getCharacter("chara")
+            chara:setAnimation("idle")
+            cutscene:setSpeaker(chara)
+            cutscene:text("* This is on you.")
+        end
         boss:remove()
 end,
 good_apple = function(cutscene, event)
@@ -524,6 +534,10 @@ good_apple = function(cutscene, event)
         cutscene:wait(1)
         cutscene:setSpeaker(boss)
         Game.inventory:removeItem("good_apple")
+        if Game.world.map.id == "floor2/dev/main_1" then
+            local chara = cutscene:getCharacter("chara")
+            chara:setAnimation("facepalm")
+        end
         cutscene:text("* Ooo yummy an apple.")
         Assets.playSound("horseeat")
         boss:setAnimation({"horse", 0.2, false})
@@ -539,6 +553,12 @@ good_apple = function(cutscene, event)
         cutscene:text("* I'm not changing the music back.")
         Game.world.timer:tween(1, boss, {x = player.x+500}, "out-cubic")
         cutscene:wait(1)
+        if Game.world.map.id == "floor2/dev/main_1" then
+            local chara = cutscene:getCharacter("chara")
+            chara:setAnimation("idle")
+            cutscene:setSpeaker(chara)
+            cutscene:text("* This is on you.")
+        end
         boss:remove()
 
 

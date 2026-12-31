@@ -10,11 +10,19 @@ end
 
 function MyQuest:getDescription()
 	if self:isCompleted() then
-        if Game:getFlag("ateapple", false) then
+        if Game:getFlag("dirtquest", 0) == 5 then
+            if Game:getFlag("ateapple", false) == false then
+            return "You gave the apple to chara and got the sick-ass chara knife."
+            else
+                return "You got the apple eaten, but you still managed to get the knife."
+            end
+        else
+        if Game:getFlag("ateapple", false) == false then
             return "You gave the apple to chara and got the sick-ass chara knife."
         else
-            return {"You went and ate the apple. I hope you're proud of yourself...\n\n\n\n",COLORS.grey,"(unless...?)"}
+            return {"You went and got the apple eaten. I hope you're proud of yourself...\n\n",COLORS.gray,"(unless...?)"}
         end
+    end
         elseif self:getProgress() == 1 then
             return "You got an apple, now all you need to do is give it to Chara!."
 	end

@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 10,
-  nextobjectid = 57,
+  nextobjectid = 58,
   properties = {
     ["border"] = "dev",
     ["music"] = "dev",
@@ -627,6 +627,23 @@ return {
           gid = 154,
           visible = true,
           properties = {}
+        },
+        {
+          id = 57,
+          name = "npc",
+          type = "",
+          shape = "point",
+          x = 780,
+          y = 260.67,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          visible = true,
+          properties = {
+            ["actor"] = "devtree",
+            ["cutscene"] = "devroom.tree",
+            ["flagcheck"] = "devtree"
+          }
         }
       }
     },

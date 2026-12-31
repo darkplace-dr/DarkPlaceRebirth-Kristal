@@ -10,7 +10,7 @@ return {
   tilewidth = 40,
   tileheight = 40,
   nextlayerid = 15,
-  nextobjectid = 56,
+  nextobjectid = 57,
   properties = {
     ["music"] = "dirtworld"
   },
@@ -584,19 +584,6 @@ return {
             ["map"] = "dirtworld/pre_horseshrine",
             ["marker"] = "entry1"
           }
-        },
-        {
-          id = 55,
-          name = "entry1",
-          type = "",
-          shape = "point",
-          x = 619,
-          y = 400,
-          width = 0,
-          height = 0,
-          rotation = 0,
-          visible = true,
-          properties = {}
         }
       }
     },
@@ -634,6 +621,19 @@ return {
           shape = "point",
           x = 440,
           y = 120,
+          width = 0,
+          height = 0,
+          rotation = 0,
+          visible = true,
+          properties = {}
+        },
+        {
+          id = 56,
+          name = "entry1",
+          type = "",
+          shape = "point",
+          x = 619,
+          y = 400,
           width = 0,
           height = 0,
           rotation = 0,

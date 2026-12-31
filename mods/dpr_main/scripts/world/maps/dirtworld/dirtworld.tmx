@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="17" height="16" tilewidth="40" tileheight="40" infinite="0" nextlayerid="15" nextobjectid="56">
+<map version="1.11" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="17" height="16" tilewidth="40" tileheight="40" infinite="0" nextlayerid="15" nextobjectid="57">
  <editorsettings>
   <export target="dirtworld.lua" format="lua"/>
  </editorsettings>
@@ -179,15 +179,15 @@
     <property name="marker" value="entry1"/>
    </properties>
   </object>
-  <object id="55" name="entry1" x="619" y="400">
-   <point/>
-  </object>
  </objectgroup>
  <objectgroup id="10" name="markers">
   <object id="34" name="entry_elevator" x="420" y="120">
    <point/>
   </object>
   <object id="39" name="spawn" x="440" y="120">
+   <point/>
+  </object>
+  <object id="56" name="entry1" x="619" y="400">
    <point/>
   </object>
  </objectgroup>

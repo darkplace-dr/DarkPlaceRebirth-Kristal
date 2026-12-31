@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="25" tilewidth="40" tileheight="40" infinite="0" nextlayerid="28" nextobjectid="18">
+<map version="1.11" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="25" tilewidth="40" tileheight="40" infinite="0" nextlayerid="28" nextobjectid="19">
  <editorsettings>
   <export target="pre_horseshrine.lua" format="lua"/>
  </editorsettings>
+ <properties>
+  <property name="music" value="dirtworld"/>
+ </properties>
  <tileset firstgid="1" source="../../tilesets/dirtworld.tsx"/>
  <tileset firstgid="64" source="../../tilesets/hell.tsx"/>
  <tileset firstgid="141" source="../../tilesets/bg_darktown.tsx"/>
@@ -353,6 +356,12 @@
     <property name="marker" value="entry1"/>
    </properties>
   </object>
+  <object id="18" name="transition" x="640" y="560" width="80" height="40">
+   <properties>
+    <property name="map" value="dirtworld/horseshrine"/>
+    <property name="marker" value="entry"/>
+   </properties>
+  </object>
  </objectgroup>
  <objectgroup color="#00c000" id="5" name="controllers"/>
  <objectgroup color="#7f00ff" id="6" name="markers">
@@ -388,12 +397,12 @@
 39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,38,38,38,
 39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,46,38,38,38,
 39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,38,38,
-39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,38,38,
-39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,38,38,
-39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,38,38,
-39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,38,38,
-39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,38,38,
-39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,37,38,38
+39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,229,230,231,0,0,0,0,0,0,0,0,37,38,38,
+39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,240,241,242,0,0,0,0,0,0,0,0,37,38,38,
+39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,251,252,253,0,0,0,0,0,0,0,0,37,38,38,
+39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,262,263,264,0,0,0,0,0,0,0,0,37,38,38,
+39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,262,263,264,0,0,0,0,0,0,0,0,37,38,38,
+39,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,262,263,264,0,0,0,0,0,0,0,0,37,38,38
 </data>
  </layer>
 </map>
