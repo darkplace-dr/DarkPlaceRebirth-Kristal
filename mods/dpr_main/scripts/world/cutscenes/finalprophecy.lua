@@ -136,8 +136,8 @@ return {
     	cutscene:wait(1)
 
     	cutscene:text("* You still won't say anything,[wait:3] huh?", "exhausted_smile", "susie")
-    	cutscene:text("* In that case, I guess the best thing you can do right now...", "exhausted_smile", "susie")
-    	cutscene:text("* Is step down and let me kill you!", "intense_angry", "susie", {auto=true, skip=false})
+    	cutscene:text("* In that case,[wait:5] I guess the best thing you can do right now...", "exhausted_smile", "susie")
+    	cutscene:text("* Is step down and let me", "intense_angry", "susie", {auto=true, skip=false})
 
     	Game.world.music:stop()
 

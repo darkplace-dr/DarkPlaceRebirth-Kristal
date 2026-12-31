@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.11" tiledversion="1.12.1" orientation="orthogonal" renderorder="right-down" width="45" height="12" tilewidth="40" tileheight="40" infinite="0" nextlayerid="9" nextobjectid="92">
+<map version="1.11" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="45" height="12" tilewidth="40" tileheight="40" infinite="0" nextlayerid="9" nextobjectid="92">
  <editorsettings>
   <export target="corridor1.lua" format="lua"/>
  </editorsettings>
@@ -102,7 +102,12 @@
     <property name="marker" value="east2"/>
    </properties>
   </object>
-  <object id="8" name="transition" x="1520" y="480" width="160" height="40"/>
+  <object id="8" name="transition" x="1520" y="480" width="160" height="40">
+   <properties>
+    <property name="map" value="topfloor/shortcut"/>
+    <property name="marker" value="north"/>
+   </properties>
+  </object>
   <object id="9" name="topfloor_windoweye" x="150" y="150" width="60" height="20"/>
   <object id="10" name="topfloor_windoweye" x="310" y="150" width="60" height="20"/>
   <object id="11" name="topfloor_windoweye" x="470" y="150" width="60" height="20"/>
@@ -138,11 +143,6 @@
   <object id="29" name="topfloor_windowdraw" x="40" y="0">
    <point/>
   </object>
-  <object id="79" name="dogconegroup" x="1520" y="440" width="160" height="40">
-   <properties>
-    <property name="default_state" type="bool" value="true"/>
-   </properties>
-  </object>
  </objectgroup>
  <objectgroup id="8" name="markers">
   <object id="76" name="west" x="40" y="320">
@@ -151,7 +151,7 @@
   <object id="77" name="spawn" x="110" y="320">
    <point/>
   </object>
-  <object id="78" name="north" x="1600" y="440">
+  <object id="78" name="south" x="1600" y="440">
    <point/>
   </object>
  </objectgroup>
