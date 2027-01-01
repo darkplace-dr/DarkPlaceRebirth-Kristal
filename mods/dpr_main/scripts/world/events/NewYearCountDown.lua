@@ -27,7 +27,7 @@ function NewYearCountDown:update()
 
     local time = os.date("*t")
 
-    if time.month == 1 and time.sec > 0 then
+    if time.month == 1 and time.sec >= 0 then
         self:explode()
 		Game.world.timer:after(20/30, function()
 			local firework = Firework(self.x+60, self.y+46, "world/firework/shape_hny", 2)
@@ -37,29 +37,25 @@ function NewYearCountDown:update()
 			Game.world:addChild(firework)
 		end)
     else
-        --self.text:setText("00:00:00")
-        local seconds = 60 - time.sec
-	    if seconds == 60 then
-            seconds = "00"
-	    elseif seconds < 10 then
-            seconds = "0".. seconds
-	    end
+		local now = os.time()
+		local newYear = os.time({
+			year = os.date("*t", now).year + 1,
+			month = 1,
+			day = 1,
+			hour = 0,
+			min = 0,
+			sec = 0
+		})
 
-        local minutes = 60 - time.min
-	    if minutes == 60 then
-            minutes = "00"
-	    elseif minutes < 10 then
-            minutes = "0".. minutes
-	    end
+		local remaining = newYear - now
 
-        local hours = 24 - time.hour
-	    if hours == 24 then
-            hours = "00"
-	    elseif hours < 10 then
-            hours = "0".. hours 
-	    end
-	
-        self.text:setText(hours ..":".. minutes ..":".. seconds)
+		local hours = math.floor(remaining / 3600)
+		local minutes = math.floor((remaining % 3600) / 60)
+		local seconds = remaining % 60
+
+		time = string.format("%02d:%02d:%02d", hours, minutes, seconds)
+			
+        self.text:setText(time)
     end
 end
 
