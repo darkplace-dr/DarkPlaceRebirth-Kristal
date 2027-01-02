@@ -71,6 +71,23 @@ function EnemyBattler:hurt(amount, battler, on_defeat, color, show_status, attac
     self:checkHealth(on_defeat, amount, battler)
 end
 
+function EnemyBattler:checkHealth(on_defeat, amount, battler)
+    -- on_defeat is optional
+    if self.health <= 0 then
+        self.health = 0
+
+        if not self.defeated then
+            if battler.chara.HATEFUL then
+                self:onDefeatHateful(amount, battler)
+            elseif on_defeat then
+                on_defeat(self, amount, battler)
+            else
+                self:forceDefeat(amount, battler)
+            end
+        end
+    end
+end
+
 function EnemyBattler:registerAssistAct(party_member, mini, name, description, party, tp, highlight, icons)
     if Game:getPartyMember(party_member) == nil then error("Party member with ID " .. party_member .. " does not exist.") end
     if not Game:getPartyMember(party_member):getAssistID( --[[For some reason, there was a `mini` parameter here???]]) then return end
@@ -188,11 +205,18 @@ function EnemyBattler:onService(spell) end
 function EnemyBattler:canService(spell) return true end
 
 function EnemyBattler:onDefeat(damage, battler)
+    Logging.info("Party member: " .. battler.chara.id)
     if self.killable and Game:getFlag("can_kill") then
         self:onDefeatFatal(damage, battler)
         return
     end
     return super.onDefeat(self, damage, battler)
+end
+
+function EnemyBattler:onDefeatHateful(damage, battler)
+    self:onDefeatFatal(damage, battler)
+    battler.chara.HATE = battler.chara.HATE + 1
+    battler.chara.stats.health = battler.chara.stats.health + 5
 end
 
 function EnemyBattler:addTired(amount)
