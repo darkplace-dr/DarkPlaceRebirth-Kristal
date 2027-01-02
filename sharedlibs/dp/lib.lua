@@ -344,6 +344,14 @@ function lib:postUpdate()
 
 end
 
+function lib:getActionButtons(battler, buttons)
+    if battler.chara.HATEFUL then
+        TableUtils.removeValue(buttons, "spare")
+    end
+    
+    return buttons
+end
+
 function lib:getAchProgress(achievement)
     local data = JSON.decode(love.filesystem.read("saves/achievements.json"))
     local ach = data[Mod.info.id][achievement]

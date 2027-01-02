@@ -34,6 +34,10 @@ function PartyMember:init()
 
     -- Party member's elements
     self.element = {}
+    
+    -- Hateful Route
+    self.HATEFUL = false
+    self.HATE = 0
 end
 
 function PartyMember:getFountainLevelStats(level)
@@ -251,6 +255,9 @@ function PartyMember:onSave(data)
     data.kills = self.kills
 
     data.combos = self:saveCombos()
+    
+    data.hateful = self.HATEFUL
+    data.hate = self.HATE
 end
 
 function PartyMember:onLoad(data)
@@ -259,6 +266,9 @@ function PartyMember:onLoad(data)
     self.kills = data.kills or self.kills
 
     self:loadCombos(data.combos or {})
+    
+    self.HATEFUL = data.hateful or false
+    self.HATE = data.hate or 0
 end
 
 function PartyMember:getStarmanTheme() return "default" end
