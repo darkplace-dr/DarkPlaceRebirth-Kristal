@@ -14,7 +14,9 @@ function ActionBox:init(x, y, index, battler)
     self.reaction_text = ""
     self.reaction_alpha = 0
 
-    if Game:getFlag("SHINY", {})[battler.actor:getShinyID()] and not (Game.world and Game.world.map.dont_load_shiny) then
+    if battler.chara.HATEFUL then
+        self.name_sprite:addFX(GradientFX(COLORS.white, { 128 / 255, 0, 0 }, 1, math.pi / 2))
+    elseif Game:getFlag("SHINY", {})[battler.actor:getShinyID()] and not (Game.world and Game.world.map.dont_load_shiny) then
         self.name_sprite:addFX(GradientFX(COLORS.white, { 235 / 255, 235 / 255, 130 / 255 }, 1, math.pi / 2))
     end
 end

@@ -48,10 +48,15 @@ function HealthBar:init()
 			if action_box.name_sprite then
 				action_box.name_sprite.visible = false
 			end
+            if action_box.chara.HATEFUL then
+                action_box.shiny_sprite:addFX(GradientFX(COLORS.white, {128/255, 0, 0}, 1, math.pi/2))
+            end
 			if Game:getFlag("SHINY", {})[action_box.chara.actor:getShinyID()] and not (Game.world and Game.world.map.dont_load_shiny) then
 				action_box.shiny_sprite = Sprite("ui/mini_shiny_icon", 53, 10)
 				action_box:addChild(action_box.shiny_sprite)
-				action_box.shiny_sprite:addFX(GradientFX(COLORS.white, {235/255, 235/255, 130/255}, 1, math.pi/2))
+                if not action_box.chara.HATEFUL then
+                    action_box.shiny_sprite:addFX(GradientFX(COLORS.white, {235/255, 235/255, 130/255}, 1, math.pi/2))
+                end
 			end
 		end
         self:addChild(action_box)
